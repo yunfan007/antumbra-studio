@@ -1,0 +1,23 @@
+namespace System.Console;
+
+using penumbra.diag as diag;
+using penumbra.text as text;
+
+void WriteLine(WStr msg) {
+    diag.trace(move msg);
+}
+
+void WriteLineInt(int32 v) {
+    diag.trace(text.IntToWStr(v as int));
+}
+
+void WriteLineBool(bool v) {
+    if (v) {
+        diag.trace(w"true");
+    } else {
+        diag.trace(w"false");
+    }
+}
+
+
+

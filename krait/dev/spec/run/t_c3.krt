@@ -1,0 +1,14 @@
+module T.C3;
+
+space T.C3 {
+    def show(str v) returns void {
+        print($"s {v.length}");
+    }
+
+    def main() returns void {
+        str v = "hello";
+        if v is str {
+            show(v);
+        }
+    }
+}

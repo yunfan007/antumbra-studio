@@ -1,0 +1,12 @@
+module T.J2;
+space T.J2 {
+    def main() returns void {
+        str j = Path.join("a", "b");
+        assert Path.join("a", "b") == Path.join("a", "b"), "eq";
+        print("eq ok");
+        assert Str.find(j, "a") >= 0, "fa";
+        print("fa ok");
+        assert Str.find(j, "b") > 0, "fb";
+        print("fb ok");
+    }
+}

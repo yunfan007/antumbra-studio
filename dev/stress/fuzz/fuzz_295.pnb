@@ -1,0 +1,26 @@
+namespace fuzz.1316;
+Result<(), WinError> Main() {
+"x"
++
+||
+let . WinError
+continue case
+
+ || ?
+uint64
+|| try switch w"文本" =
+Ok
+(
+while
+return
+switch
+(
+/* block */
+
+ {
+::
+{
+List
+
+return Ok(());
+}

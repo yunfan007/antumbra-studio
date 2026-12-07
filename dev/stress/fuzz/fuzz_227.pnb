@@ -1,0 +1,16 @@
+namespace fuzz.7774;
+Result<(), WinError> Main() {
+>= 
+
+if "x" . 
+ + "x"
+catch bool ==
+1
+.
+return
+1
+( else
+>=
+] 
+return Ok(());
+}

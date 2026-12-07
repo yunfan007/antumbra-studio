@@ -1,0 +1,13 @@
+namespace fuzz.2383;
+Result<(), WinError> Main() {
+{
+Ok
+Main catch ||
+%
+WinError let , int * null
+0x10
++ 0
+. !
+
+return Ok(());
+}

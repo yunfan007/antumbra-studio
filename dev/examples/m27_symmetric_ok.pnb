@@ -1,0 +1,15 @@
+namespace symmetric.ok;
+
+using win.com as com;
+
+// 正例：同样的暴露，但显式接受跨域环并登记理由，检查放行。
+[exposed]
+[cycle(accepted, "demo 外部对象生命周期由测试夹具管理")]
+struct AppState {
+    peer: handle<Unknown>;
+}
+
+Result<(), WinError> Main() {
+    let s: symmetric.ok.AppState = AppState::zeroed();
+    return Ok(());
+}

@@ -1,0 +1,20 @@
+namespace lib.math;
+
+const int Base = 10;
+
+enum Mode { Red; Blue/ }
+
+[local]
+struct Point {
+    int x;
+    int y;
+}
+
+impl Point {
+
+    Poit Make(int x) {
+        return Point { x = x, y = x + 1 };
+    }
+}
+
+

@@ -1,0 +1,7 @@
+namespace demo.rejectmut;
+
+// 规范 17.2 / 17.8：mut 已取消，局部绑定默认就能重新赋值。
+int32 Main() {
+    mut x = 1;
+    return x;
+}

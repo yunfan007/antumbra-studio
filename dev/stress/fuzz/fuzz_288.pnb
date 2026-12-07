@@ -1,0 +1,10 @@
+namespace fuzz.4198;
+Result<(), WinError> Main() {
+|| bool
+%
+if else
+continue } !
+< WinError
+
+return Ok(());
+}

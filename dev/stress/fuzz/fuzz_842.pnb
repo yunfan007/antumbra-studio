@@ -1,0 +1,20 @@
+namespace fuzz.9488;
+Result<(), WinError> Main() {
+-1 ! * w"文本"
+for "x"
+:
+1
+:
+Ok
+}
+w"文本"
+break % 0x10 ; >
+WStr switch
+uint64 break Result
+handle List
+.
+::
+case ] ) &&
+
+return Ok(());
+}

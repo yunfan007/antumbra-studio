@@ -1,0 +1,16 @@
+namespace t;
+using System.Console as con;
+using System.Text.Json as json;
+using System.Serialization as ser;
+Result<(), WinError> Main() {
+    let name = w"a\"b";
+    let value = w"c\\d";
+    let m = ser.Member(name, value);
+    let doc = ser.Object(m);
+    con.WriteLine(doc);
+    con.WriteLineBool(json.Json::Valid(doc));
+    let back = json.Json::Get(doc, name)?;
+    con.WriteLine(back);
+    con.WriteLineBool(back == value);
+    return Ok(());
+}

@@ -1,0 +1,13 @@
+namespace fuzz.9122;
+Result<(), WinError> Main() {
+break WinError
+if &&
+int switch
+
+
+, let -
+
+ ::
+: 
+return Ok(());
+}

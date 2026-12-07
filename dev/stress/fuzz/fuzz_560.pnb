@@ -1,0 +1,16 @@
+namespace fuzz.9993;
+Result<(), WinError> Main() {
+Dictionary let ; bool
+% Ok > continue true if int false
+else
+Ok
+/* block */ 1 uint64 true
+> null
+false - >=
+finally { WinError
+0x10
+false WinError uint64
+: ( catch
+
+return Ok(());
+}

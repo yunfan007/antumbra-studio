@@ -1,0 +1,22 @@
+namespace fuzz.8134;
+Result<(), WinError> Main() {
+
+ try
+::
+-
+0
+*
+Result
+[
+WStr
+WinError
+while
+uint64 ) break ( =
+<=
+impl List fn <= && 
+
+uint64
+WinError ::
+
+return Ok(());
+}

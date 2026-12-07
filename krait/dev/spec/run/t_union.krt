@@ -1,0 +1,18 @@
+module T.Union;
+
+space T.Union {
+    type Val = str | int;
+
+    def show(Val v) returns void {
+        if v is str {
+            print($"str {v.length}");
+        } else {
+            print($"int {v + 1}");
+        }
+    }
+
+    def main() returns void {
+        show("hello");
+        show(41);
+    }
+}

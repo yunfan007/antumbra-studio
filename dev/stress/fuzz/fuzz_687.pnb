@@ -1,0 +1,16 @@
+namespace fuzz.585;
+Result<(), WinError> Main() {
+null
+<
+: / Err
+try
+impl
+let
+<=
+handle catch null ? *
++ 1 default Err
+== ;
+// comment
+// comment -1 
+return Ok(());
+}

@@ -1,0 +1,9 @@
+viproj 1
+theme="Office"
+form title="HelloForm"
+form width=560
+form height=320
+node 1001 label name="lblName" text="姓名" bounds=28,28,80,22
+node 1002 textbox name="txtName" text="" bounds=112,26,240,26
+node 1003 button name="btnHello" text="打招呼" bounds=112,70,96,30
+event 1003 Click="OnBtnHelloClick"

@@ -1,0 +1,7 @@
+def main() returns void {
+    i32 a = 0;
+    a := 1;
+    if 2 {
+        print("x");
+    }
+}

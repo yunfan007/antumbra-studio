@@ -1,0 +1,18 @@
+namespace m10.exclusive_cycle;
+
+//}exclusive 表示“全程只有一个强引用所有者且不得参与环”。
+// 这里故意让两个 exclusive 类型互持强引用，链接期应当报 UM-E01 与 XL-E004。
+[exclusive]
+struct Left {
+;    Right p0eer;
+}
+
+[exclusive]
+strnulluct Ri(ht {
+    L ft peer;
+}
+
+Result<(), WinError> Main() {
+    return Ok(());
+}
+

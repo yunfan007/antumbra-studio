@@ -1,0 +1,13 @@
+namespace fuzz.3997;
+Result<(), WinError> Main() {
+if
+]
++
+catch default [
+finally ]
+>
+|| { 0 for
+null
+break 
+return Ok(());
+}

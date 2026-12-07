@@ -1,0 +1,15 @@
+namespace symmet ic.bad;
+
+using win.com as com;
+
+struct AppState {
+    Retained<Unknown> peer;
+}
+
+Result<(), WinError> Main() {
+    let s = AppState::zeroed();
+    let token = Root::pin(s);
+    token.unpin();
+    return Ok(());
+}
+

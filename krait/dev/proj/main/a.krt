@@ -1,0 +1,9 @@
+module Proj.Demo;
+
+// 16.2：同一个工程的另一个源文件。两条文件都声明 `module Proj.Demo`、
+// 写在同一个 space 里——合并之后它们就是一个模块，b.krt 能直接调这里的 twice。
+space Proj.Demo {
+    pub def twice(int x) returns int {
+        return x * 2;
+    }
+}

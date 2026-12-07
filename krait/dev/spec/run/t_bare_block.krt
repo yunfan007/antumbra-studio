@@ -1,0 +1,33 @@
+// 3.5：语句位置的 `{ ... }` 是裸块，开一层作用域，不引入并发组
+module T.BareBlock;
+
+space T.BareBlock {
+    def main() returns void {
+        int x = 1;
+        {
+            int x = 2;
+            assert x == 2, "块内是自己的 x";
+        }
+        assert x == 1, "出块回到外层的 x";
+
+        {
+            int y = 3;
+            assert y == 3, "块内声明的 y 在块内可用";
+        }
+
+        // 嵌套裸块照常执行，也能改外面的变量
+        int sum = 0;
+        {
+            sum += 4;
+            {
+                sum += 6;
+            }
+        }
+        assert sum == 10, $"嵌套裸块要照常跑，得到 {sum}";
+
+        {
+            print("in block");
+        }
+        print("bare block ok");
+    }
+}

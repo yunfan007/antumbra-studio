@@ -1,0 +1,34 @@
+namespace System.Text;
+
+using penumbra.text as rt;
+
+// 面向程序的文本工具；底层 UTF-8/UTF-16 转换由运行时提供。
+WStr FromInt(int32 v) {
+    return rt.IntToWStr(v as int);
+}
+
+WStr FromUInt(uint v) {
+    return rt.UIntToWStr(v);
+}
+
+WStr UIntToWStr(uint v) {
+    return rt.UIntToWStr(v);
+}
+
+int32 Length(WStr s) {
+    return rt.WStrLen(move s) as int32;
+}
+
+WStr Concat(WStr a, WStr b) {
+    return rt.Concat(move a, move b);
+}
+
+Result<int32, WinError> ParseInt(WStr s) {
+    let v: int32 = rt.ParseInt(move s)?;
+    return Ok(v as int32);
+}
+
+WStr TempPath() {
+    return rt.GetTempPath();
+}
+

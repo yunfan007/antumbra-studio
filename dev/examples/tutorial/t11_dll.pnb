@@ -1,0 +1,29 @@
+namespace tutorial.t11;
+
+using penumbra.diag as diag;
+
+// 调用 DLL 的固定写法：签名用"类型 名字"，后面跟转换块
+[DLL="user32.dll"]
+int32 GetSystemMetrics(int32 index) {
+    index: int32;
+}
+
+[DLL="kernel32.dll"]
+uint32 GetFileAttributesW(WStr path) {
+    path: lpcwstr;
+    return: uint32;
+}
+
+fn Main() -> Result<(), WinError> {
+    let width: int32 = GetSystemMetrics(0);
+    diag.trace(`你的屏幕宽 ${width} 像素`);
+
+    let attr: uint32 = GetFileAttributesW(w"C:\\Windows");
+    if (attr == 0xFFFFFFFF) {
+        diag.trace(w"没找到 C:\\Windows");
+    } else {
+        diag.trace(`C:\\Windows 的属性位 = ${attr}`);
+    }
+
+    return Ok(());
+}

@@ -1,0 +1,14 @@
+namespace fuzz.3841;
+Result<(), WinError> Main() {
+
+ &&
++ try {
+namespace ( ) else ( -1
+1 %
+try
+%
+handle Ok )
++
+
+return Ok(());
+}

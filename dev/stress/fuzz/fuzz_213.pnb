@@ -1,0 +1,25 @@
+namespace fuzz.6447;
+Result<(), WinError> Main() {
+return ] 1 &&
+[ "x" bool
+<
+null + <
+
+
+-1 [ 1 ==
+-
+Ok
+
+ finally catch switch
+uint64 try
+!
+&& // comment < case
+|| Ok
+if
+< if
+bool ::
+?
+bool
+
+return Ok(());
+}

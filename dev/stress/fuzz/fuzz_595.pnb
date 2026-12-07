@@ -1,0 +1,18 @@
+namespace fuzz.7647;
+Result<(), WinError> Main() {
+/* block */
+// comment
+w"文本"
+Dictionary WStr
+impl < else fn
+handle +
+? struct WinError } true
+0x10 while
+handle null Result
+w"文本"
+namespace
+|| if ::
+bool
+
+return Ok(());
+}

@@ -1,0 +1,8 @@
+module T.TimeoutZero;
+space T.TimeoutZero {
+    async def main() returns Task<void> {
+        with timeout(0ms) {
+            print("x");
+        }
+    }
+}

@@ -1,0 +1,8 @@
+namespace fuzz.1799;
+Result<(), WinError> Main() {
+,
+::
+false % fn
+, >= 
+return Ok(());
+}

@@ -1,0 +1,13 @@
+namespace fuzz.5017;
+Result<(), WinError> Main() {
+Dictionary - }
+false +
+continue break continue
+w"文本"
+
+
+default
+:: Result break finally 0
+
+return Ok(());
+}

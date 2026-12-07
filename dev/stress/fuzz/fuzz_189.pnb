@@ -1,0 +1,24 @@
+namespace fuzz.6478;
+Result<(), WinError> Main() {
+:: 
+
+for
+struct
+-
+
+ null
+Result
+} List using <=
+:
+,
+>= >
+bool break "x" Err
+try
+finally
+WStr
+>= ::
+break break 0 && w"文本" namespace 
+
+Result 
+return Ok(());
+}

@@ -1,0 +1,51 @@
+[package]
+name = "pnb"
+version = "1.0.0"
+edition = "2021"
+autobins = false
+description = "Penumbra 参考工具链：pnbc 前端 + 字节码运行器（.pnbo/.pnbg/.pnbx）"
+
+[[bin]]
+name = "pnb"
+path = "src/main.rs"
+
+[[bin]]
+name = "antumbra"
+path = "src/bin/antumbra.rs"
+
+[lib]
+name = "pnb_runtime"
+path = "src/lib.rs"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+eframe = { version = "0.37", default-features = false, features = ["glow", "default_fonts", "clipboard"] }
+rfd = "0.18"
+# 命令总线的截图要写 PNG；用它做 zlib 压缩，出来的图不会几百兆。
+miniz_oxide = "0.8"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_Security",
+    "Win32_Security_Cryptography",
+    "Win32_Storage_FileSystem",
+    "Win32_System_IO",
+    "Win32_System_LibraryLoader",
+    "Win32_System_ProcessStatus",
+    "Win32_System_Threading",
+    "Win32_System_SystemInformation",
+    "Win32_UI_WindowsAndMessaging",
+    "Win32_UI_HiDpi",
+    "Win32_Graphics_Gdi",
+    "Win32_System_Com",
+    "Win32_System_Console",
+    "Win32_System_Ole",
+    "Win32_Networking_WinHttp",
+    "Win32_System_Diagnostics_Debug",
+] }
+
+[profile.release]
+opt-level = 2
+debug = 1
+

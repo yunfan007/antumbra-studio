@@ -1,0 +1,15 @@
+namespace fuzz.1263;
+Result<(), WinError> Main() {
+handle = // comment
+} struct
+bool [ for
+,
+for * bool >=
+case
+w"文本"
+"x" ; !
+1 case
+false
+
+return Ok(());
+}

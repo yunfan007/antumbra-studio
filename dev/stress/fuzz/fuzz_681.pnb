@@ -1,0 +1,6 @@
+namespace fuzz.9766;
+Result<(), WinError> Main() {
+- -
+false default >= finally 
+return Ok(());
+}

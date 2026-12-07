@@ -1,0 +1,10 @@
+namespace fuzz.6360;
+Result<(), WinError> Main() {
+-
+Err
+namespace ::
+while
+continue
+null 
+return Ok(());
+}

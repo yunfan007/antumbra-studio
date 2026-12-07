@@ -1,0 +1,32 @@
+module T.G;
+space T.G {
+    async def boom(int n) returns Task<int> {
+        if n == 2 {
+            throw new FormatError("boom");
+        }
+        return n;
+    }
+    async def main() returns Task<void> {
+        try {
+            group {
+                spawn boom(1);
+                spawn boom(2);
+                spawn boom(3);
+            }
+            print("no error");
+        } catch FormatError e {
+            print("group err");
+            print("boom caught");
+        }
+        try {
+            group {
+                int x = await boom(5);
+                print(x.toString());
+                int y = await boom(6);
+                print(y.toString());
+            }
+        } catch FormatError e {
+            print("never");
+        }
+    }
+}

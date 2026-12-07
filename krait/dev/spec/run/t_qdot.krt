@@ -1,0 +1,46 @@
+// 4.3：`?.` 短路 —— 接收者为 null 时整段求值成 null，实参与成员都不求值
+module T.QDot;
+
+space T.QDot {
+    pub kind Box {
+        pub str tag = "";
+
+        def Box(str t) {
+            self.tag = t;
+        }
+
+        def name() returns str {
+            return self.tag;
+        }
+
+        def plus(int n) returns str {
+            return $"{self.tag}:{n}";
+        }
+    }
+
+    def bump() returns int {
+        print("不该被求值");
+        return 7;
+    }
+
+    def main() returns void {
+        Box? a = null;
+        str r = a?.name() ?? "<none>";
+        assert r == "<none>", $"空接收者要短路，得到 {r}";
+        // 实参也不求值：bump() 一旦跑就会被打印出来，这里只断言结果
+        str p = a?.plus(bump()) ?? "<none>";
+        assert p == "<none>", $"空接收者的实参不该求值，得到 {p}";
+        str f = a?.tag ?? "<none>";
+        assert f == "<none>", "空接收者取字段要是 null";
+
+        Box? b = new Box("k");
+        assert (b?.name() ?? "") == "k", "非空接收者正常取方法";
+        assert (b?.plus(bump()) ?? "") == "k:7", "非空接收者的实参要求值";
+        assert (b?.tag ?? "") == "k", "非空接收者正常取字段";
+
+        // 可空结果可以直接给可空变量
+        int? n = a?.plus(1)?.count();
+        assert n == null, "链式 ?. 在空处停下";
+        print("qdot ok");
+    }
+}

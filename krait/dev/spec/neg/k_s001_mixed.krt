@@ -1,0 +1,4 @@
+space Demo {
+    def f() returns void:
+        return;
+}

@@ -1,0 +1,22 @@
+namespace fuzz.5781;
+Result<(), WinError> Main() {
+handle %
+* :: ?
+) bool
+for
+
+ } int
+>= Ok
+( . !
+case continue { while
+=
+else Ok
+false fn false
+<= /* block */
+case
+using struct
+"x" namespace * +
+for catch
+WinError 
+return Ok(());
+}

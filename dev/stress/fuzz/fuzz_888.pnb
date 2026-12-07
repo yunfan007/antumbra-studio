@@ -1,0 +1,13 @@
+namespace fuzz.5106;
+Result<(), WinError> Main() {
+Dictionary
+List ; Dictionary
+! Dictionary && }
+> Ok null
+} )
+/ // comment
+
+ Main - Ok
+
+return Ok(());
+}

@@ -1,0 +1,14 @@
+namespace fuzz.9486;
+Result<(), WinError> Main() {
+catch
+WStr
+0
+<
+let
+: -1 = .
+/* block */
+1
+break -
+{ { impl catch 
+return Ok(());
+}

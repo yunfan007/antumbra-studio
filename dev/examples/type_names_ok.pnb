@@ -1,0 +1,24 @@
+namespace types.names;
+
+// 正例（规范 17.11）：全部合法标量类型名一次写全，编译并运行都必须通过。
+int Main() {
+    let a: int8 = -1;
+    let b: int16 = -2;
+    let c: int32 = -3;
+    let d: int = -4;
+    let e: uint8 = 1;
+    let f: uint16 = 2;
+    let g: uint32 = 3;
+    let h: uint = 4;
+    let i: float32 = 1.5;
+    let j: float = 2.5;
+    let k: bool = true;
+    let m: intptr = 0;
+    let n: uintptr = 0;
+    let s: String = "x";
+    if (!k || m != 0 || s.Length() == 0) {
+        return 1;
+    }
+    return (a + b + c + d + (e as int) + (f as int) + (g as int) + (h as int) + n) as int
+        + (i as int) + (j as int) + 10;
+}

@@ -1,0 +1,8 @@
+def main() returns void {
+    uint h = 18446744073709551615
+    print($"h={h}")
+    int g = 9223372036854775807
+    print($"g={g}")
+    int n = -9223372036854775808
+    print($"n={n}")
+}

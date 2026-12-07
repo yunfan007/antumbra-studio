@@ -1,0 +1,16 @@
+namespace m20.impl;
+
+[local]
+struct P { x: int32; y: int32; }
+
+impl P {
+    int32 Make(int32 v) { return 1; }
+    int32 Sum(P self) { return self.x + self.y; }
+}
+
+int32 Main() {
+    let p: m20.impl.P = P { x = 2, y = 3 };
+    return p.Sum() + P::Make(0);
+}
+
+

@@ -1,0 +1,6 @@
+module rootpkg;
+
+def main() returns int {
+    Print("deps root ok");
+    return 0;
+}

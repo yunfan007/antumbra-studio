@@ -1,0 +1,19 @@
+namespace fuzz.9254;
+Result<(), WinError> Main() {
+List
+[ [
+?
+!
+true switch
+/
+switch
+Main else return return
+WStr // comment -
+uint64
+WStr -
+/
+int / Err /* block */
+Result
+WStr -1 
+return Ok(());
+}

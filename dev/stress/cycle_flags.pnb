@@ -1,0 +1,25 @@
+namespace Stress.CycleFlags;
+using System.Console as con;
+using System.Text as txt;
+
+[local] struct Plain {
+    int x;
+}
+
+[local] struct Node {
+    Retained<Node> next;
+}
+
+[local] struct Left {
+    Retained<Right> peer;
+}
+
+[local] struct Right {
+    Retained<Left> peer;
+}
+
+Result<(), WinError> Main() {
+    let p = Plain { x = 7 };
+    con.WriteLine(txt.FromInt(p.x));
+    return Ok(());
+}

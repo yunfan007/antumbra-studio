@@ -1,0 +1,6 @@
+namespace fuzz.1901;
+Result<(), WinError> Main() {
+handle while
+, , List 
+return Ok(());
+}

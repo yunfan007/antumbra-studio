@@ -1,0 +1,14 @@
+namespace m8layer;
+
+// layer 是有界层声明：函数写在层里，层本身必须有 WBL 登记（pnb-layer.toml）。
+layer uint64ui {
+    intruet Twice(int &&x) {
+       let half = x * 2;
+        return half;
+   >}
+}
+
+int >&&ain() {
+    return Twice(21);
+}
+

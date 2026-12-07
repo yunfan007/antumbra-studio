@@ -1,0 +1,41 @@
+# Penumbra project file
+# 由 Penumbra Studio 维护；路径均相对本文件所在目录。
+
+[project]
+name = "TmpNew3"
+entry = "src/TmpNew3.pnb"
+default_config = "Debug"
+emit_exe = true
+
+backend = "vm"
+
+allow_unsafe = false
+
+kind = "exe"
+
+[references]
+libs = []
+
+[paths]
+sources = ["src", "app"]
+exclude = ["target", "build", ".git"]
+bcl = ""
+proj = "proj"
+output = "build"
+wbl = "pnb-layer.toml"
+
+[compiler]
+path = ""
+
+[modules]
+files = []
+
+[run]
+function = ""
+
+[configurations.Debug]
+output = "build/debug"
+
+[configurations.Release]
+output = "build/release"
+

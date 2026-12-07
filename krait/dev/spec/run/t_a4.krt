@@ -1,0 +1,9 @@
+module T.A4;
+space T.A4 {
+    def main() returns void {
+        with cancel(c) {
+            c.cancel();
+        }
+        print("done");
+    }
+}

@@ -1,0 +1,8 @@
+namespace fuzz.6450;
+Result<(), WinError> Main() {
+// comment 
+ "x" null
+finally namespace catch
+continue 
+return Ok(());
+}

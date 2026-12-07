@@ -1,0 +1,6 @@
+namespace fuzz.6590;
+Result<(), WinError> Main() {
+>= 0
+handle try Ok 
+return Ok(());
+}

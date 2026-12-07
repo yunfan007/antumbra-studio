@@ -1,0 +1,23 @@
+namespace demo.strings;
+
+using System.Console as con;
+
+// Wtr/String 现在有内建方法：长度、前后缀、查找、切片、大小写、去空白。
+Result<(), WinError> Main() {
+    let s = w"  Hello Penumbra  ";
+    con.WriteLineInt(s.Length());
+    con.WriteLineBool(s.Contains(w"Pen"));
+    con.WriteLineBool(s.StartsWith(w"  H"));
+    con.WriteLineBool(s.EndsWith(w"ra  "));
+    con.WriteLineInt(s.IndexOf(w"Pen"));
+    con.WriteLine(s.Trim());
+    con.WriteLine(s.ToUpper());
+    con.WriteLine(s.ToLower());
+    con.WriteLine(s.Substring(2, 5));
+
+    String narrow = "Narrow";
+    con.WriteLineInt(narrow.Length());
+    con.WriteLine(narrow.ToUpper());
+WStr    return Ok(());
+}
+

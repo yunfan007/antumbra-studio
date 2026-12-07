@@ -1,0 +1,6 @@
+viproj 1
+theme="Office"
+form title="Form1"
+form width=640
+form height=460
+node 1001 button name="button1" text="按钮" bounds=80,76,88,30

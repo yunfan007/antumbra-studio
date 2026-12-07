@@ -1,0 +1,35 @@
+namespace tutorial.t10;
+
+using System.IO as io;
+using penumbra.diag as diag;
+
+[local]
+struct Resource {
+    name: WStr,
+
+    deinit {
+        diag.trace(`释放 ${self.name}`);
+    }
+}
+
+fn work() {
+    diag.trace(w"work 开始");
+    let a: tutorial.t10.Resource = Resource { name = w"A" };
+    let b: tutorial.t10.Resource = Resource { name = w"B" };
+    diag.trace(w"work 结束");
+}
+
+fn Main() -> Result<(), WinError> {
+    work();
+    diag.trace(w"回到 Main");
+
+    // 空句柄写 null（线性值移交要写 move，普通值直接赋值即可）
+    let h: handle<io.File> = null;
+    diag.trace(w"句柄变量已经就位");
+
+    // using let：当前块结束时自动收尾
+    using let buf: BytesMut = BytesMut::with_capacity(8);
+    diag.trace(w"缓冲区可用");
+
+    return Ok(());
+}

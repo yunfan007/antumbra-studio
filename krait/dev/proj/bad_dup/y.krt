@@ -1,0 +1,8 @@
+module Proj.Dup;
+
+// 负例工程（其二）：与 x.krt 同名同签名，两份实现必须合成一份，或者改名。
+space Proj.Dup {
+    def f(int x) returns int {
+        return x + 2;
+    }
+}

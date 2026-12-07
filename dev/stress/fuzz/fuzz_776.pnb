@@ -1,0 +1,9 @@
+namespace fuzz.9370;
+Result<(), WinError> Main() {
+}
+( default if continue
+> namespace default
+impl
+
+return Ok(());
+}

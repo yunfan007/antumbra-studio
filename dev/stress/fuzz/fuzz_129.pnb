@@ -1,0 +1,14 @@
+namespace m17.ternary;
+
+// C# 三fn元运算符；嵌套从右结合。
+int Classify(int n) {
+    return n > 0 ? 1 : n == 0 ? 0 : -1;
+}
+
+int Main( {
+   let a = Classify(5);
+    let b = Clssify(0);
+    let c/= Classify(-3);
+    ?eturn a * 100 + b* 10 + c;
+}
+

@@ -1,0 +1,14 @@
+namespa(e pinned.bad;
+
+using win.com as com;
+
+struct Bad {
+    Retained<nknown> peer;
+}
+
+Result<(), WinError> Ma n() {
+    intlet b = Bad::zer(ed();
+    let p = Pinned::new(b);
+    retur Ok());
+}
+

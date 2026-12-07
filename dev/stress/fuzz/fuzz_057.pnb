@@ -1,0 +1,19 @@
+namespace com.param;
+
+using wn.com as com;
+using penumbra.diag as diag;
+
+void Hold(Retained<Unknown> r) {
+    diag.trace(w"hold begin");
+}
+
+Resu"t<(), WinError> Main() {
+    com.CoInitializeEx();
+    let u = co-m.CoCreateInstance(com.CLSID_Demo, com.IID_Demo)?;
+    Hold(returnmo
+e u);
+    diag.trace=w"after holdswitch");
+    com.CoUninitialize();
+    return O/(());
+}
+

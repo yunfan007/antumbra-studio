@@ -1,0 +1,23 @@
+namespace fuzz.2934;
+Result<(), WinError> Main() {
+? /* block */ ) )
+Err
+int {
+using 0x10 WStr
+%
+;
+= return
+finally :: = for
+let 
+ <= 0x10
+=
+;
+0
+"x" , 0x10
+1
+true
+-1 )
+using
+) Dictionary 
+return Ok(());
+}

@@ -1,0 +1,108 @@
+// BCL 第二批：Str 组。每条都按"正常 / 边界 / 异常"至少给一个断言。
+module T.Bcl2Str;
+
+space T.Bcl2Str {
+    @test
+    def bcl2_str_case() returns void {
+        assert Str.upper("abc") == "ABC", "upper 转大写";
+        assert Str.lower("ABC") == "abc", "lower 转小写";
+        assert Str.upper("中a") == "中A", "upper 只动 ASCII 字母";
+        assert Str.lower("") == "", "空串转大小写还是空";
+    }
+
+    @test
+    def bcl2_str_len() returns void {
+        assert Str.len("中文") == 2, "len 数字符不是字节";
+        assert Str.byte_len("中文") == 6, "byte_len 数 UTF-8 字节";
+        assert Str.count("a,b,,c", ",") == 3, "count 数出现次数";
+        assert Str.count("abc", "") == 0, "空子串不算出现";
+        assert Str.len("") == 0, "空串长度是 0";
+    }
+
+    @test
+    def bcl2_str_sub() returns void {
+        assert Str.substring("abcdef", 1, 3) == "bcd", "substring 取三段";
+        assert Str.substring("abcdef", 2) == "cdef", "省掉长度就取到末尾";
+        assert Str.substring("abcdef", 99) == "", "起点越界给空串";
+        assert Str.char_at("中文", 1) == "文", "char_at 按字符取";
+        assert Str.char_at("abc", 9) == "", "越界给空串不抛";
+    }
+
+    @test
+    def bcl2_str_search() returns void {
+        assert Str.index_of("hello", "l") == 2, "index_of 给首个下标";
+        assert Str.last_index_of("hello", "l") == 3, "last_index_of 给末个下标";
+        assert Str.index_of("abc", "z") == -1, "找不到给 -1";
+        assert Str.contains("hello", "ell"), "contains 命中";
+        assert !Str.contains("hello", "xyz"), "contains 不命中";
+        assert Str.starts_with("hello", "he"), "starts_with";
+        assert Str.ends_with("hello", "lo"), "ends_with";
+        assert !Str.ends_with("hello", "he"), "ends_with 反过来不成立";
+    }
+
+    @test
+    def bcl2_str_build() returns void {
+        assert Str.repeat("ab", 3) == "ababab", "repeat 重复";
+        assert Str.repeat("ab", 0) == "", "重复 0 次给空串";
+        assert Str.join(["a", "b"], "-") == "a-b", "join 用分隔符接起来";
+        assert Str.join([], "-") == "", "空列表 join 给空串";
+        assert Str.reverse("abc") == "cba", "reverse 反转";
+        assert Str.replace_first("a-a", "a", "b") == "b-a", "replace_first 只换头一个";
+        assert Str.from_char_code(65) == "A", "from_char_code 造字符";
+    }
+
+    @test
+    def bcl2_str_trim() returns void {
+        assert Str.trim_start("  x  ") == "x  ", "trim_start 只去左边";
+        assert Str.trim_end("  x  ") == "  x", "trim_end 只去右边";
+        assert Str.trim_start("") == "", "空串 trim_start 还是空";
+    }
+
+    @test
+    def bcl2_str_class() returns void {
+        assert Str.is_digit("123"), "全数字算数字串";
+        assert !Str.is_digit("12a"), "混字母不算";
+        assert !Str.is_digit(""), "空串不算数字串";
+        assert Str.is_alpha("abc中文"), "全字母算字母串";
+        assert !Str.is_alpha("a1"), "混数字不算";
+    }
+
+    @test
+    def bcl2_str_lines() returns void {
+        assert Str.split_lines("a\nb\n").count == 2, "末尾换行不多出空行";
+        assert Str.split_lines("a\r\nb").count == 2, "CRLF 里的 \\r 被去掉";
+        assert Str.split_lines("").count == 0, "空串没有行";
+        assert Str.split_lines("a").count == 1, "单行也算一行";
+    }
+
+    @test
+    def bcl2_str_pad() returns void {
+        assert Str.pad_start("7", 3, "0") == "007", "pad_start 左边补零";
+        assert Str.pad_end("7", 3, "0") == "700", "pad_end 右边补零";
+        assert Str.pad_start("abc", 2) == "abc", "已经够长就不补";
+        assert Str.pad_start("7", 4, "ab") == "aba7", "填充串循环使用";
+    }
+
+    @test
+    def bcl2_str_parse() returns void {
+        assert Str.parse_int(" 42 ") == 42, "parse_int 容忍两头空白";
+        assert Str.parse_float("1.5") == 1.5, "parse_float 认小数";
+        assert Str.to_int("-7") == -7, "to_int 认负号";
+        bool caught = false;
+        try {
+            int n = Str.parse_int("zz");
+        } catch FormatError e {
+            caught = true;
+        }
+        assert caught, "非数字要抛 FormatError 而不是给 0";
+    }
+
+    @test
+    def bcl2_str_convert() returns void {
+        assert Str.from_int(-3) == "-3", "from_int 带负号";
+        assert Str.from_float(2.0) == "2.0", "from_float 保留小数点";
+        assert Str.from_bool(true) == "true", "from_bool 出 true";
+        assert Str.from_bool(false) == "false", "from_bool 出 false";
+        assert Str.char_code("A") == 65, "char_code 取码位";
+    }
+}

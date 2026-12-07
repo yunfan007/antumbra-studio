@@ -1,0 +1,22 @@
+module T.A;
+space T.A {
+    async def work(int n) returns Task<int> {
+        Task.sleep(1);
+        if n < 0 {
+            throw new FormatError("neg");
+        }
+        return n * 2;
+    }
+    async def main() returns Task<void> {
+        with cancel(c) {
+            c.cancel();
+            try {
+                int x = await work(2);
+                print(x.toString());
+            } catch CancelError e {
+                print("cancelled");
+            }
+        }
+        print((await work(3)).toString());
+    }
+}

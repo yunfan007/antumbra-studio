@@ -1,0 +1,22 @@
+namespace com.demo;
+
+using win.com as com;
+using penumbra.diag as diag;
+using penumbra.text as text;
+
+Result<(), WinError> Main() {
+    com.CoInitializeEx()?;
+    diag.trace(w"com: initialized");
+
+    let a: handle<Unknown> = com.CoCreateInstance(com.CLSID_Demo, com.IID_Unknown)?;
+    let b: handle<Unknown> = a.clone();                          // 先 AddRef，b 是独立引用
+    let count: uint32 = com.RefCount(move a);            // 交出 a 后 a 失效，b 仍可用
+    diag.trace(text.IntToWStr(count as int)); // 2
+
+    let q: handle<Unknown> = com.QueryInterface(move b, com.IID_Demo)?; // 交出 b 后 b 失效
+    let d: uint32 = com.Invoke(move q, 3, 21)?;                // 交出 q 后 q 失效
+    diag.trace(text.IntToWStr(d as int));
+
+    com.CoUninitialize()?;
+    return Ok(());
+}

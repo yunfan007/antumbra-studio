@@ -1,0 +1,13 @@
+namespace fuzz.5645;
+Result<(), WinError> Main() {
+
+
+<
+Err w"文本"
+1
+0 ]
+"x" + false handle
+using
+Ok 
+return Ok(());
+}

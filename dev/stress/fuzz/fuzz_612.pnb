@@ -1,0 +1,21 @@
+namespace fuzz.2116;
+Result<(), WinError> Main() {
+using
+|| handle
+. Err
+|| uint64 0x10
+switch
+0x10 && -1
+*
+bool
+else
+default .
+[
+null
+% 1 true
+"x"
+"x" default
+else
+, 
+return Ok(());
+}

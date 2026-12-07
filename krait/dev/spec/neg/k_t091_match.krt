@@ -1,0 +1,6 @@
+def main(int code) returns void {
+    match code {
+        200 { print("ok"); }
+        301 { print("moved"); }
+    }
+}

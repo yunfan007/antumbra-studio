@@ -1,0 +1,21 @@
+namespace fuzz.3023;
+Result<(), WinError> Main() {
+-
+, <
+// comment
+// comment
++
+List return
+:
+% 0x10 >= 
+
+uint64
+/* block */ Ok let // comment 
+ !
+try < else
+.
+
+
+} >= 
+return Ok(());
+}

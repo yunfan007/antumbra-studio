@@ -1,0 +1,7 @@
+namespace t;
+Result<(), WinError> Main() {
+    let a: int32 = 2147483647;
+    let b: uint32 = 4294967295;
+    let c: int8 = 127;
+    return Ok(());
+}

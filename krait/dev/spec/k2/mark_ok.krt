@@ -1,0 +1,18 @@
+space K2.Mark {
+    kind P {
+        pub int x = 0
+
+        def P(int v) {
+            self.x = v
+        }
+
+        def get() returns int {
+            return self.x
+        }
+    }
+
+    def main() returns void {
+        P p = new P(3)
+        print($"p.get()={p.get()}")
+    }
+}

@@ -1,0 +1,5 @@
+namespace t;
+Result<(), WinError> Main() {
+    let x = ((((((((((((((((((((1))))))))))))))))))));
+    return Ok(());
+}

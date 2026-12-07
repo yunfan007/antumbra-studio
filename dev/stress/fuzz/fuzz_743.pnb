@@ -1,0 +1,26 @@
+namespace fuzz.3304;
+Result<(), WinError> Main() {
+:: Result
+Dictionary
+default > // comment
++
+null
+Result
+using 1 
+
+WStr struct 0 [ -1 bool
+continue ;
+try < /* block */
+::
+using
+switch else >= // comment
+switch
+break
+[
+&&
+{
+fn ,
+*
+WinError 
+return Ok(());
+}

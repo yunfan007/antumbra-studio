@@ -1,0 +1,27 @@
+namespace fuzz.1223;
+Result<(), WinError> Main() {
+namespace case
+bool !
+? default let uint64
+switch
+- while
+Dictionary
+Ok fn
++
+let
+return WinError -
+case catch
+} true
+1
+:
+w"文本"
+finally
+false
+!
+/
+if
+>= Dictionary . default =
+WStr
+
+return Ok(());
+}

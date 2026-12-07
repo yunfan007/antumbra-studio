@@ -1,0 +1,16 @@
+namespace fuzz.6918;
+Result<(), WinError> Main() {
+fn
+* break w"文本"
+>=
+List
+fn
+0
+default
+0x10 
+
+null ! bool - WStr return
+
+ : 
+return Ok(());
+}

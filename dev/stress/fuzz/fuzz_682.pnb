@@ -1,0 +1,26 @@
+namespace fuzz.2295;
+Result<(), WinError> Main() {
+continue
+catch
+>
+else
+default 
+ uint64 struct > 0x10
+"x"
+<
+;
+/
+else .
+]
+::
+Dictionary / } finally ] switch
+||
+*
+for ;
+Ok
+else impl true
+* case break
+0x10 WinError bool
+
+return Ok(());
+}

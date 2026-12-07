@@ -1,0 +1,64 @@
+namespace System.Serialization;
+
+using System.Text.Json as json;
+using System.Text as txt;
+
+// 序列化：用 JSON 文本承载配置和消息。没有反射，字段名就是路径；
+// 写对象时用 Member/Array 拼装，读回时用 Json 取。
+[local] struct Document { }
+
+impl Document {
+    Result<WStr, WinError> GetString(WStr doc, WStr path) {
+        return json.Json::Get(doc, path);
+    }
+
+    Result<int32, WinError> GetInt(WStr doc, WStr path) {
+        return json.Json::GetInt(doc, path);
+    }
+
+    Result<bool, WinError> GetBool(WStr doc, WStr path) {
+        return json.Json::GetBool(doc, path);
+    }
+
+    Result<int32, WinError> Count(WStr doc, WStr path) {
+        return json.Json::Count(doc, path);
+    }
+
+    bool Valid(WStr doc) {
+        return json.Json::Valid(doc);
+    }
+}
+
+// 拼一个 "name":"value" 成员，value 内部已转义。
+WStr Member(WStr name, WStr value) {
+    return txt.Concat(
+        txt.Concat(w"\"", json.Json::Escape(name)),
+        txt.Concat(w"\":\"", txt.Concat(json.Json::Escape(value), w"\""))
+    );
+}
+
+// 拼一个 "name":123 成员。
+WStr MemberInt(WStr name, int32 value) {
+    return txt.Concat(
+        txt.Concat(w"\"", json.Json::Escape(name)),
+        txt.Concat(w"\":", txt.FromInt(value))
+    );
+}
+
+// 拼一个对象；成员用 Member/MemberInt 拼好后传入。
+WStr Object(WStr members) {
+    return txt.Concat(w"{", txt.Concat(members, w"}"));
+}
+
+// 拼一个数组；元素用 Member 之间的逗号分隔后传入。
+WStr Array(WStr items) {
+    return txt.Concat(w"[", txt.Concat(items, w"]"));
+}
+
+// 多成员之间的分隔符，避免调用方手写逗号。
+WStr Join(WStr a, WStr b) {
+    return txt.Concat(a, txt.Concat(w",", b));
+}
+
+
+

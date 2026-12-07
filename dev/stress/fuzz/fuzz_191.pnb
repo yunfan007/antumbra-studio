@@ -1,0 +1,12 @@
+namespace fuzz.3668;
+Result<(), WinError> Main() {
+"x"
+?
+&& < }
+"x" )
+> while
+continue ) let
+try
+int namespace ( 
+return Ok(());
+}

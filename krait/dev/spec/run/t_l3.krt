@@ -1,0 +1,9 @@
+module T.L3;
+
+space T.L3 {
+    def main() returns void {
+        outer: for x in [1, 2, 3] {
+            print(x);
+        }
+    }
+}

@@ -1,0 +1,9 @@
+namespace demo.rejectstrplus;
+
+// 规范 1.2 / 8.6 / 17.6：字符串拼接只走模板串（或 text.Concat），`+` 必须报 PN-E002。
+// 本文件应报错（check 退出码 1，信息里带“字符串不能用 `+` 拼接”）。
+int32 Main() {
+    let a: WStr = w"base";
+    let b: WStr = a + w"-b";
+    return b.Length();
+}

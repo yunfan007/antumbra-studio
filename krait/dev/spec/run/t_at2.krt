@@ -1,0 +1,9 @@
+module T.At2;
+space T.At2 {
+    @test
+    def with_msg() returns void {
+        int x = 3;
+        assert x == 3, "x should be 3";
+    }
+    def main() returns void { with_msg(); print("ok2"); }
+}

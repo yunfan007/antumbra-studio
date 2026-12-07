@@ -1,0 +1,7 @@
+namespace fuzz.8114;
+Result<(), WinError> Main() {
+< 0x10 :: ? -1
+true Result
+/* block */ 
+return Ok(());
+}

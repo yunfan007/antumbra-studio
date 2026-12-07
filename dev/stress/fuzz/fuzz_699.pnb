@@ -1,0 +1,16 @@
+namespace fuzz.3423;
+Result<(), WinError> Main() {
+[
+true finally while
+Main && - null
+}
+?
+using
+/* block */ WStr =
+0x10 w"文本"
+"x"
+> /* block */
+Dictionary bool
+Main 
+return Ok(());
+}

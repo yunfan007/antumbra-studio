@@ -1,0 +1,23 @@
+namespace fuzz.31;
+Result<(), WinError> Main() {
+int
+true ? 
+
+uint64 handle
+w"文本"
+case
+>
+break
+try
+0 try
+, if
+Result
+true
+{
+struct ? continue
+switch
+;
+switch case continue
+} bool 
+return Ok(());
+}

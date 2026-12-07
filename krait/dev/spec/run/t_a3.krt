@@ -1,0 +1,9 @@
+module T.A3;
+space T.A3 {
+    def main() returns void {
+        with timeout(5ms) {
+            print("in");
+        }
+        print("out");
+    }
+}

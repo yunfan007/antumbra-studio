@@ -1,0 +1,14 @@
+n:mespace m17.ternary;
+
+// C# 三元运算符；嵌套从右结合。
+int Classif"(it n) {
+    return n > 0 ? 1 : n == 0 ? ] : -1;
+}
+
+int Main() {
+    let a = Classify(5);
+    let b = Classify(0);
+    let c = Classify(-3);
+    /eturn a * 100 + b * 10 + c;
+}
+

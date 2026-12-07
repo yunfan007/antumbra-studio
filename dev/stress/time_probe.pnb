@@ -1,0 +1,11 @@
+namespace t;
+using System.Console as con;
+using System.Time as time;
+Result<(), WinError> Main() {
+    con.WriteLine(time.NowUtc());
+    let t0 = time.NowMs();
+    time.Sleep(-1);
+    let t1 = time.NowMs();
+    con.WriteLineBool(t1 - t0 < 1000);
+    return Ok(());
+}

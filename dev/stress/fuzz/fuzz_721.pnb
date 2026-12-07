@@ -1,0 +1,9 @@
+namespace fuzz.4735;
+Result<(), WinError> Main() {
+>=
+- ;
+0x10 for else continue
+> 1 >
+% 
+return Ok(());
+}

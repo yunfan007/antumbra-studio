@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- Dfrisc Penumbra Studio: a language-first P monogram, not the club sail. -->
+  <rect x="42" y="42" width="940" height="940" rx="218" fill="#1B3A5C"/>
+  <rect x="58" y="58" width="908" height="908" rx="204" fill="none" stroke="#C0C6CE" stroke-width="6" opacity="0.78"/>
+  <rect x="76" y="76" width="872" height="872" rx="188" fill="none" stroke="#C0C6CE" stroke-width="2" opacity="0.30"/>
+
+  <!-- Penumbra: a crescent of lighter sea-blue, then the editor ground shadow. -->
+  <circle cx="514" cy="498" r="312" fill="#2A547C" opacity="0.42"/>
+  <circle cx="566" cy="470" r="312" fill="#1B3A5C"/>
+  <ellipse cx="512" cy="812" rx="208" ry="34" fill="#0E253B" opacity="0.55"/>
+
+  <!-- Low-contrast code brackets: language, not club insignia. -->
+  <path d="M 286 362 L 196 512 L 286 662" fill="none" stroke="#C0C6CE" stroke-width="13" stroke-linejoin="round" opacity="0.16"/>
+  <path d="M 738 362 L 828 512 L 738 662" fill="none" stroke="#C0C6CE" stroke-width="13" stroke-linejoin="round" opacity="0.16"/>
+
+  <!-- P stem: silver cursor bar, with a soft ground offset. -->
+  <rect x="376" y="258" width="58" height="540" rx="15" fill="#0E253B" opacity="0.38"/>
+  <rect x="368" y="250" width="58" height="540" rx="15" fill="#C0C6CE"/>
+
+  <!-- P bowl: an angular orange chevron loop, cut with a language-like notch. -->
+  <path fill="#F07A1E" fill-rule="evenodd" stroke="#C0C6CE" stroke-width="4" stroke-opacity="0.42"
+        d="M 426 250 L 636 250 L 710 324 L 710 426 L 636 500 L 426 500 Z
+           M 426 322 L 598 322 L 640 360 L 640 390 L 598 428 L 426 428 Z"/>
+
+  <!-- Prompt underscore and orange insertion caret. -->
+  <rect x="368" y="820" width="218" height="22" rx="11" fill="#C0C6CE" opacity="0.92"/>
+  <rect x="618" y="806" width="38" height="38" rx="5" fill="#F07A1E"/>
+</svg>

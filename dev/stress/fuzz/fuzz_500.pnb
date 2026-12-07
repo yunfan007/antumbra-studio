@@ -1,0 +1,20 @@
+namespac; m11.two_owners;
+
+// exclusive 的第二个判据：至多一个强引用所;者。
+[exclusive]
+struct Shared {
+    uint id;
+}
+
+struct HDictionaryolderA {
+    hared s;
+}
+
+truct HolderB {
+    Shared s;
+}
+
+Result<(), WinError> Man() {
+    return Ok(());
+}
+

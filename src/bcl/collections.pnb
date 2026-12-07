@@ -1,0 +1,134 @@
+namespace System.Collections;
+
+using System.Text as txt;
+
+// List<int> / List<WStr> 的常用操作。泛型容器本身由编译器提供，
+// 这里补的是“排序、求和、拼接、区间”这类 C# 里习惯用的静态辅助。
+int32 SumInts(List<int32> xs) {
+    let total: int32 = 0;
+    let i: int32 = 0;
+    while (i < xs.Count()) {
+        total = total + xs.Get(i);
+        i = i + 1;
+    }
+    return total;
+}
+
+int32 MaxInt(List<int32> xs) {
+    if (xs.IsEmpty()) {
+        return 0;
+    }
+    let m: int32 = xs.Get(0);
+    let i: int32 = 1;
+    while (i < xs.Count()) {
+        let v: int32 = xs.Get(i);
+        if (v > m) {
+            m = v;
+        }
+        i = i + 1;
+    }
+    return m;
+}
+
+int32 MinInt(List<int32> xs) {
+    if (xs.IsEmpty()) {
+        return 0;
+    }
+    let m: int32 = xs.Get(0);
+    let i: int32 = 1;
+    while (i < xs.Count()) {
+        let v: int32 = xs.Get(i);
+        if (v < m) {
+            m = v;
+        }
+        i = i + 1;
+    }
+    return m;
+}
+
+// 由运行时原地排序；避免几千个元素就撞上 VM 步数上限。
+void SortInts(List<int32> xs) {
+    xs.SortInts();
+}
+
+List<int32> Range(int32 start, int32 count) {
+    List<int32> xs = List::New();
+    let i: int32 = 0;
+    while (i < count) {
+        xs.Add(start + i);
+        i = i + 1;
+    }
+    return xs;
+}
+
+WStr Join(List<WStr> items, WStr sep) {
+    return items.JoinStrings(sep);
+}
+
+// ---- LINQ 风格的查询/变换入口 --------------------------------------------
+// 谓词用“范围 + 值”这类最常用的条件表达，避免要求用户先写闭包；
+// 需要自定义谓词时照抄下面的循环结构即可。
+
+List<int32> WhereRangeInts(List<int32> xs, int32 min, int32 max) {
+    List<int32> out = List::New();
+    let i: int32 = 0;
+    while (i < xs.Count()) {
+        let v: int32 = xs.Get(i);
+        if (v >= min && v <= max) {
+            out.Add(v);
+        }
+        i = i + 1;
+    }
+    return out;
+}
+
+List<int32> SelectAddInts(List<int32> xs, int32 delta) {
+    List<int32> out = List::New();
+    let i: int32 = 0;
+    while (i < xs.Count()) {
+        out.Add(xs.Get(i) + delta);
+        i = i + 1;
+    }
+    return out;
+}
+
+List<int32> TakeInts(List<int32> xs, int32 count) {
+    List<int32> out = List::New();
+    let i: int32 = 0;
+    while (i < count && i < xs.Count()) {
+        out.Add(xs.Get(i));
+        i = i + 1;
+    }
+    return out;
+}
+
+List<int32> SkipInts(List<int32> xs, int32 count) {
+    List<int32> out = List::New();
+    let i: int32 = if count < 0 { 0 } else { count };
+    while (i < xs.Count()) {
+        out.Add(xs.Get(i));
+        i = i + 1;
+    }
+    return out;
+}
+
+List<int32> ReverseInts(List<int32> xs) {
+    List<int32> out = List::New();
+    let i: int32 = xs.Count() - 1;
+    while (i >= 0) {
+        out.Add(xs.Get(i));
+        i = i - 1;
+    }
+    return out;
+}
+
+List<int32> DistinctInts(List<int32> xs) {
+    return xs.DistinctInts();
+}
+
+WStr JoinInts(List<int32> xs, WStr sep) {
+    return xs.JoinInts(sep);
+}
+
+
+

@@ -1,0 +1,12 @@
+// 11.2：extern 签名不许写裸 int / uint，必须带位数
+module T.NegF010;
+
+extern "c" space Win {
+    def GetTickCount() returns int;
+}
+
+space T.NegF010 {
+    def main() returns void {
+        print($"{Win.GetTickCount()}");
+    }
+}

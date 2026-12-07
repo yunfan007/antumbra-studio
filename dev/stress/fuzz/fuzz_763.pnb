@@ -1,0 +1,17 @@
+namespace fuzz.7773;
+Result<(), WinError> Main() {
+int
+== {
+
+
+
+
+! false 
+
+= /* block */ continue 
+
+.
+} - 0x10 : %
+let 
+return Ok(());
+}

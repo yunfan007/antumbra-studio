@@ -1,0 +1,12 @@
+namespace fuzz.3828;
+Result<(), WinError> Main() {
+default 1
+Result ==
+[
+;
+Err Result 
+ continue /* block */
+/* block */ &&
+
+return Ok(());
+}

@@ -1,0 +1,25 @@
+namespace fuzz.9643;
+Result<(), WinError> Main() {
+}
+uint64 w"文本" [
+}
+switch true
+uint64 let (
++
+! Dictionary
+else /
+WStr
+continue int
+namespace <=
+) handle
+-1 Err
+{
+>
+/
+. 0 
+ ] &&
+<= "x" fn
+!
+
+return Ok(());
+}

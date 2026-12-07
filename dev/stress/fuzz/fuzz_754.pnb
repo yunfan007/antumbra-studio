@@ -1,0 +1,17 @@
+namespace fuzz.6730;
+Result<(), WinError> Main() {
+for
+catch
+false + 
+
+bool
+null
+1
++
+return catch return Main ?
+?
+fn
+*
+
+return Ok(());
+}

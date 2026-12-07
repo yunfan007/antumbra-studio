@@ -1,0 +1,13 @@
+namespace fuzz.3807;
+Result<(), WinError> Main() {
+: ( catch
+default catch
+> ) [
+let impl
+)
+0x10
+1
+<= [ %
+&& false Result { 0x10 
+return Ok(());
+}

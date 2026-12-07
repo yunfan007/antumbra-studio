@@ -1,0 +1,11 @@
+namespace t;
+using System.Console as con;
+using System.Collections as col;
+Result<(), WinError> Main() {
+    List<int> xs = List::New();
+    xs.Add(0 - 5);
+    xs.Add(0);
+    xs.Add(7);
+    con.WriteLine(col.JoinInts(xs, w","));
+    return Ok(());
+}

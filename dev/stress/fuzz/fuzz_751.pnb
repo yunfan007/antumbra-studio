@@ -1,0 +1,17 @@
+namespace fuzz.9706;
+Result<(), WinError> Main() {
+
+ bool
+
+
+
+ "x" 
+ bool List
+. (
+case
+int
+uint64 // comment <= try
+w"文本" WStr
+== - try 
+return Ok(());
+}

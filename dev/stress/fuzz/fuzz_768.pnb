@@ -1,0 +1,17 @@
+namespace fuzz.7054;
+Result<(), WinError> Main() {
+finally
+/* block */
+::
+? finally default !
+] fn
+=
+{ uint64
+.
+w"文本"
+WStr
+}
+List
+
+return Ok(());
+}

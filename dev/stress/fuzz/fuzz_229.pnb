@@ -1,0 +1,16 @@
+namespace fuzz.4482;
+Result<(), WinError> Main() {
+default
+.
+false 
+
+while finally for
+1 false finally
+impl struct >
+struct
+==
+while / null
+= +
+<= impl 
+return Ok(());
+}

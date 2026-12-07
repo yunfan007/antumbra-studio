@@ -1,0 +1,18 @@
+namespace fuzz.3832;
+Result<(), WinError> Main() {
+-
+0x10 }
+switch
+else
+int - Ok true
+&& <
+- *
+Ok -1 null int
+List Main let ,
+let
+
+
+fn
+null 
+return Ok(());
+}

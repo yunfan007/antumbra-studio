@@ -1,0 +1,21 @@
+namespace fuzz.2831;
+Result<(), WinError> Main() {
+namespace
+-1 while
+*
+impl
+:
+*
+bool Result WinError
+List >=
+try
+>= ; 
+
+||
+false :
+1 
+ - case
+let default =
+>= + false > ! false 
+return Ok(());
+}

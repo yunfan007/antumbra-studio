@@ -1,0 +1,8 @@
+namespace fuzz.659;
+Result<(), WinError> Main() {
+try
+else
+,
+finally true if 
+return Ok(());
+}

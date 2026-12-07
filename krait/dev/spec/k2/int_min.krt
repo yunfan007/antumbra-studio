@@ -1,0 +1,7 @@
+def main() returns void {
+    int a = -9223372036854775808
+    int b = -1
+    print($"a/b={a / b}")
+    print($"a%b={a % b}")
+    print($"-a={-a}")
+}

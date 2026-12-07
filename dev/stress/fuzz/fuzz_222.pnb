@@ -1,0 +1,15 @@
+namespace fuzz.3943;
+Result<(), WinError> Main() {
+:
+Dictionary
+null
+
+ *
+::
+else impl
+true
+namespace 0 = uint64 let
+=
+break 
+return Ok(());
+}

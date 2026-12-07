@@ -1,0 +1,15 @@
+namespace fuzz.3772;
+Result<(), WinError> Main() {
+<= WinError continue
+== , == ,
+bool
+) ( 
+ 
+
+return catch
+;
+0 
+ 
+ 
+return Ok(());
+}

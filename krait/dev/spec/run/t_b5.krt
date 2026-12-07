@@ -1,0 +1,12 @@
+module M2.B;
+
+space M2.B {
+    kind Temp {
+        private int c = 7;
+        def init(int v) returns void { self.c = v; }
+    }
+    def main() returns void {
+        Temp t = new Temp(30);
+        print(t.c.toString());
+    }
+}

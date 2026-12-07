@@ -1,0 +1,35 @@
+namespace dev.m45;
+
+using penumbra.diag as diag;
+
+// 4.6：窄整数在赋值、传参、返回处按声明宽度回绕。
+// 中间表达式按 64 位算完再收敛；这里四条路径都要看到同一套结果。
+fn Ret8() -> int8 {
+    let x: int8 = 127;
+    return x + 1;
+}
+
+fn Take8(v: int8) {
+    diag.trace(`收到 ${v}`);
+}
+
+fn Main() -> Result<(), WinError> {
+    let a: int8 = 127;
+    a = a + 1;
+    diag.trace(`a=${a}`);
+
+    let b: int8 = Ret8();
+    diag.trace(`b=${b}`);
+
+    let c: int8 = 127;
+    Take8(c + 1);
+
+    let u: uint8 = 255;
+    u = u + 1;
+    diag.trace(`u=${u}`);
+
+    let wide: int32 = 2147483647;
+    wide = wide + 1;
+    diag.trace(`wide=${wide}`);
+    return Ok(());
+}

@@ -1,0 +1,8 @@
+namespace fuzz.7839;
+Result<(), WinError> Main() {
+> true handle
+fn namespace <
+, :: ;
+Err 0 true Ok 
+return Ok(());
+}

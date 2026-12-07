@@ -1,0 +1,26 @@
+namespace fuzz.400;
+Result<(), WinError> Main() {
+false switch !
+-1 0x10 List
+:: Err /* block */
+||
+.
+WStr
+Main bool >=
+WStr
+>
+||
+return
+>
+-1
+* > using impl
+int { 
+ 
+
+== 0x10 >
+> catch
+} for + [
+<= Main
+
+return Ok(());
+}

@@ -1,0 +1,19 @@
+namespace fuzz.2199;
+Result<(), WinError> Main() {
+return
+} 0
+handle (
++ WinError struct
+Ok 0x10
+let
+uint64
+
+ ! } let bool
+WStr >= ? namespace Result + [
+null WStr fn
+
+ Main let
+,
+Main ) 
+return Ok(());
+}

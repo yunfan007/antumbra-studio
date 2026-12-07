@@ -1,0 +1,66 @@
+// BCL 第二批：Map / Set 组。
+module T.Bcl2MapSet;
+
+space T.Bcl2MapSet {
+    @test
+    def bcl2_map_new() returns void {
+        dict<str, int> m = Map.new();
+        assert Map.len(m) == 0, "新建的 map 是空的";
+        assert !Map.contains(m, "k"), "空 map 里没有键";
+    }
+
+    @test
+    def bcl2_map_query() returns void {
+        dict<str, int> m = Map.new();
+        m["a"] = 1;
+        assert Map.contains(m, "a"), "contains 命中已有键";
+        assert !Map.contains(m, "b"), "contains 不命中";
+        assert Map.len(m) == 1, "len 数键";
+        assert Map.get_or(m, "a", 9) == 1, "get_or 命中给真值";
+        assert Map.get_or(m, "b", 9) == 9, "get_or 缺键给默认";
+    }
+
+    @test
+    def bcl2_map_views() returns void {
+        dict<str, int> m = Map.new();
+        m["a"] = 1;
+        m["b"] = 2;
+        assert Map.values(m).count == 2, "values 出两张值";
+        assert Map.entries(m).count == 2, "entries 出两条键值";
+        assert Map.entries(m)[0].count == 2, "entries 每条是 [键, 值]";
+    }
+
+    @test
+    def bcl2_map_clear() returns void {
+        dict<str, int> m = Map.new();
+        m["a"] = 1;
+        Map.clear(m);
+        assert Map.len(m) == 0, "clear 之后长度归零";
+    }
+
+    @test
+    def bcl2_set_build() returns void {
+        assert Set.of([1, 1, 2]).count == 2, "of 顺手去重";
+        assert Set.of([]).count == 0, "空集";
+        assert Set.add([1], 1).count == 1, "add 已有项不长";
+        assert Set.add([1], 2).count == 2, "add 新项长一个";
+        assert Set.remove([1, 2], 1).count == 1, "remove 去掉一个";
+    }
+
+    @test
+    def bcl2_set_query() returns void {
+        assert Set.contains([1, 2], 2), "contains 命中";
+        assert !Set.contains([1, 2], 3), "contains 不命中";
+        assert Set.len([1, 2, 3]) == 3, "len 给基数";
+        assert Set.is_subset([1, 2], [1, 2, 3]), "子集判断";
+        assert !Set.is_subset([1, 4], [1, 2, 3]), "不是子集";
+    }
+
+    @test
+    def bcl2_set_ops() returns void {
+        assert Set.intersect([1, 2], [2, 3]).count == 1, "交集";
+        assert Set.intersect([1], [2]).count == 0, "无交集给空";
+        assert Set.difference([1, 2], [2]).count == 1, "差集";
+        assert Set.to_list([1, 2]).count == 2, "to_list 转回列表";
+    }
+}

@@ -1,0 +1,23 @@
+namespace fuzz.1177;
+Result<(), WinError> Main() {
+impl
+using int struct ; ] while
+for
+switch
+WinError using
+>
+try
+else
+true ?
+= finally /
+: using for try break
+;
+
+
+1 
+ WStr Err case
+Main >
+w"文本"
+
+return Ok(());
+}

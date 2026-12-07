@@ -1,0 +1,16 @@
+namespace fuzz.2470;
+Result<(), WinError> Main() {
+uint64 switch
+null
+) 
+
+<=
+WStr catch
+catch break
+==
+if
+let finally (
+w"文本"
+-1 
+return Ok(());
+}

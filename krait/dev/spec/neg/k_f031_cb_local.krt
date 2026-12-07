@@ -1,0 +1,13 @@
+module T.CbLocal;
+extern "c" space User32 {
+    def EnumWindows(delegate<def(Handle, int64) returns int32> cb, int64 lparam) returns int32;
+}
+space T.CbLocal {
+    def on_window(Handle hwnd, int64 lparam) returns int32 {
+        return 1;
+    }
+    def main() returns void {
+        var cb = on_window;
+        int32 ok = User32.EnumWindows(cb, 7);
+    }
+}

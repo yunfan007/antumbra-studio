@@ -1,0 +1,11 @@
+namespace fuzz.779;
+Result<(), WinError> Main() {
+1 true /* block */
+
+ + , if
+;
+WStr fn ;
+Result ( >=
+
+return Ok(());
+}

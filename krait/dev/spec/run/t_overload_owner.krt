@@ -1,0 +1,23 @@
+module T.OverloadOwner;
+
+// 6.1：重载表按 owner（space + 类型）分域。两个 kind 各写一个 get()、返回类型还不同，
+// 这是两份互不相干的声明——以前它们会挤进同一条重载链，被 K-S050 误判成"只按返回类型重载"。
+space T.OverloadOwner {
+    kind NumBox {
+        int v = 0;
+        def get() returns int {
+            return self.v;
+        }
+    }
+    kind StrBox {
+        str v = "";
+        def get() returns str {
+            return self.v;
+        }
+    }
+    def main() returns void {
+        NumBox n = new NumBox();
+        StrBox s = new StrBox();
+        print($"num={n.get()} str=[{s.get()}]");
+    }
+}

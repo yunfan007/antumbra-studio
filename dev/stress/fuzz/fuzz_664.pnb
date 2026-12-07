@@ -1,0 +1,15 @@
+namespace fuzz.7394;
+Result<(), WinError> Main() {
+0x10 :: - while
+for List finally
+/ /
+<= if
+true >= /* block */
+&&
+* Result
+WStr
+
+ continue
+= = 
+return Ok(());
+}

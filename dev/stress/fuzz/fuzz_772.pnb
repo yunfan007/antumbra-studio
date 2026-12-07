@@ -1,0 +1,14 @@
+namespace fuzz.3745;
+Result<(), WinError> Main() {
+WinError List
+true
+true
+] } / true
+-1 /* block */
+fn &&
+struct Main
+int true switch <= >
+bool =
+
+return Ok(());
+}

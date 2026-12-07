@@ -1,0 +1,21 @@
+namespace fuzz.6579;
+Result<(), WinError> Main() {
+impl
+default
+"x" ? 
+
+, namespace - else 
+ 0x10 w"文本"
+"x"
+handle * false
+default Ok % [
+] while
+return
+:
+0x10 break
+<
+Dictionary
+w"文本" :
+
+return Ok(());
+}

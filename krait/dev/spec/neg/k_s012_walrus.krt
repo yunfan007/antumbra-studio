@@ -1,0 +1,4 @@
+def main() returns void {
+    int n = 1;
+    n := 2;
+}

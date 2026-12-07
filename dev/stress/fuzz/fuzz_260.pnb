@@ -1,0 +1,8 @@
+namespace fuzz.652;
+Result<(), WinError> Main() {
+, uint64
+while
+w"文本" ? , )
+
+return Ok(());
+}

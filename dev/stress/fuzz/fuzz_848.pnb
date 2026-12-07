@@ -1,0 +1,16 @@
+namespace fuzz.418;
+Result<(), WinError> Main() {
+struct
+> ! WinError Dictionary >=
+/ ]
+! List && *
+% Main
+"x"
+default
+Dictionary
+while
+-
+?
+case , 
+return Ok(());
+}

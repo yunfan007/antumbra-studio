@@ -1,0 +1,12 @@
+namespace fuzz.2657;
+Result<(), WinError> Main() {
+- ?
+namespace :
+>=
+return
+::
+Ok 
+
+
+return Ok(());
+}

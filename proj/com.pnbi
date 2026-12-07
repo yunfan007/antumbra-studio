@@ -1,0 +1,116 @@
+// COM 投影。
+// IUnknown / IDispatch / IClassFactory 走真实 COM 虚表：CoInitializeEx、CoCreateInstance、
+// QueryInterface、AddRef/Release 与 IDispatch::Invoke 都由 native 后端布置和调用。
+
+abi "com" sdk "10.0.19041" {
+
+  // 对外用稳定的 uint32 句柄标识；native 后端内部映射到真实 GUID。
+  // CLSID_Demo 是编译期自注册的进程内测试对象；要创建真实第三方 COM 对象请用
+  // 下面的 CoCreateInstanceFromProgID（如 WScript.Shell、Shell.Application）。
+  const CLSID_Demo: uint32 = 0x00000001;
+  const IID_Unknown: uint32 = 0x00000002;
+  const IID_Demo: uint32 = 0x00000003;
+
+  raw fn CoInitializeEx() -> int32
+      cc(stdcall) import "CoInitializeEx";
+
+  map fn CoInitializeEx() -> Result<(), WinError>
+      = raw {
+          status: bool;
+          error: last_error;
+      }
+      contract "CT-COM-0001";
+
+  raw fn CoUninitialize() -> int32
+      cc(stdcall) import "CoUninitialize";
+
+  map fn CoUninitialize() -> Result<(), WinError>
+      = raw {
+          status: bool;
+          error: last_error;
+      }
+      contract "CT-COM-0002";
+
+  raw fn CoCreateInstance(clsid: uint32, iid: uint32) -> uintptr
+      cc(stdcall) import "CoCreateInstance";
+
+  map fn CoCreateInstance(clsid: uint32, iid: uint32) -> Result<Retained<Unknown>, WinError>
+      = raw {
+          invalid: uintptr(0);
+          error: last_error;
+      }
+      contract "CT-COM-0003";
+
+  // 按 ProgID 创建真实的进程内/本地 COM 对象（例如 WScript.Shell、Shell.Application）。
+  raw fn CoCreateInstanceFromProgID(progID: WStr) -> uintptr
+      cc(stdcall) import "CoCreateInstanceFromProgID";
+
+  map fn CoCreateInstanceFromProgID(progID: WStr) -> Result<Retained<Unknown>, WinError>
+      = raw {
+          invalid: uintptr(0);
+          error: last_error;
+      }
+      contract "CT-COM-0003A";
+
+  raw fn QueryInterface(obj: ptr<Retained<Unknown>>, iid: uint32) -> uintptr
+      cc(stdcall) import "QueryInterface";
+
+  map fn QueryInterface(obj: ptr<Retained<Unknown>>, iid: uint32) -> Result<Retained<Unknown>, WinError>
+      = raw {
+          invalid: uintptr(0);
+          error: last_error;
+      }
+      contract "CT-COM-0004";
+
+  raw fn RefCount(obj: ptr<Retained<Unknown>>) -> uint32
+      cc(stdcall) import "RefCount";
+
+  map fn RefCount(obj: ptr<Retained<Unknown>>) -> uint32
+      = raw {
+      }
+      contract "CT-COM-0005";
+
+  // 按槽号调用 IDispatch：不暴露虚表指针，native 后端把 slot 映射到真实 Invoke 参数。
+  // 完整接口仍应由 pnbbind 按 IID/槽位快照生成。
+  raw fn Invoke(obj: ptr<Retained<Unknown>>, slot: uint32, arg: uint32) -> uint32
+      cc(stdcall) import "Invoke";
+
+  map fn Invoke(obj: ptr<Retained<Unknown>>, slot: uint32, arg: uint32) -> Result<uint32, WinError>
+      = raw {
+          invalid: uintptr(0xFFFF_FFFF);
+          error: last_error;
+      }
+      contract "CT-COM-0006";
+
+  // 多参数调用：四个 uint32 实参按 Invoke 的逆序规则封送为 VARIANT。
+  raw fn Invoke4(obj: ptr<Retained<Unknown>>, slot: uint32, a: uint32, b: uint32, c: uint32, d: uint32) -> uint32
+      cc(stdcall) import "Invoke4";
+
+  map fn Invoke4(obj: ptr<Retained<Unknown>>, slot: uint32, a: uint32, b: uint32, c: uint32, d: uint32) -> Result<uint32, WinError>
+      = raw {
+          invalid: uintptr(0xFFFF_FFFF);
+          error: last_error;
+      }
+      contract "CT-COM-0007";
+
+  // 字符串封送：VT_BSTR，返回 BSTR 结果转回 WStr。
+  raw fn InvokeWStr(obj: ptr<Retained<Unknown>>, slot: uint32, value: WStr) -> uintptr
+      cc(stdcall) import "InvokeWStr";
+
+  map fn InvokeWStr(obj: ptr<Retained<Unknown>>, slot: uint32, value: WStr) -> Result<WStr, WinError>
+      = raw {
+          invalid: uintptr(0);
+          error: last_error;
+      }
+      contract "CT-COM-0008";
+
+  raw fn InvokeBool(obj: ptr<Retained<Unknown>>, slot: uint32, value: bool) -> uint32
+      cc(stdcall) import "InvokeBool";
+
+  map fn InvokeBool(obj: ptr<Retained<Unknown>>, slot: uint32, value: bool) -> Result<bool, WinError>
+      = raw {
+          invalid: uintptr(0xFFFF_FFFF);
+          error: last_error;
+      }
+      contract "CT-COM-0009";
+}

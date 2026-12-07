@@ -1,0 +1,23 @@
+namespace fuzz.3280;
+Result<(), WinError> Main() {
+.
+(
+<=
++
+if
+default
+( try
+uint64 int
+1 Ok handle case
+0x10 true return
+>
++
+Ok
+continue namespace
+
+ 
+
+break
+
+return Ok(());
+}

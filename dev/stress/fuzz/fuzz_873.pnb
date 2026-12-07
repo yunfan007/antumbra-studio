@@ -1,0 +1,7 @@
+namespace fuzz.1446;
+Result<(), WinError> Main() {
+return
+List false
+Ok <= impl break 
+return Ok(());
+}

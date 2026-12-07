@@ -1,0 +1,8 @@
+module T.At;
+space T.At {
+    @test
+    def one_plus_one() returns void {
+        assert(1 + 1 == 2);
+    }
+    def main() returns void { one_plus_one(); print("ok"); }
+}

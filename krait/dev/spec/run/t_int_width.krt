@@ -1,0 +1,32 @@
+// 4.7：窄整数按声明宽度回绕；uint 的高位按无符号解释（打印与比较都要）
+module T.IntWidth;
+
+space T.IntWidth {
+    def main() returns void {
+        int8 a = 127;
+        a = a + 1;
+        assert a == -128, "int8 上界加一要回绕到 -128";
+
+        uint8 c = 255;
+        c = c + 1;
+        assert c == 0, "uint8 上界加一要回绕到 0";
+
+        int16 b = 32767;
+        b = b + 1;
+        assert b == -32768, "int16 上界加一要回绕到 -32768";
+
+        int32 d = 2147483647;
+        d = d + 1;
+        assert d == -2147483648, "int32 上界加一要回绕到 -2147483648";
+
+        uint64 m = 18446744073709551615;
+        assert m.toString() == "18446744073709551615", "uint64 最大值要按无符号打印";
+        assert m > 0, "uint64 的高位不能按有符号比";
+
+        uint32 n = 4294967295;
+        assert n.toString() == "4294967295", "uint32 要按无符号打印";
+        assert n > 0, "uint32 不能按有符号比";
+
+        print("int width ok");
+    }
+}

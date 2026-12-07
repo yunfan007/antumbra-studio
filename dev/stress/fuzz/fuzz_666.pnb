@@ -1,0 +1,8 @@
+namespace fuzz.3365;
+Result<(), WinError> Main() {
+List WStr
+WStr
+w"文本" <= finally
+struct 
+return Ok(());
+}

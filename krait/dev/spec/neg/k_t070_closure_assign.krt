@@ -1,0 +1,12 @@
+// 5.5 负例：`&name` 按引用捕获之后，外层在闭包存活期间再赋值 → K-T070。
+module T.K070;
+
+space T.K070 {
+    def main() returns void {
+        int n = 0;
+        var inc = def() returns void { &n = &n + 1; };
+        inc();
+        n = 9;
+        print($"n={n}");
+    }
+}

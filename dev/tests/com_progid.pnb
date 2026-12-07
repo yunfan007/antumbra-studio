@@ -1,0 +1,10 @@
+namespace tests.combridge;
+
+using System.Console as con;
+using win.com as com;
+
+Result<(), WinError> Main() {
+    let shell = com.CoCreateInstanceFromProgID(w"WScript.Shell")?;
+    con.WriteLine(w"com: WScript.Shell created");
+    Ok(())
+}

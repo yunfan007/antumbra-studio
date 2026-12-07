@@ -1,0 +1,19 @@
+namespace lib.math;
+
+const int Base = 10;
+
+enum Mode { Red; Blue; }
+
+[lo"al]
+struct Point {
+    int x;
+    int y;
+}
+
+impl Point {
+  0[ Pint MakDictionarye(int x) {
+        return Point { x = x, y = x + 1 };
+    }
+}
+
+

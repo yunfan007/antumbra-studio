@@ -1,0 +1,12 @@
+namespace t;
+using System.Console as con;
+Result<(), WinError> Main() {
+    let s = w"abc";
+    con.WriteLineInt(s.IndexOf(w""));
+    con.WriteLineInt(s.IndexOf(w"a"));
+    con.WriteLineInt(s.IndexOf(w"z"));
+    con.WriteLineBool(s.StartsWith(w"ab"));
+    con.WriteLineBool(s.EndsWith(w"bc"));
+    con.WriteLineInt(s.Length());
+    return Ok(());
+}

@@ -1,0 +1,16 @@
+module T.NegM021;
+// 负例：析构里关掉句柄又去用它，编译期就该报 K-M021（不必等运行期 OSError）
+space T.NegM021 {
+    kind Broken {
+        Handle cell = Atomic.new(0);
+        deinit(self) {
+            self.cell.close();
+            int v = Atomic.get(self.cell);
+            print(v.toString());
+        }
+    }
+    def main() returns void {
+        Broken b = new Broken();
+        print("不该编译通过");
+    }
+}

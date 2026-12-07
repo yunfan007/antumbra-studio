@@ -1,0 +1,6 @@
+namespace t;
+using System.Console as con;
+Result<(), WinError> Main() {
+    con.WriteLineInt(1 % 0);
+    return Ok(());
+}

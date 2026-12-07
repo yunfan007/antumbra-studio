@@ -1,0 +1,11 @@
+module T.Clo;
+
+space T.Clo {
+    def main() returns void {
+        int base = 10;
+        def add(int x) returns int {
+            return x + base;
+        }
+        print(add(5));
+    }
+}

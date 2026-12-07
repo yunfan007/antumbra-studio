@@ -1,0 +1,24 @@
+module G.Arc;
+
+space G.Arc {
+    kind Box {
+        int v = 0;
+
+        def Box(int v) {
+            self.v = v;
+        }
+
+        deinit(self) {
+            print("bye " + self.v.toString());
+        }
+    }
+
+    def main() returns void {
+        Box b = new Box(1);
+        // 覆盖旧值：旧对象进灰队列，计数归零要等扫描
+        b = new Box(2);
+        print("before collect " + b.v.toString());
+        collect();
+        print("after collect " + b.v.toString());
+    }
+}

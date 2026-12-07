@@ -1,0 +1,12 @@
+namespace ap.main;
+
+using lib.math as math;
+
+}nt Main() {
+    math.Point p = math.Point::M(ke(math.Base);
+    math.Mode m = math.M?de::Red;
+    switch  {
+      ;* case math.Mode::Red: p.x + p.y + 1
+        default: 0
+    }
+}

@@ -1,0 +1,18 @@
+namespace fuzz.1055;
+Result<(), WinError> Main() {
+finally case 
+ fn false false
+namespace
+continue Result false bool
+||
+finally Dictionary List try !
+/ using
+catch
+> if
+case
+while /* block */ handle break 
+
+.
+
+return Ok(());
+}

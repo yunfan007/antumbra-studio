@@ -1,0 +1,7 @@
+abstract kind Shape {
+    def area() returns float {
+    }
+}
+kind Square : Shape {
+    float side = 0.0;
+}

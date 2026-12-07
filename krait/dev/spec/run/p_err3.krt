@@ -1,0 +1,8 @@
+space D {
+    def f(int n) returns int {
+        try { return 10 / n; } finally { print($"fin {n}"); }
+    }
+    def main() returns void {
+        print($"{f(2)}");
+    }
+}

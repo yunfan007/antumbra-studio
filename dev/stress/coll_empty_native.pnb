@@ -1,0 +1,10 @@
+namespace t;
+using System.Console as con;
+using System.Collections as col;
+Result<(), WinError> Main() {
+    List<int> xs = List::New();
+    xs.SortInts();
+    con.WriteLineInt(col.DistinctInts(xs).Count());
+    con.WriteLineInt(col.JoinInts(xs, w",").Length());
+    return Ok(());
+}

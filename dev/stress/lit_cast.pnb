@@ -1,0 +1,7 @@
+namespace t;
+using System.Console as con;
+Result<(), WinError> Main() {
+    let x: int32 = 9999999999 as int32;
+    con.WriteLineInt(x);
+    return Ok(());
+}

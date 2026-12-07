@@ -1,0 +1,10 @@
+namespace fuzz.5497;
+Result<(), WinError> Main() {
+case ?
+while
+? ==
+-1
+/ [ catch for /* block */
+
+return Ok(());
+}

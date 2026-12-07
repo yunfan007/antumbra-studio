@@ -1,0 +1,17 @@
+namespace m4.cycle_bad;
+
+// 默认（不声明不成环）：不报错，环与内存泄漏由程序员承担。
+// 只有 [exclusive] / [safe] 才要求编译期检查；这里只应看到 UM-W001 提醒。
+struct A {
+    b: B;
+    tag: int32;
+}
+
+struct B {
+    a: A;
+    tag: int32;
+}
+
+int32 Main() {
+    return 0;
+}

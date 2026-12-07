@@ -1,0 +1,25 @@
+namespace fuzz.8100;
+Result<(), WinError> Main() {
+.
+* switch
+{
+false
+&&
+WStr
+- int
+==
+0x10 %
+=
+&& :: /
+{ Result
+handle
+default
+:: List
+case w"文本"
+1 ]
+handle
+break default
+; WinError
+? 
+return Ok(());
+}

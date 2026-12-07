@@ -1,0 +1,11 @@
+space K2.Mark {
+    static kind U {
+        def twice(int x) returns int {
+            return x * 2
+        }
+    }
+
+    def main() returns void {
+        print($"twice={U.twice(21)}")
+    }
+}

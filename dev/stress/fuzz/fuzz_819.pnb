@@ -1,0 +1,9 @@
+namespace fuzz.5879;
+Result<(), WinError> Main() {
+w"文本"
+Ok =
+Dictionary Main
+* }
+, 
+return Ok(());
+}

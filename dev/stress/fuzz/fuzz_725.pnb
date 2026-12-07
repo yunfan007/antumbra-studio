@@ -1,0 +1,13 @@
+namespace fuzz.9340;
+Result<(), WinError> Main() {
+)
+struct default fn
+[ /* block */
+catch 0
+"x" continue
+continue
+if // comment for
+bool
+List 
+return Ok(());
+}

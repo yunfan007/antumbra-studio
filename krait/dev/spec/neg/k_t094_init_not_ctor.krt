@@ -1,0 +1,17 @@
+// 6.2：构造要与类型同名，def init 不是构造（提示 K-T094，编得过但 new 不调它）
+module T.InitNotCtor;
+
+space T.InitNotCtor {
+    kind Box {
+        int v;
+
+        def init(int a) returns void {
+            self.v = a;
+        }
+    }
+
+    def main() returns void {
+        Box b = new Box(3);
+        print(b.v);
+    }
+}

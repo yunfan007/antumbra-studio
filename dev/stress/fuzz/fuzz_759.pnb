@@ -1,0 +1,25 @@
+namespace fuzz.4305;
+Result<(), WinError> Main() {
+fn
+null
+<=
+|| if
+
+
+return ==
+"x"
+namespace
+true
+false
+default
+
+
+else
+-1 if
+%
+>
+while namespace )
+continue
+
+return Ok(());
+}

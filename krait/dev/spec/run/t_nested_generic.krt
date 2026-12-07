@@ -1,0 +1,32 @@
+// 4.4 / 4.5：嵌套泛型连写、类型别名、四成员联合
+module T.NestedGeneric;
+
+space T.NestedGeneric {
+    // 4.5：别名只改名，不产生新类型
+    type Rows = dict<str, list<int>>;
+
+    def main() returns void {
+        // 4.4：dict<str, list<int>> 的 >> 是两层泛型，不是移位
+        dict<str, list<int>> m = {};
+        m["a"] = [1, 2, 3];
+        assert m["a"].count() == 3, "嵌套泛型声明要能写";
+
+        Rows r = m;
+        r["b"] = [4];
+        dict<str, list<int>> same = r;
+        assert same.count() == 2, "别名与原类型完全等价";
+
+        // 三层嵌套同样成立
+        list<list<list<int>>> deep = [[[7]]];
+        assert deep[0][0][0] == 7, "三层嵌套泛型要能取到值";
+
+        // 4.5：联合最多四个成员
+        str | int | float | bool v = "x";
+        if v is str {
+            assert v.length() == 1, "联合值要先收窄再用";
+        } else {
+            assert false, "这里应该是 str";
+        }
+        print("nested generic ok");
+    }
+}

@@ -1,0 +1,25 @@
+namespace stress.io;
+
+using System.IO as io;
+using System.Console as con;
+using System.Text as txt;
+
+Result<(), WinError> Main() {
+    let path = w"C:\\Users\\Public\\penumbra_stress_big.txt";
+    let content = w"0123456789ABCDEF";
+    // 64 KiB 以上，验证不是固定缓冲读取。
+    let n = 20000;
+    let i = 0;
+    io.File::WriteAllText(path, w"")?;
+    while (i < n) {
+        io.File::AppendAllText(path, content)?;
+        i = i + 1;
+    }
+    con.WriteLineInt(io.File::GetSize(path)? as int);
+    let s = io.File::ReadAllText(path)?;
+    con.WriteLineInt(s.Length());
+    con.WriteLine(s.Substring(0, 32));
+    con.WriteLine(s.Substring(s.Length() - 32, 32));
+    io.File::Delete(path)?;
+    return Ok(());
+}

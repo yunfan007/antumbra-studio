@@ -1,0 +1,13 @@
+namespace t;
+using System.Console as con;
+using System.Net as net;
+Result<(), WinError> Main() {
+    let r = net.HttpClient::GetUrl(w"not-a-url");
+    switch r {
+        case Ok(_): con.WriteLine(w"unexpected ok");
+        case Err(e): con.WriteLineInt(e.code as int32);
+    }
+    return Ok(());
+}
+
+

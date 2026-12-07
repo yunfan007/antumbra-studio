@@ -1,0 +1,40 @@
+// 5.5：闭包与捕获 —— 默认按值（值类型复制），要共享写用 `&name` 按引用。
+module T.Closure;
+
+space T.Closure {
+    def main() returns void {
+        // 默认按值：创建之后外层再改，闭包看到的还是创建时的值
+        int base = 10;
+        var add = def(int d) returns int { return base + d; };
+        base = 100;
+        int a = add(5);
+        assert a == 15, $"按值捕获：要 15，得到 {a}";
+
+        // 按引用：闭包与创建点共享同一个盒子，写回得见
+        int n = 0;
+        var inc = def() returns void { &n = &n + 1; };
+        inc();
+        inc();
+        inc();
+        assert n == 3, $"按引用捕获：要 3，得到 {n}";
+
+        // 捕获 + 参数 + 返回值一起用
+        int scale = 3;
+        var mul = def(int v) returns int { return v * scale; };
+        int m = mul(7);
+        assert m == 21, $"捕获参与运算：要 21，得到 {m}";
+
+        // 循环里按值捕获，各自是各自的值（不会全指向最后一个）
+        list<int> keep = [];
+        int i = 0;
+        while i < 3 {
+            int cur = i;
+            var f = def() returns int { return cur; };
+            keep.add(f());
+            i = i + 1;
+        }
+        assert keep.count == 3, $"列表长度要 3，得到 {keep.count}";
+        assert keep[0] == 0 && keep[1] == 1 && keep[2] == 2, "循环里按值捕获不能串味";
+        print($"closure ok {a} {n} {m} {keep[0]},{keep[1]},{keep[2]}");
+    }
+}

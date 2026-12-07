@@ -1,0 +1,17 @@
+namespace fuzz.4942;
+Result<(), WinError> Main() {
+
+
+::
+Main
+for
+/* block */
+handle
+* fn
+; WStr ||
+/ let
+*
+Err ]
+<= break > 
+return Ok(());
+}

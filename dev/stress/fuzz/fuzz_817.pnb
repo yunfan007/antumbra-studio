@@ -1,0 +1,20 @@
+namespace fuzz.7293;
+Result<(), WinError> Main() {
+; <
+> Ok
+Main
+if
+>=
+else ::
+break
+List
+catch WStr
+,
+-1 bool
+fn (
+null % // comment
+default } Result
+namespace ? fn switch
+
+return Ok(());
+}

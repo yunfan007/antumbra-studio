@@ -1,0 +1,15 @@
+namespace fuzz.1166;
+Result<(), WinError> Main() {
+0
+<
+Dictionary
+else %
+
+ -
+let finally /
+&&
+- , {
+? ::
+
+return Ok(());
+}

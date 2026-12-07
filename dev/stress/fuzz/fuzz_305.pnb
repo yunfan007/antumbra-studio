@@ -1,0 +1,13 @@
+namespace fuzz.3792;
+Result<(), WinError> Main() {
+
+ % ) , break
+case if * using [
+Result
+w"文本" case
+1
+>
+0 Err
+
+return Ok(());
+}

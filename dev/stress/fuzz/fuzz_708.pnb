@@ -1,0 +1,19 @@
+namespace fuzz.8774;
+Result<(), WinError> Main() {
+{ WStr ||
+{ let case struct % /* block */ 0x10 continue handle default continue
+>
+==
+case
+// comment
+bool
+
+ }
+)
+break
+-1 ( (
+w"文本" List while uint64
+else ?
+
+return Ok(());
+}

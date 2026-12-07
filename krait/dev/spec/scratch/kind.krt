@@ -1,0 +1,29 @@
+space Demo {
+    kind Counter {
+        int n = 0
+        def Counter(int start) {
+            self.n = start
+        }
+        def bump(int by) returns int {
+            self.n = self.n + by
+            return self.n
+        }
+    }
+    def main() returns void {
+        Counter c = new Counter(10)
+        print($"start {c.n}")
+        int v = c.bump(5)
+        print($"after {v}")
+        dict<str, int> ages = {}
+        ages.put("ann", 30)
+        ages.put("bo", 41)
+        print($"ann is {ages.get("ann")}")
+        print($"keys {ages.keys.count}")
+        try {
+            int z = 1 / 0
+            print($"no {z}")
+        } catch ZeroError e {
+            print("caught zero")
+        }
+    }
+}

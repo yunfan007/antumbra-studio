@@ -1,0 +1,31 @@
+// 7.3 match 的数值区间：两端都含（400..499 含 499），支持负数与浮点
+space T.MatchRange {
+    def bucket(int code) returns str {
+        match code {
+            200..299 { return "ok"; }
+            400..499 { return "client"; }
+            -10..-1 { return "neg"; }
+            else { return "other"; }
+        }
+    }
+    def main() returns void {
+        assert bucket(199) == "other";
+        assert bucket(200) == "ok";
+        assert bucket(299) == "ok";
+        assert bucket(300) == "other";
+        assert bucket(400) == "client";
+        assert bucket(499) == "client";
+        assert bucket(500) == "other";
+        assert bucket(-10) == "neg";
+        assert bucket(-1) == "neg";
+        assert bucket(0) == "other";
+        float f = 1.5;
+        str s = "out";
+        match f {
+            1.0..2.0 { s = "in"; }
+            else { s = "out"; }
+        }
+        assert s == "in";
+        print("ok");
+    }
+}

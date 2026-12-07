@@ -1,0 +1,28 @@
+namespace fuzz.355;
+Result<(), WinError> Main() {
+Err while
+-1
+! *
+%
+if
+null default Main
+struct - while
+catch
+case break
+Ok
+Err // comment
+<= false return "x" !
+bool
+switch
+Main - ;
+<= switch
+w"文本"
+// comment
+1
+{
+= } ?
+true
+Dictionary
+
+return Ok(());
+}

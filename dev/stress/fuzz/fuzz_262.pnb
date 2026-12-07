@@ -1,0 +1,19 @@
+namespace fuzz.1356;
+Result<(), WinError> Main() {
+using finally
+<
+true :
+w"文本" List
+*
+] ] &&
+== ==
+let
+; 0
+.
+|| / -1
+*
++
+; WinError
+continue 
+return Ok(());
+}

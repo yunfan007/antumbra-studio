@@ -1,0 +1,16 @@
+module T.Dflt;
+
+space T.Dflt {
+    def log(str msg, int level = 0, bool echo = true) returns void {
+        if echo {
+            print($"[{level}] {msg}");
+        }
+    }
+
+    def main() returns void {
+        log("a");
+        log("b", 2);
+        log("c", level: 3);
+        log("d", echo: false);
+    }
+}

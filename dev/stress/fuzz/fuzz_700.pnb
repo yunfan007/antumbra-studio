@@ -1,0 +1,27 @@
+namespace fuzz.3336;
+Result<(), WinError> Main() {
+-1
+- [ WinError
+|| || 
+ : try
+for ]
+default
+bool
+w"文本"
+/* block */ default w"文本"
+== ! -
+if /* block */ ! true Result
+}
+catch
+]
+namespace 
+
+: return
+false
+true
+
+ return
+default
+continue 
+return Ok(());
+}

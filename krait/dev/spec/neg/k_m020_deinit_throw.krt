@@ -1,0 +1,14 @@
+module T.DeinitThrow;
+space T.DeinitThrow {
+    kind R {
+        def R() {
+            print("r");
+        }
+        deinit(self) {
+            throw new FormatError("boom");
+        }
+    }
+    def main() returns void {
+        R r = new R();
+    }
+}

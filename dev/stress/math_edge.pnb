@@ -1,0 +1,12 @@
+namespace Stress.MathEdge;
+using System.Math as math;
+using System.Console as con;
+using System.Text as txt;
+
+fn Main() -> Result<(), WinError> {
+    con.WriteLine(txt.FromInt(math.Abs(-2147483648)));
+    con.WriteLine(txt.FromInt(math.Pow(2, -1)));
+    con.WriteLine(txt.FromInt(math.Pow(-1, -2)));
+    con.WriteLine(txt.FromInt(math.Pow(5, 3)));
+    return Ok(());
+}

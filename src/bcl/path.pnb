@@ -1,0 +1,38 @@
+namespace System.IO.Path;
+
+using penumbra.path as path;
+
+// 纯字符串路径运算，不访问磁盘。分隔符统一按 Windows 习惯处理。
+WStr GetDirectoryName(WStr p) {
+    return path.DirName(move p);
+}
+
+WStr GetFileName(WStr p) {
+    return path.BaseName(move p);
+}
+
+// 含点号的扩展名（`.txt`）；没有扩展名返回空串。
+WStr GetExtension(WStr p) {
+    return path.Ext(move p);
+}
+
+// 不含扩展名的文件名。
+WStr GetFileNameWithoutExtension(WStr p) {
+    return path.Stem(move p);
+}
+
+WStr ChangeExtension(WStr p, WStr ext) {
+    return path.ChangeExt(move p, move ext);
+}
+
+WStr Combine(WStr a, WStr b) {
+    return path.Combine(move a, move b);
+}
+
+// 判断路径是否绝对：`C:\`、`C:/`、`\\server\`；`a:b` 这类不是盘符。
+bool IsAbsolute(WStr p) {
+    return path.IsAbsolute(move p);
+}
+
+
+

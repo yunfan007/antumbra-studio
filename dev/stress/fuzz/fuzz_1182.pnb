@@ -1,0 +1,5 @@
+namespace fuzz.1182;
+?switch,let-1caseuint64Ok=Main/* block */OkOkif>=,break1*Okimpl<=Err-continuecontinuefn0case==::?1
+namespaceMainResultnamespace+else*
+0;?(MainList||(while::,switch[falseMainbool==,intfor)+default"x"{!./!Resultdefault0x10}
+::/default==Okif.int::fnuint64.structif.?else0))uint64<try1{:ifWinError0||

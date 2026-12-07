@@ -1,0 +1,14 @@
+namespace fuzz.5852;
+Result<(), WinError> Main() {
+break 
+ <
++ for
+?
+|| impl
+
+ finally
+fn
+impl null
+Main [ 
+return Ok(());
+}

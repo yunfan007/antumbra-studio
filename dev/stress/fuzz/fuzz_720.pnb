@@ -1,0 +1,17 @@
+namespace fuzz.6896;
+Result<(), WinError> Main() {
+Main namespace return
+>=
+Dictionary
+( 
+
+false Main ==
+Main else <
+int
+1 ?
+:
+break
+, while % try -1 == ==
+
+return Ok(());
+}

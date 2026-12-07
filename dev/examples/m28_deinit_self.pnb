@@ -1,0 +1,22 @@
+namespace deinit.self;
+
+using penumbra.diag as diag;
+
+[local] struct Tagged {
+    id: int32;
+
+    deinit {
+        if self.id == 7 {
+            diag.trace(w"tagged seven");
+        } else {
+            diag.trace(w"tagged other");
+        }
+    }
+}
+
+Result<(), WinError> Main() {
+    let t: deinit.self.Tagged = Tagged { id = 7 };
+    diag.trace(w"before exit");
+    return Ok(());
+}
+

@@ -1,0 +1,24 @@
+namespace fuzz.4373;
+Result<(), WinError> Main() {
+=
+: )
+?
+==
+break
+< fn
+handle
+default
+for
+||
+||
+<= try || else
+default
+1
+; ==
+>
+Ok
+<
+{ -
+
+return Ok(());
+}

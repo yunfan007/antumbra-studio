@@ -1,0 +1,56 @@
+// 第二批 BCL 的落地样例：一本账 + JSON 存盘 + 指纹 + 时间差。
+// 输出逐字符固定（时间点全部取自常量），供 dev\run_examples.ps1 比对。
+module T.Bcl2Ledger;
+
+space T.Bcl2Ledger {
+    def main() returns void {
+        // 1. 账本：日期 -> 金额（分）。Map.new 造表，索引赋值即写入
+        dict<str, int> book = Map.new();
+        book["2026-12-01"] = 1280;
+        book["2026-12-02"] = 3400;
+        book["2026-12-03"] = 990;
+
+        // 2. 按日期排序逐行打印：Map.keys 取键，List.sort 排，Str.pad_* 对齐
+        list<str> days = List.sort(Map.keys(book));
+        int total = 0;
+        for d in days {
+            int cents = book[d];
+            total += cents;
+            print(Str.pad_end(d, 12) + Str.pad_start(Str.from_int(cents), 8));
+        }
+        print("合计：" + Str.from_int(total) + " 分 = " + Str.from_int(total / 100) + " 元");
+
+        // 3. 统计：四舍五入的均值、最大、最小
+        print("均值：" + Str.from_int(Math.round(total / Map.len(book))));
+        print("最大：" + Str.from_int(List.max(Map.values(book))));
+        print("最小：" + Str.from_int(List.min(Map.values(book))));
+
+        // 4. 存成 JSON 再读回来：Json 校验 + 美化 + 路径取值 + Io/Fs/Path
+        str json = Json.stringify(book);
+        assert Json.is_valid(json), "自己写的 JSON 必须能过校验";
+        str pretty = Json.pretty(json);
+        str dir = Path.join(Fs.temp_dir(), "krait-ledger-" + Str.from_int(Os.pid()));
+        if !Fs.exists(dir) {
+            Fs.mkdir_all(dir);
+        }
+        str f = Path.join(dir, "book.json");
+        Io.write_all(f, pretty);
+        print("落盘：" + Path.basename(f) + "（" + Str.from_int(Io.size(f)) + " 字节）");
+        str back = Io.read_all(f);
+        print("读回第一天：" + Str.from_int(Json.get(back, "2026-12-01")));
+        Fs.remove_dir_all(dir);
+
+        // 5. 指纹：sha1 取前 12 位、crc32 取整数（两边都固定向量，能当回归基线）
+        print("sha1：" + Str.substring(Hash.sha1("krait-bcl2"), 0, 12));
+        print("crc32：" + Str.from_int(Hash.crc32("krait-bcl2")));
+
+        // 6. 时间差：从上线日到结算日共几天（两端都是常量，不依赖当前时间）
+        int launch = Time.parse("2026-12-01 00:00:00", "%Y-%m-%d %H:%M:%S");
+        int settle = Time.parse("2026-12-07 00:00:00", "%Y-%m-%d %H:%M:%S");
+        print("结算周期：" + Str.from_int(Time.diff_seconds(settle, launch) / 86400) + " 天");
+
+        // 7. 编解码往返
+        str hex = Codec.hex_enc("豆包");
+        print("hex：" + hex + " -> " + Codec.url_dec(Codec.url_enc(hex)));
+    }
+}

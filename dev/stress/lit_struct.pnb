@@ -1,0 +1,8 @@
+namespace stress.lit;
+
+struct Num { int32 v; }
+
+int Main() {
+    let n = Num { v = 9999999999 };
+    return n.v;
+}

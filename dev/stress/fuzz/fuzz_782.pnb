@@ -1,0 +1,10 @@
+namespace fuzz.1950;
+Result<(), WinError> Main() {
+. }
+, 1 struct "x"
+handle if
+impl continue ! finally int
+WinError *
+&& "x" 
+return Ok(());
+}

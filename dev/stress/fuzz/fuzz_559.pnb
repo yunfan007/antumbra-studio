@@ -1,0 +1,17 @@
+namespace fuzz.1018;
+Result<(), WinError> Main() {
+?
+. <
+bool
+while
+try 0x10
+Ok
+/ -1
+handle -1
+Main impl ==
+{
+) Dictionary Ok
+}
+:: 
+return Ok(());
+}

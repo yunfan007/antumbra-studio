@@ -1,0 +1,24 @@
+namespace fuzz.9367;
+Result<(), WinError> Main() {
+uint64
+catch Ok
+bool struct if default
+try // comment ]
+Err
+/* block */
+
+
+struct
+impl
+fn
+else (
+struct
+WinError while
+
+ ! false switch
+catch default ==
+Main
+]
+
+return Ok(());
+}

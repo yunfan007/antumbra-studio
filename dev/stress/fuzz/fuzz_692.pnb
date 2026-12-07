@@ -1,0 +1,8 @@
+namespace fuzz.210;
+Result<(), WinError> Main() {
+
+ :
+. "x"
+null 
+return Ok(());
+}

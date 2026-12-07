@@ -1,0 +1,18 @@
+namespace fuzz.3091;
+Result<(), WinError> Main() {
+else try
+using WinError break
+<= %
+try 
+
+{ false
+int case
+WinError
+Err ( /* block */
+}
+-1 >=
+WStr
+|| /* block */ (
+
+return Ok(());
+}

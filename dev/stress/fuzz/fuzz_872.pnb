@@ -1,0 +1,17 @@
+namespace fuzz.4964;
+Result<(), WinError> Main() {
+try try
+WinError
+return case
+Ok while using default
+continue
+finally
+(
+( "x"
+WinError
+"x" Dictionary
+Main
+0x10
+// comment bool 
+return Ok(());
+}

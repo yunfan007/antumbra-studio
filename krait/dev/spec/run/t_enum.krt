@@ -1,0 +1,37 @@
+// 7.3：枚举是一组编译期常量；match 写全成员时可以不写 else
+module T.Enum;
+
+space T.Enum {
+    enum Color { Red, Green, Blue }
+
+    enum Level { Low, High }
+
+    def name(Color c) returns str {
+        match c {
+            Color.Red { return "red"; }
+            Color.Green { return "green"; }
+            Color.Blue { return "blue"; }
+        }
+    }
+
+    def main() returns void {
+        assert Color.Red == 0;
+        assert Color.Green == 1;
+        assert Color.Blue == 2;
+        Color c = Color.Green;
+        assert name(c) == "green";
+        assert name(Color.Red) == "red";
+        assert name(Color.Blue) == "blue";
+        int code = Color.Blue;
+        assert code == 2;
+        // 同一个 space 里的短名，以及带 else 的普通 match
+        Level lv = Level.High;
+        str s = "unknown";
+        match lv {
+            Level.Low { s = "low"; }
+            else { s = "high"; }
+        }
+        assert s == "high";
+        print("ok");
+    }
+}

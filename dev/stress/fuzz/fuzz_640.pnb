@@ -1,0 +1,23 @@
+namespace fuzz.6819;
+Result<(), WinError> Main() {
+null
+int
+null
+Dictionary (
+) -
+for *
+switch
+while finally bool
+/ == List WStr
+. using ? uint64 } try
+;
+impl = for uint64
+finally >= else
+Ok *
+[ case
+int ::
+struct
+struct
+-1 
+return Ok(());
+}

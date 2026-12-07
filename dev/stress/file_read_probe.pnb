@@ -1,0 +1,10 @@
+namespace t;
+using System.Console as con;
+using System.IO as io;
+Result<(), WinError> Main() {
+    let s = io.File::ReadAllText(w"stress\bcl_matrix.pnb")?;
+    con.WriteLineInt(s.Length());
+    let t = io.File::ReadAllText(w"README.md")?;
+    con.WriteLineInt(t.Length());
+    return Ok(());
+}

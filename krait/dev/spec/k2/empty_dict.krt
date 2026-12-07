@@ -1,0 +1,4 @@
+def main() returns void {
+    dict<string, int> d = {}
+    print($"n = {d.count}")
+}

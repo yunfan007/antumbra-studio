@@ -1,0 +1,22 @@
+namespace fuzz.1936;
+Result<(), WinError> Main() {
+!
+/
+
+
+Err * int let 
+ while
+/
+/* block */
+0 {
+bool
+using Result
+default let if
+struct
+&&
+* impl
+else (
+try
+
+return Ok(());
+}

@@ -1,0 +1,5 @@
+// c
+module T.X;
+space T.X {
+    def f() returns void { }
+}

@@ -1,0 +1,40 @@
+#H 第 17 章　v0.1.0-beta 对齐增补
+#P 本章是 0.1.0-beta（初版公测）的定稿口径。与第 8 章、第 15 章的旧表述冲突时，以本章为准；实现现状以 docs/reference/语言规范同步.md、偏差清单.md、符合性矩阵.md 为准。
+#S 17.1 本版口径
+#P 本版是公测版，语言定型：同一件事只保留一种写法；被替换掉的旧拼写一律硬错，不设兼容层、不做自动升级、不提供迁移开关。唯一的例外是 var，见 17.2。
+#P 规范真源只有本文档；docs/规范/ 下的 Markdown 是由本文件导出的只读镜像，不作为规范依据。
+#S 17.2 局部声明（定稿）
+#P let 必须带类型：let n: int32 = 1; 或 let n: int32;。写成 let n = 1; 报 PN-S001，错误信息给两条出路——补类型，或改写为 var。
+#P var 是唯一允许省略类型的局部声明：var n = 1;，由右值推导；var 不接受类型标注（var n: int32 报错）；IDE 对每一处 var 给 ST-W010，建议补类型改写为 let。
+#P 局部绑定默认可重新赋值，没有 mut；可变性不是本语言的概念，只有能否共享的区别。
+#S 17.3 用户泛型与单态化（已实现）
+#P 形如 fn Max<T>(a: T, b: T) -> T 与 struct Box<T>。调用点不写类型实参，靠实参推断；检查期按实例单态化成普通函数与普通类型，代码生成与运行期看不到泛型。
+#P 泛型实例集合必须可枚举：无法枚举实例化的泛型依赖不得出现在编译单元内，违反即拒绝编译。
+#P 尚未支持：where 约束、impl 方法上的泛型参数、泛型 enum、turbofish 写法。
+#S 17.4 async / await / Task（已实现）
+#P async fn 的调用点返回 Task<T>；await 得到 T；重复 await 同一任务复用结果。
+#P 调度器是单线程协作式 FIFO：挂起点只有 await 与函数返回；根任务结束即停；不抢占、无后台线程。
+#P await 不得出现在 deinit 或其他析构路径上，因此析构始终同步完成。所有权验证仍只发生在编译期类型图上，运行期不做借用检查。
+#P 原生后端同语义：由 fiber 调度器实现；字节码层对应 spawn 与 await 两条指令。
+#S 17.5 错误处理（定稿）
+#P Result<T, WinError> 是错误的主要载体；? 只在返回 Result 或 Option 的函数内可用，把 Err/None 向上短路。
+#P try { … } catch (e) { … } finally { … }：catch 与 finally 至少有一个；catch 变量类型固定为 WinError，可直接读 e.code；finally 在正常与异常两条路径上都执行。
+#P 标签编码是规范的一部分：Result 的 Ok = 0、Err = 1；Option 的 None = 0、Some = 1。任何后端的 ? 都必须按类型选对错误标签。
+#P guard 捕获的是语言级故障：由 diag.fault 触发，故障值为 Fault，取值为 Seh / Cxx / Aborted。规范不承诺在解释器中捕获硬件异常；实现是否做到以偏差清单为准。
+#S 17.6 原生 x64 后端（ABI v3）
+#P 可选后端：pnb build --backend native，输出 .asm、.h 与 .abi.json；用到字符串、集合、协程或 SEH 时另出 .rt.c，用到 COM 投影时另出 .com.c。汇编由 ml64 完成，链接由宿主的 C/C++ 工具链完成。
+#P 覆盖范围：标量、WStr 与 String 指针、用户 struct（每字段 8 字节槽；形参以指针传入、被调方拷贝并在出口回写，返回走隐藏出参）、enum 与 Result 与 Option 的 tag 加载荷布局、switch、?、try/catch、guard（SEH 续跑）、async/await（fiber）、字符串与集合运行时、用户泛型实例单态化、com.* 的真实 vtable 投影、.pnbi 平面投影的 EXTERN 加 call。
+#P 不覆盖（跳过并写明原因，不静默降级）：隐式 drop 与 deinit 的完整语义、嵌套结构体字段、数组、函数指针、跨模块链接。
+#P IDE 不暴露该后端；只能在命令行或 TestMode 内部台使用。项目文件写了 backend = "native" 时，IDE 提示并回落字节码后端。
+#S 17.7 诊断码现状
+#P 已落地：PN-L001、PN-S001、PN-F001、PN-E001、PN-E002、PN-E003、PN-E010、PN-E012 至 PN-E015、PN-E021、PN-E022、PN-E024、PN-E025、PN-E030、PN-U001、PN-W031、PN-W032、ST-W010、UM-W001、UM-E001 至 UM-E003、XL-E001、XL-E002、XL-E004 至 XL-E007、PB-E001、PB-E002、PB-E005、PB-W001、PB-W002、GF-E002、GF-E003、GF-W001、GF-W002、WB-E001、WB-E002。
+#P 规划但尚未产出：PB-E003（泛型约束缺省）、XL-E003（close_order）、MM-E 与 MM-W（托管簇诊断）。新增诊断码必须先在本文登记，再进实现；扩展码不得占用 UM 域编号。
+#S 17.8 旧拼写零兼容清单
+#P 下列写法出现即报错，错误信息必须给出新写法：auto、module、import、match、nullptr、L"…"、mut、&T 与 &mut T 与 &weak T；int、uint、long、ulong、short、ushort、byte、sbyte、float、double、nuint 以及 i32、u8 一类缩写；美元符号加花括号的插值写法（只保留反引号模板串）；[DllImport(...)]（只保留 [DLL="…"]）；.pnbform（只保留 .viproj）；C# 顺序签名 int32 Add(int32 a, int32 b) 与 int32 x; 字段声明；Retained<T> 与 Pinned<T> 旧名（统一为 Handle<T>）。
+#P var 不在本清单内：它保留，按 17.2 使用。第 8.2 节曾把美元插值写成模板串的等价写法，该条作废。
+#S 17.9 句柄统一为 Handle<T>
+#P 语言侧只保留一个句柄类型 Handle<T>：唯一所有权、只能 move；需要共享时显式调用 Clone，需要固定地址时调用 Pin。资源怎么释放由投影声明决定（handle X : opaque { release: … }），不再由三个类型名区分。
+#P 旧名 Retained<T>、Pinned<T> 在公测版直接报错；Root 如保留，只作为 Pin 的返回值形态出现。
+#S 17.10 文档与实现的分工
+#P 本文定义设计意图与语义；语言规范同步.md 记录"规范—编译器—文档"的对齐状态；偏差清单.md 记录每一处实现简化及其编号；符合性矩阵.md 记录覆盖度。
+#P 三者与本文冲突时的处置顺序：先改实现去贴本文；确需保留不同行为，则改本文并同时登记偏差编号，不许只改一边。

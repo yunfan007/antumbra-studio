@@ -1,0 +1,18 @@
+namespace fuzz.7780;
+Result<(), WinError> Main() {
+::
+try
+uint64 default continue
+,
+case // comment *
+continue struct while
+:: ]
+! > namespace
+]
+if
+catch
+) Main let finally
+::
+
+return Ok(());
+}

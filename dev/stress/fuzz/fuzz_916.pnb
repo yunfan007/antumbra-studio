@@ -1,0 +1,22 @@
+namespace fuzz.5731;
+Result<(), WinError> Main() {
+[
+int
+! ! 1 :: || namespace /
+0x10
+1
+0x10 - bool
+try continue for
+/
+Result
+-1
+1 [ else // comment } :
+while . 
+ 
+ %
+)
+continue
+[
+
+return Ok(());
+}

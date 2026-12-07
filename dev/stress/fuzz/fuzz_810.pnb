@@ -1,0 +1,16 @@
+namespace fuzz.4202;
+Result<(), WinError> Main() {
+{
+try
+
+
+[
+; 0
+try false
+Err
+)
+handle
+let ;
+fn false 
+return Ok(());
+}

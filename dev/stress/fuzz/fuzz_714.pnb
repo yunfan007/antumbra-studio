@@ -1,0 +1,25 @@
+namespace fuzz.1491;
+Result<(), WinError> Main() {
+bool
+Dictionary
+/* block */
+// comment 
+
+WStr
+*
+using
+, bool
+while
+Dictionary
+1
+?
+continue
+switch
+handle
+impl &&
+handle / catch Result
+? let 
+ , Dictionary
+
+return Ok(());
+}

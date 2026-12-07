@@ -1,0 +1,17 @@
+namespace fuzz.1543;
+Result<(), WinError> Main() {
+handle
+switch
+/* block */ 
+
+}
+% 1 "x" impl case
+/* block */ continue / *
+<
+case , struct null handle
+namespace
+|| ] Dictionary
+, WStr
+* 
+return Ok(());
+}

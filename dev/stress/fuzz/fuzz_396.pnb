@@ -1,0 +1,2 @@
+namespace fuzz.396;
+-1+bool,booldefaultif:==;-1"x"

@@ -1,0 +1,9 @@
+{
+  "name": "demo",
+  "src": "main",
+  "outDir": "out",
+  "abi": "c",
+  "opt": 0,
+  "deps": [],
+  "testEntry": ""
+}

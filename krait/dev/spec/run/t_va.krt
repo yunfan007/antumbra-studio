@@ -1,0 +1,16 @@
+module T.Va;
+
+space T.Va {
+    def sum(int... xs) returns int {
+        int t = 0;
+        for x in xs {
+            t += x;
+        }
+        return t;
+    }
+
+    def main() returns void {
+        print(sum(1, 2, 3));
+        print(sum(4, 5));
+    }
+}

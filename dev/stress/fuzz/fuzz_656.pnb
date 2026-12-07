@@ -1,0 +1,7 @@
+namespace fuzz.7439;
+Result<(), WinError> Main() {
+continue
+< using == Main + >= WinError let
+
+return Ok(());
+}

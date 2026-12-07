@@ -1,0 +1,16 @@
+namespace fuzz.1111;
+Result<(), WinError> Main() {
+|| >
++
+%
+Ok
+w"文本"
+) %
+try
+struct
+continue
+"x" }
+if
+
+return Ok(());
+}

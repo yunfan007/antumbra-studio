@@ -1,0 +1,16 @@
+namespace fuzz.7472;
+Result<(), WinError> Main() {
+[ break
+impl
+-1
+*
+-1
+impl
+) <=
+uint64 <
+// comment
+% else Dictionary 0x10 : Main < [ struct <= ?
+break continue
+
+return Ok(());
+}

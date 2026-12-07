@@ -1,0 +1,34 @@
+namespace fuzz.725;
+Result<(), WinError> Main() {
+-
+w"文本"
+bool
+? else
+int
+struct
+
+
+,
+>=
+- ? case
+Main
+/
+let
+w"文本"
+;
+>=
+/* block */
++ "x" <=
+*
+catch
+default fn Result
+// comment
+Result
+-1 [ :
+>=
+]
+}
+List
+
+return Ok(());
+}

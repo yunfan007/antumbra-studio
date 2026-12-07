@@ -1,0 +1,10 @@
+namespace t;
+using System.Console as con;
+Result<(), WinError> Main() {
+    let s = w"a😀b";
+    con.WriteLineInt(s.Length());
+    con.WriteLineInt(s.Substring(1, 2).Length());
+    con.WriteLineInt(s.IndexOf(w"b"));
+    con.WriteLine(s.Substring(1, 2));
+    return Ok(());
+}

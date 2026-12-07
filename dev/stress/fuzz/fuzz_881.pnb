@@ -1,0 +1,23 @@
+namespace fuzz.991;
+Result<(), WinError> Main() {
+%
+fn
+0
+
+ !
+false >=
+;
+::
+0 Result
+try if 0 WStr 1
+switch
+Ok fn % { >
+::
+true w"文本"
+Err , :: catch
+-
+) 
+
+break 
+return Ok(());
+}

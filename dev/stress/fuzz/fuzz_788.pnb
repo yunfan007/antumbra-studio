@@ -1,0 +1,23 @@
+namespace fuzz.5505;
+Result<(), WinError> Main() {
+case
+-1
+- try if
+int
+finally
+uint64 while else ; false catch
+|| %
+Dictionary
+continue using == ,
+default
+[ List
+return WStr && 
+
+)
+// comment
+switch
+{ default
+,
+
+return Ok(());
+}

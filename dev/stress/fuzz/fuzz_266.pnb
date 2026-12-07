@@ -1,0 +1,23 @@
+namespace fuzz.6189;
+Result<(), WinError> Main() {
+>
+Err
+uint64
+< -
+==
+Dictionary 0x10 
+ struct int Ok
+; ( }
+-1
+]
+;
+/* block */ ::
+switch >=
+> < int
+-
+WStr default using
+default "x" ,
+struct ] -
+
+return Ok(());
+}

@@ -1,0 +1,8 @@
+namespace fuzz.9802;
+Result<(), WinError> Main() {
+Dictionary
+) finally
+0x10 =
+0 w"文本" 0 % 
+return Ok(());
+}

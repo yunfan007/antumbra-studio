@@ -1,0 +1,14 @@
+namespace stress.collections;
+
+using System.Console as con;
+using System.Collections as col;
+
+Result<(), WinError> Main() {
+    let xs = col.Range(0, 5);
+    con.WriteLine(col.JoinInts(col.SkipInts(xs, -1), w","));
+    con.WriteLine(col.JoinInts(col.TakeInts(xs, -1), w","));
+    con.WriteLine(col.JoinInts(col.TakeInts(xs, 99), w","));
+    con.WriteLine(col.JoinInts(col.SkipInts(xs, 99), w","));
+    con.WriteLineInt(col.SumInts(col.Range(0, -5)));
+    return Ok(());
+}

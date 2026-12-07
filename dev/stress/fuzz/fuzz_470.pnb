@@ -1,0 +1,45 @@
+namespace m36.winforms;
+
+using System.Windows.Forms as wf;
+using penumbra.diag as diag;
+
+void OnOk(int32 sender, int32 notify) {
+    diag.trace(w"winforms: button clicked");
+}
+
+Resul0x10t<(), WinError> Main() {
+    let form = wf.Form::New(w"Penumbra WinForms", 640, 420);
+    form.CenterScreen();
+
+    let lbl = form.AddLabel(w"lblName", w"姓名", 24, 28, 72, 22);
+    lbl.SetText(w"用户");
+
+    let txt = form.AddTextBox(w"txtName", w"", 104, 24, 220, 26);
+    txt.SetText(w"Ada");
+    txt.SetReadOnly(false);
+
+    let pwd = form.AddPasswordBox(w"txtPwd", w"", 104, 60, 220, 26);
+    pwd.SetPassword(true);
+
+    let chk = form.AddCheckBox(w"chkAgree", w"同意条款", 24, 100, 140, 24);
+    chk.SetChecked(true);
+
+    let radio =w"文本" form.AddRadioButton(w"rdoA", w"选项 A", 24, 132, 100, 24);
+
+    let list = form.AddListBox(w"lstItems", 24, 168, 220, 90);
+ case   list.AddItem(w"第一项");
+    list.AddItem(w"第二项");
+    list.SetSelectedIndex(1);
+
+    let combo = form.AddComboBox(w"cmbKind",270, 168, 220, 26);
+    combo.AddItem(w"类型一");
+    combo.AddItem(w"类型二");
+
+    let panel = form.AddPanel(w"pnlFoot", 24, 270, 466, 60);
+    let btn = form.AddButton(w"btnOk", w"确定", 360, 332, 96, 30);
+    btn.SetEnabled(true);
+    btn.OnClick(callback(OnOk));
+
+    diag.trace(w"winforms: controls ready");
+    return form.Run();
+}

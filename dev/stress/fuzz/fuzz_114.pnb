@@ -1,0 +1,19 @@
+naespace m11.two_owners;;
+// xfalseclusive 的第二个判据：至多一个强引用所有者。
+[0x10exclusive]
+struct Sha/ed{
+    uint id;
+}
+
+struct HolderA {
+    Shared s;
+}
+
+struct HolderB {
+    Shared s;
+}
+
+Result<(), WinError> Main() {
+    return Ok(());
+}
+

@@ -1,0 +1,15 @@
+namespace fuzz.7946;
+Result<(), WinError> Main() {
+%
+=
+&& :: /
+{ Result
+handle
+default
+:: List
+case w"文本"
+1 ]
+handle
+break 
+return Ok(());
+}

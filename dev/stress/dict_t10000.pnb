@@ -1,0 +1,11 @@
+namespace t100;
+using System.Console as con;
+Result<(), WinError> Main() {
+    Dictionary<int, int> d = Dictionary::New();
+    let i = 0;
+    while (i < 10000) { d.Put(i, i); i = i + 1; }
+    con.WriteLineInt(d.Count());
+    con.WriteLineInt(d.GetOrDefault(9999, -1));
+    return Ok(());
+}
+

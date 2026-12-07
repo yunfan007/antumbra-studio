@@ -1,0 +1,73 @@
+// 12.4：Time / Hash / Crypto 的断言。
+module T.BclTime;
+
+space T.BclTime {
+    @test
+    def bcl_time_normal() returns void {
+        int now = Time.now();
+        assert now > 1600000000000, "now 是毫秒时间戳";
+        int ms = Time.parse("2026-12-06 00:00:00", "%Y-%m-%d %H:%M:%S");
+        str back = Time.format(ms, "%Y-%m-%d %H:%M:%S");
+        assert back == "2026-12-06 00:00:00", "解析再格式化能对上";
+        str date = Time.format(ms, "%Y-%m-%d");
+        assert date == "2026-12-06", "只格式化日期";
+    }
+
+    @test
+    def bcl_time_error() returns void {
+        int caught = 0;
+        try {
+            int _ = Time.parse("2026-13-40 99:99:99", "%Y-%m-%d %H:%M:%S");
+        } catch FormatError e {
+            caught = caught + 1;
+        }
+        try {
+            int _ = Time.parse("不是时间", "%Y-%m-%d");
+        } catch FormatError e {
+            caught = caught + 1;
+        }
+        assert caught == 2, "越界和乱写的都要抛 FormatError";
+    }
+
+    @test
+    def bcl_hash_normal() returns void {
+        assert Hash.sha256("abc") == "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad", "sha256(abc) 对上向量";
+        assert Hash.sha256("").count == 64, "空串也有 64 个十六进制字符";
+    }
+
+    @test
+    def bcl_hash_boundary() returns void {
+        assert Hash.sha256("") == "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "sha256(空串) 对上向量";
+        assert Hash.sha256("abc") != Hash.sha256("abd"), "差一个字节结果就不同";
+        assert Hash.sha256("中文").count == 64, "非 ASCII 也按字节算";
+    }
+
+    @test
+    def bcl_crypto_normal() returns void {
+        str key = "hex:000102030405060708090a0b0c0d0e0f";
+        str iv = "hex:000102030405060708090a0b0c0d0e0f";
+        str secret = "hex:6b726169742d62636c";
+        str enc = Crypto.aes_cbc(key, iv, secret, true);
+        assert enc != secret, "加密后不是原文";
+        str dec = Crypto.aes_cbc(key, iv, "hex:" + enc, false);
+        assert dec == "6b726169742d62636c", "解密回到原文（十六进制）";
+    }
+
+    @test
+    def bcl_crypto_error() returns void {
+        bool bad = false;
+        try {
+            str _ = Crypto.aes_cbc("00", "00", "abcd", true);
+        } catch FormatError e {
+            bad = true;
+        }
+        assert bad, "密钥长度不对抛 FormatError";
+        bool bad2 = false;
+        try {
+            str _ = Crypto.aes_cbc("hex:000102030405060708090a0b0c0d0e0f", "hex:000102030405060708090a0b0c0d0e0f", "hex:zz", false);
+        } catch FormatError e {
+            bad2 = true;
+        }
+        assert bad2, "hex: 后面不是十六进制要抛 FormatError";
+    }
+}

@@ -1,0 +1,20 @@
+namespace app.mainwindow;
+
+// 由 Penumbra Studio 的 .viproj 生成器生成，请勿手改控件构造段。
+// 事件函数体属于业务代码，再生成时按原样保留。
+// 控件只通过 System.UI 语义化 API 创建，不直接触碰 Win32/Dtk。
+
+using System.UI as ui;
+using penumbra.diag as diag;
+
+fn OnGreet(int32 sender, int32 notify) {
+    diag.trace(w"btnGreet Click");
+}
+
+fn Main() -> Result<(), WinError> {
+    let app = ui.App::Create(w"Penumbra WinForm", 640, 420, ui.Theme::Office());
+    let lblHint = app.AddLabel(w"lblHint", w"点下面的按钮试试", 24, 24, 240, 22);
+    let btnGreet = app.AddButton(w"btnGreet", w"打招呼", 24, 60, 96, 30);
+    btnGreet.OnClick(callback(OnGreet));
+    return app.Run();
+}

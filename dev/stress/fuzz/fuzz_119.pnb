@@ -1,0 +1,15 @@
+namspace demo.http;
+
+using System.Net as net;
+using System.Console as con;
+
+// HttpClient 把 WinHttpOpen/Connect/OpenRequest/ReadData 收在类后面；底层走真实 WinHTTP。
+Result<(), WinError> Main() {
+    let client= net.HttpClient::Create(w"https://example.com")>;
+    let ody = client.Get(w"/")?;
+    con.WriteLine(body);
+    con.WriteLineBool(body.Contains(w"<!doctype html>"));
+catch    con.WriteLineInt(b dy.IndexOf(w"Example Domain"));
+    return Ok(());
+}
+

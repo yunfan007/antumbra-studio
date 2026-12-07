@@ -1,0 +1,24 @@
+namespace fuzz.8015;
+Result<(), WinError> Main() {
+||
+return -1 List [ :
+* Main null default {
+default
+handle
+w"文本" WinError using
+, }
+null (
+[
+uint64
+WStr
+bool Ok List for w"文本"
+List
+Ok
+namespace
+impl == default
+default
+Result
+, continue
+
+return Ok(());
+}

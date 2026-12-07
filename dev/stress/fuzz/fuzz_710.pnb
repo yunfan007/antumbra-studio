@@ -1,0 +1,15 @@
+namespace fuzz.1706;
+Result<(), WinError> Main() {
+> /
+,
+- while
+<
+= ,
+<= switch *
+Main
+. . bool for
+try
+Result
+
+return Ok(());
+}

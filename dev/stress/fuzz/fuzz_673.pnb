@@ -1,0 +1,23 @@
+namespace fuzz.9439;
+Result<(), WinError> Main() {
+: case 0x10
+! [
+0x10 == List
+0x10 bool
+: ] return
+fn || = &&
+! fn
+for
+<=
+finally
+Ok continue
+(
+WinError + Result handle :
+:
+null
+while
+List
+0 ! ||
+
+return Ok(());
+}

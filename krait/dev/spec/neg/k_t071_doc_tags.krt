@@ -1,0 +1,18 @@
+// 5.6：文档注释的 @throws 写错类型 → K-T071
+module T.Doc;
+
+space T.Doc {
+    /// 打开一个文件。
+    /// @param path 路径
+    /// @returns 内容
+    /// @throws NoSuchError 读不到时
+    pub def read(str path) returns str {
+        return path;
+    }
+
+    /// 只写不返回。
+    /// @returns 没有返回值也要写
+    def log(str msg) returns void {
+        print(msg);
+    }
+}

@@ -1,0 +1,15 @@
+namespace pinned.bad;
+
+using win.com as com;
+
+// 暴露给外部域的类型（[exposed]）地址被外部固定，其强引用闭包里不得出现
+// 引用计数持有：对端在编译期不可见，环无从清算（XL-E004）。
+[exposed]
+struct Bad {
+    peer: handle<Unknown>;
+}
+
+Result<(), WinError> Main() {
+    let b: pinned.bad.Bad = Bad::zeroed();
+    return Ok(());
+}

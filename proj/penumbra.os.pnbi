@@ -1,0 +1,61 @@
+// Penumbra 运行时进程环境层：环境变量、命令行参数、当前目录、退出码。
+// 返回值里的 Option 用于区分“变量不存在”和“变量为空”。
+abi "penumbra.os" sdk "1.0" {
+
+  raw fn Env(key: ptr<WStr>) -> uintptr cc(stdcall) import "Env";
+
+  map fn Env(key: ptr<WStr>) -> Option<WStr>
+      = raw { }
+      contract "CT-OS-0001";
+
+  raw fn ArgCount() -> uint32 cc(stdcall) import "ArgCount";
+
+  map fn ArgCount() -> uint32
+      = raw { }
+      contract "CT-OS-0002";
+
+  raw fn Arg(index: uint32) -> uintptr cc(stdcall) import "Arg";
+
+  map fn Arg(index: uint32) -> Result<WStr, WinError>
+      = raw {
+          status: bool;
+          error: last_error;
+      }
+      contract "CT-OS-0003";
+
+  raw fn ExePath() -> uintptr cc(stdcall) import "ExePath";
+
+  map fn ExePath() -> WStr
+      = raw { }
+      contract "CT-OS-0004";
+
+  raw fn Cwd() -> uintptr cc(stdcall) import "Cwd";
+
+  map fn Cwd() -> WStr
+      = raw { }
+      contract "CT-OS-0005";
+
+  raw fn SleepMs(ms: uint32) -> void cc(stdcall) import "SleepMs";
+
+  map fn SleepMs(ms: uint32) -> unit
+      = raw { }
+      contract "CT-OS-0006";
+
+  raw fn NowMs() -> uint cc(stdcall) import "NowMs";
+
+  map fn NowMs() -> uint
+      = raw { }
+      contract "CT-OS-0008";
+
+  raw fn NowText() -> uintptr cc(stdcall) import "NowText";
+
+  map fn NowText() -> WStr
+      = raw { }
+      contract "CT-OS-0009";
+
+  raw fn Exit(code: uint32) -> void cc(stdcall) import "Exit";
+
+  map fn Exit(code: uint32) -> unit
+      = raw { }
+      contract "CT-OS-0007";
+}

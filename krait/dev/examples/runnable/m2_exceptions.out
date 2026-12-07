@@ -1,0 +1,9 @@
+ok 4 -> 25
+finally 4
+os 2
+finally 0
+bad 坏输入：负数
+finally -1
+assert caught
+div zero
+done

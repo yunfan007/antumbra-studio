@@ -1,0 +1,66 @@
+namespace tutorial.t04;
+
+using penumbra.diag as diag;
+
+fn Main() -> Result<(), WinError> {
+    // 闭区间求和
+    let sum: int32 = 0;
+    for i in 1..=100 {
+        sum += i;
+    }
+    diag.trace(`1+…+100 = ${sum}`);
+
+    // 阶乘
+    let fact: int32 = 1;
+    for i in 1..=5 {
+        fact *= i;
+    }
+    diag.trace(`5! = ${fact}`);
+
+    // 倒着数：step -1
+    for i in 3..0 step -1 {
+        diag.trace(`倒数 ${i}`);
+    }
+
+    // while：条件为真就一直转
+    let n: int32 = 0;
+    while (n < 3) {
+        n += 1;
+    }
+    diag.trace(`while 之后 n=${n}`);
+
+    // until：条件成立前一直转（= while (!cond)）
+    until (n >= 6) {
+        n += 1;
+    }
+    diag.trace(`until 之后 n=${n}`);
+
+    // 死循环 + break
+    let k: int32 = 0;
+    loop {
+        k += 1;
+        if (k == 4) {
+            break;
+        }
+    }
+    diag.trace(`loop 跳出时 k=${k}`);
+
+    // continue：跳过奇数，只累加偶数
+    let even_sum: int32 = 0;
+    for i in 1..=10 {
+        if (i % 2 == 1) {
+            continue;
+        }
+        even_sum += i;
+    }
+    diag.trace(`1..10 的偶数和 ${even_sum}`);
+
+    // C 风格三段式
+    let total: int32 = 0;
+    for (let i: int32 = 0; i < 5; i += 1) {
+        total += i;
+    }
+    diag.trace(`0..5 累加 ${total}`);
+
+    return Ok(());
+}

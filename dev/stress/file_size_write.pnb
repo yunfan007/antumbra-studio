@@ -1,0 +1,16 @@
+namespace t;
+using System.Console as con;
+using System.IO as io;
+using System.Text as txt;
+Result<(), WinError> Main() {
+    let p = w"stress\size_probe.txt";
+    io.File::WriteAllText(p, w"abcdefghijklmnopqrstuvwxyz0123456789")?;
+    switch io.File::GetSize(p) {
+        case Ok(n): con.WriteLineInt(n as int)
+        case Err(e): con.WriteLineInt(e.code as int)
+    }
+    let s = io.File::ReadAllText(p)?;
+    con.WriteLineInt(s.Length());
+    io.File::Delete(p)?;
+    return Ok(());
+}

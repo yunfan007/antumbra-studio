@@ -1,0 +1,121 @@
+module M2.Lang;
+
+type Num = int | float;
+
+space M2.Lang {
+    kind Temp {
+        private int c;
+
+        def Temp(int v) {
+            self.c = v;
+        }
+
+        def get celsius() returns int {
+            return self.c;
+        }
+
+        def set celsius(int v) {
+            self.c = v;
+        }
+
+        deinit(self) {
+            print("bye temp");
+        }
+    }
+
+    def classify(int code) returns str {
+        match (code) {
+            200 { return "ok"; }
+            301, 302 { return "moved"; }
+            400..499 { return "client"; }
+            else { return "other"; }
+        }
+    }
+
+    def twice(int x) returns int { return x * 2; }
+    def twice(str s) returns str { return s + s; }
+
+    def sum(int... xs) returns int {
+        int total = 0;
+        for int i = 0; i < xs.count; i++ {
+            total += xs[i];
+        }
+        return total;
+    }
+
+    def tag(str name, int level = 0) returns str {
+        return "[" + level.toString() + "] " + name;
+    }
+
+    def first<T>(list<T> xs) returns T {
+        return xs[0];
+    }
+
+    def main() returns void {
+        // 7.3 match
+        print(classify(200));
+        print(classify(302));
+        print(classify(404));
+        print(classify(500));
+
+        // 6.6 属性访问器
+        Temp t = new Temp(30);
+        print(t.celsius.toString());
+        t.celsius = 31;
+        print(t.celsius.toString());
+
+        // 4.6 转换
+        print("A" as char);
+        print((300 as char));
+        print("12" as int + 1);
+        Var bad = "x";
+        str? maybe = bad as? int;
+        if (maybe == null) {
+            print("cast failed");
+        }
+
+        // 4.5 联合与 is 收窄
+        Num n = 5;
+        if (n is int) {
+            print("int " + n.toString());
+        } else {
+            print("float " + n.toString());
+        }
+
+        // 5.2 默认参数与命名参数
+        print(tag("a"));
+        print(tag("b", 2));
+        print(tag("c", level: 3));
+
+        // 5.3 重载
+        print(twice(3).toString());
+        print(twice("ab"));
+
+        // 5.2 可变参数
+        print(sum(1, 2, 3).toString());
+        print(sum(4, 5).toString());
+
+        // 4.4 泛型
+        list<int> xs = [7, 8];
+        print("first " + first(xs).toString());
+
+        // 7.2 for 与标签
+        int hits = 0;
+        outer: for int i = 0; i < 3; i++ {
+            for int j = 0; j < 3; j++ {
+                if (j == 2) {
+                    continue outer;
+                }
+                hits++;
+            }
+        }
+        print("hits " + hits.toString());
+
+        // 5.5 局部函数与捕获
+        int base = 10;
+        def add(int x) returns int {
+            return x + base;
+        }
+        print("add " + add(5).toString());
+    }
+}

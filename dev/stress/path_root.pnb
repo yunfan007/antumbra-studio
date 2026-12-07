@@ -1,0 +1,12 @@
+namespace t;
+using System.Console as con;
+using System.IO.Path as p;
+Result<(), WinError> Main() {
+    con.WriteLine(p.GetDirectoryName(w"C:\\"));
+    con.WriteLine(p.GetDirectoryName(w"C:\\a\\b"));
+    con.WriteLine(p.GetFileName(w"C:\\"));
+    con.WriteLine(p.GetExtension(w"C:\\"));
+    con.WriteLine(p.GetDirectoryName(w"\\"));
+    con.WriteLineBool(p.IsAbsolute(w"\\"));
+    return Ok(());
+}

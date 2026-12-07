@@ -1,0 +1,22 @@
+namespace fuzz.2137;
+Result<(), WinError> Main() {
+::
+else
+1 null
+/* block */
+let continue
+// comment /* block */
+Dictionary case 
+
+||
+catch
+default w"文本" case case 
+ )
+using
+List
+,
++ /* block */ return
+struct 
+ 
+return Ok(());
+}

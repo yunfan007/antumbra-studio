@@ -1,0 +1,11 @@
+namespace fuzz.2066;
+Result<(), WinError> Main() {
+List
+%
+/ /
+-1
+*
+-1
+
+return Ok(());
+}

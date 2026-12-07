@@ -1,0 +1,12 @@
+namespace fuzz.3488;
+Result<(), WinError> Main() {
+"x" - [ !
+-
+fn else
+List )
+WinError else -1 * Result
+[
+finally case else
+
+return Ok(());
+}

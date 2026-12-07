@@ -1,0 +1,13 @@
+namespace fuzz.590;
+Result<(), WinError> Main() {
+{
+else
+Ok
+/* block */ 1 uint64 true
+> null
+false - >=
+finally { WinError
+0x10
+false WinError 
+return Ok(());
+}

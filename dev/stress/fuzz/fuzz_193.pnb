@@ -1,0 +1,21 @@
+namespace fuzz.2736;
+Result<(), WinError> Main() {
+// comment >=
+default w"文本"
+:
+w"文本" "x"
+.
++
+-1
+let )
+<
+;
+0 :
+struct int
+>= WinError try
+? let bool break -1
+WinError
+switch using
+
+return Ok(());
+}

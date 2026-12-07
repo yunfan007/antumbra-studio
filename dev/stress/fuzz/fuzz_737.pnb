@@ -1,0 +1,9 @@
+namespace fuzz.3735;
+Result<(), WinError> Main() {
+true Main Dictionary 
+ =
+%
+catch
+Result 
+return Ok(());
+}

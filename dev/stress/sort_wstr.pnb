@@ -1,0 +1,8 @@
+namespace t;
+using System.Collections as col;
+Result<(), WinError> Main() {
+    List<WStr> xs = List::New();
+    xs.Add(w"b");
+    col.SortInts(xs);
+    return Ok(());
+}

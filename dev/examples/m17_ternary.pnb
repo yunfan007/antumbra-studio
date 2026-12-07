@@ -1,0 +1,14 @@
+namespace m17.ternary;
+
+// C# 三元运算符；嵌套从右结合。
+int32 Classify(int32 n) {
+    return n > 0 ? 1 : n == 0 ? 0 : -1;
+}
+
+int32 Main() {
+    let a: int32 = Classify(5);
+    let b: int32 = Classify(0);
+    let c: int32 = Classify(-3);
+    return a * 100 + b * 10 + c;
+}
+

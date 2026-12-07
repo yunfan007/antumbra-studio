@@ -1,0 +1,12 @@
+namespace t;
+using System.Console as con;
+using System.IO as io;
+Result<(), WinError> Main() {
+    con.WriteLineBool(io.File::Exists(w"stress\bom.pnb"));
+    con.WriteLineBool(io.File::Exists(w"C:\Users"));
+    switch io.File::GetSize(w"stress\bom.pnb") {
+        case Ok(n): con.WriteLineInt(n as int)
+        case Err(e): con.WriteLineInt(e.code as int)
+    }
+    return Ok(());
+}

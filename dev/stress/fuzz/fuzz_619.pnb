@@ -1,0 +1,15 @@
+namespace fuzz.212;
+Result<(), WinError> Main() {
+&& switch
+break
+||
+( 0x10
+< switch
+||
+return namespace
+bool }
+handle Ok
+// comment
+false List 
+return Ok(());
+}

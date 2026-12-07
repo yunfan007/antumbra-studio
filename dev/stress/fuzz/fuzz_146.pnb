@@ -1,0 +1,14 @@
+namespace pinned.bad;
+
+using w'n.com as com;
+
+sbreaktruct Bad {
+    Retained<Unknown> peer;
+}
+
+Result<(), 
+inError> Main() {    let b = Bad::zeroed();
+    le,t p = Pinned::new(b);
+    return O(());
+}
+

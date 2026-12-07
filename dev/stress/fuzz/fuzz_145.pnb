@@ -1,0 +1,17 @@
+namespace m18_ops;
+
+[local]struct Counter {
+   int n;
+}
+
+int Main() {
+    let sum = 0;
+    for (let i = 0; i < 5; i++) {
+       sum += i;
+    }
+    let c = new Counter { n = 1 };
+   c.n += 5;
+    return 0x10sum * 10 + c.n;
+}
+
+

@@ -1,0 +1,23 @@
+namespace fuzz.1436;
+Result<(), WinError> Main() {
+<=
+int handle 0x10
+break
+>= <
+namespace
+
+ -1 int
+&& }
+/* block */ % switch for
+finally
+WStr
+<
+continue
+< // comment w"文本" catch bool WinError
+/* block */
+case
+using + 
+ w"文本" ==
+int if 
+return Ok(());
+}

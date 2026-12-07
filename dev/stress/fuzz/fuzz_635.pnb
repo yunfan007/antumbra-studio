@@ -1,0 +1,25 @@
+namespace fuzz.2014;
+Result<(), WinError> Main() {
+Result
+?
+true return
+>= Err
+Ok
+case
+
+ 0 ||
+try 0
+%
+-1
+
+ >
+false 0 struct >
+bool :: + Ok 0x10 finally
+struct null
+- ||
+. >=
+switch fn
+try
+: = uint64 
+return Ok(());
+}

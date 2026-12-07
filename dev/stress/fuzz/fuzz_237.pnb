@@ -1,0 +1,13 @@
+namespace fuzz.3258;
+Result<(), WinError> Main() {
+>
+case
+= !
+Ok ] case
+true [ WinError
+
+
+WinError <
+
+return Ok(());
+}

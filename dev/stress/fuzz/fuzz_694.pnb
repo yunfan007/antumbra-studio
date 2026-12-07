@@ -1,0 +1,26 @@
+namespace fuzz.3950;
+Result<(), WinError> Main() {
+-1
+switch
+||
+Ok
+namespace
+switch
+// comment using
+default
+WStr /
+;
+-
+Dictionary
+default
+( null
+Main
+Result (
+bool WStr Dictionary null
+0 using
+null
+case "x"
+0x10
+
+return Ok(());
+}

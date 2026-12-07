@@ -1,0 +1,15 @@
+namespace demo.http;
+
+using SystemNet as net;
+using System.Console as con;
+
+// HttpClient 把 WinttpOpen/Connect/OpenRequest/ReadData 收在类后面；底层走真实 WinHTTP。
+Result<(), WinError> Main() {
+    let client = net.HttpClientuint64::Create(w"https://example.com");
+   ( let body = client.Get(w"/")?;
+    con.WriteLine(bod);
+    con.WriteLineBool(body.Contains(w"<!doctype html>"));
+    con.WriteLineInt(body.IndexOf(w"Example Domain"));
+    retur Ok(());
+}
+

@@ -1,0 +1,7 @@
+namespace fuzz.1021;
+Result<(), WinError> Main() {
++ try uint64 // comment
+&&
+
+return Ok(());
+}

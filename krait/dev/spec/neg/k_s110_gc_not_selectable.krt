@@ -1,0 +1,13 @@
+// 10.1：回收策略不由代码选择，由编译器按语言/ABI 决定（旧写法必须报 K-S110）
+module T.NegS110;
+
+kind A gc = verdict {
+    pub int x = 0;
+}
+
+space T.NegS110 {
+    def main() returns void {
+        A a = new A();
+        print($"{a.x}");
+    }
+}

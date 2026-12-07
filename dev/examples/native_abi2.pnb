@@ -1,0 +1,13 @@
+namespace native.demo2;
+
+int32 Add5(int32 a, int32 b, int32 c, int32 d, int32 e) {
+    return a + b + c + d + e;
+}
+
+WStr Greeting() {
+    return w"penumbra";
+}
+
+WStr Passthrough(WStr s) {
+    return s;
+}

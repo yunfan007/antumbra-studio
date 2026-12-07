@@ -1,0 +1,11 @@
+namespace stress.joinw;
+using System.Console as con;
+using System.Collections as col;
+Result<(), WinError> Main() {
+    List<WStr> xs = List::New();
+    let i = 0;
+    while (i < 5000) { xs.Add(w"x"); i = i + 1; }
+    let s = col.Join(xs, w",");
+    con.WriteLine(s);
+    return Ok(());
+}

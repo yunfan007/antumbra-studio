@@ -1,0 +1,7 @@
+module T.NegUnclosed;
+
+// 负例：花括号没闭合。以前 eat_op("}") 静默失败，半截程序照样编译通过（退出码 0），
+// 这种"通过了但什么都没生成"最难查——现在报 K-S101。
+space T.NegUnclosed {
+    def main() returns void {
+        print("少了两个右花括号");

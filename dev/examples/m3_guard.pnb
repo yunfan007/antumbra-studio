@@ -1,0 +1,20 @@
+namespace m3.guard;
+
+using penumbra.diag as diag;
+
+// guard 只捕获不恢复：故障在这里变成一个 Fault 值，函数本身继续正常返回。
+int32 Trap() {
+    let r: Result<int32, Fault> = guard {
+        diag.fault(2);
+        diag.trace(w"m3: unreachable after fault");
+        0
+    };
+    switch r {
+        case Ok(_): 0
+        case Err(_): 1
+    }
+}
+
+int32 Main() {
+    return Trap();
+}

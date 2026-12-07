@@ -1,0 +1,22 @@
+// 6.7：成员默认私有，跨 space 访问必须写 pub
+module T.Priv;
+
+space Vault {
+    pub kind Box {
+        int secret = 5;
+
+        pub def Box() {
+        }
+
+        def peek() returns int {
+            return self.secret;
+        }
+    }
+}
+
+space Outside {
+    def main() returns void {
+        Box b = new Box();
+        print($"peek={b.peek()}");
+    }
+}

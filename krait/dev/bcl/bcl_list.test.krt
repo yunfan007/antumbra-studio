@@ -1,0 +1,47 @@
+// 12.4：List 四件套的正常/边界断言（回调是真函数值，不是特判）。
+module T.BclList;
+
+space T.BclList {
+    def dbl(int x) returns int {
+        return x * 2;
+    }
+
+    def even(int x) returns bool {
+        return x % 2 == 0;
+    }
+
+    def add(int a, int b) returns int {
+        return a + b;
+    }
+
+    @test
+    def bcl_list_normal() returns void {
+        list<int> xs = [3, 1, 2];
+        list<int> sorted = List.sort(xs);
+        assert sorted.count == 3, "排序不改条数";
+        assert sorted[0] == 1, "最小在前";
+        assert sorted[2] == 3, "最大在后";
+
+        list<int> doubled = List.map(xs, dbl);
+        assert doubled.count == 3, "map 保持条数";
+        assert doubled[0] == 6, "map 用回调算";
+
+        list<int> evens = List.filter(xs, even);
+        assert evens.count == 1, "只有一个偶数";
+        assert evens[0] == 2, "留下的就是 2";
+
+        int sum = List.fold(xs, 0, add);
+        assert sum == 6, "fold 累加";
+    }
+
+    @test
+    def bcl_list_boundary() returns void {
+        list<int> empty = [];
+        assert List.sort(empty).count == 0, "空表排序还是空";
+        assert List.map(empty, dbl).count == 0, "空表 map 还是空";
+        assert List.filter(empty, even).count == 0, "空表 filter 还是空";
+        assert List.fold(empty, 42, add) == 42, "空表 fold 给初值";
+        list<str> words = ["b", "a"];
+        assert List.sort(words)[0] == "a", "字符串也能排";
+    }
+}

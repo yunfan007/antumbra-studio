@@ -1,0 +1,31 @@
+namespace fuzz.1501;
+Result<(), WinError> Main() {
+while
+0
+0x10
+if using finally == } 0x10
+Ok
+= WStr
+// comment
+
+ ) /* block */ finally /
+w"文本" 
+ case
+==
+
+
+"x" )
+<
+false
+?
+0 
+ switch
+w"文本"
+finally
+%
+Result case
+uint64
+&&
+
+return Ok(());
+}

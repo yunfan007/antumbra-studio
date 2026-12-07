@@ -1,0 +1,15 @@
+namespace fuzz.2511;
+Result<(), WinError> Main() {
+[ * handle >
+if
+1 Dictionary :: Main
+return WinError
+false
+try ! List { else
+Dictionary
+Err
+:: catch
+struct Result
+-1 
+return Ok(());
+}

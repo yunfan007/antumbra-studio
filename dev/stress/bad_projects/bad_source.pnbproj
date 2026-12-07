@@ -1,0 +1,5 @@
+[project]
+name = "x"
+entry = "src/a.pnb"
+[paths]
+sources = ["missing"]

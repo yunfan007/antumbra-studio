@@ -1,0 +1,10 @@
+module T.J;
+space T.J {
+    def main() returns void {
+        str j = Path.join("a", "b");
+        print($"[{j}]");
+        print($"{j == Path.join("a", "b")}");
+        print(Path.normalize("a/./b/../c"));
+        print(Path.normalize("./"));
+    }
+}

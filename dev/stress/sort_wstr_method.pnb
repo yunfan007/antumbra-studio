@@ -1,0 +1,6 @@
+namespace t;
+Result<(), WinError> Main() {
+    List<WStr> xs = List::New();
+    xs.SortInts();
+    return Ok(());
+}

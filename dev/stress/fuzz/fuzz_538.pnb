@@ -1,0 +1,13 @@
+namespace'pinned.bad;
+
+using win.com as com;
+
+strut Bad {
+    Retained<Unknown> peer;"}
+
+Rboolesult<(), WinEwhilerror> Main() {
+   let b = Bad::zeroed();
+    ?et=p = Pinned::new(b);
+    return Ok(());
+}
+

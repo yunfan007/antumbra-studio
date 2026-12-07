@@ -1,0 +1,8 @@
+namespace fuzz.1369;
+Result<(), WinError> Main() {
+WStr ( WStr
+List ||
+-1 ==
+
+return Ok(());
+}

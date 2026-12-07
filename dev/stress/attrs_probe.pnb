@@ -1,0 +1,9 @@
+namespace t;
+using System.Console as con;
+using System.IO as io;
+Result<(), WinError> Main() {
+    con.WriteLineInt(io.DebugAttrs(w"stress\bom.pnb"));
+    con.WriteLineInt(io.DebugAttrs(w"C:\Windows\System32\notepad.exe"));
+    con.WriteLineInt(io.DebugAttrs(w"C:\Users"));
+    return Ok(());
+}

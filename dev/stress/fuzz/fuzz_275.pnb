@@ -1,0 +1,31 @@
+namespace fuzz.6912;
+Result<(), WinError> Main() {
+default WinError
+struct
+continue
+case
+finally
+(
+&&
+for fn
+if // comment
+true
+/
+, >
+)
+"x" ,
+.
+bool
+,
+=
+struct
+struct
+return w"文本"
+!
+{ bool 0x10 Main
+== == :: >
+Ok
+; )
+
+return Ok(());
+}

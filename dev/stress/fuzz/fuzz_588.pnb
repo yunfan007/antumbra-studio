@@ -1,0 +1,27 @@
+namespace fuzz.3532;
+Result<(), WinError> Main() {
+struct true +
+true // comment -1
+<=
+}
+. 
+
+- >
+try catch [
+false finally !
+Ok ::
+;
+switch impl Err
+[
+=
+0 } switch
+::
+handle
+
+ 
+
+- while
+Ok
+* 
+return Ok(());
+}

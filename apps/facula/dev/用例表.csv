@@ -1,0 +1,50 @@
+ID,功能点,前置,步骤,预期,优先级,类型
+仓库-1,仓库,空目录,"1 在该目录执行 facula init；2 列出目录内容","出现 .facula/objects 与 .facula/snapshots 两个目录；退出码 0",P0,功能
+仓库-2,仓库,已初始化的仓库,"1 再次执行 facula init","退出码 0；已有快照与对象文件数量不变",P1,边界
+仓库-3,仓库,刚 init 未保存过,"1 执行 facula status","输出含“工作区和最新快照一致”；退出码 0",P1,功能
+仓库-4,仓库,任意不含 .facula 的临时目录,"1 在该目录执行 facula status","退出码 1；stderr 含“不是 Facula 仓库”",P0,异常
+仓库-5,仓库,已初始化的仓库与一个无关空目录,"1 执行 facula where <无关目录>","退出码 1；stdout 不出现该目录路径",P1,异常
+仓库-6,仓库,仓库下已有子目录 sub,"1 在 sub 里执行 facula where","stdout 只输出仓库根的绝对路径；退出码 0",P1,功能
+快照-1,快照,已初始化且有一个改动文件,"1 执行 facula save -m 第一张","stdout 含形如 14 位时间-4 位序号的 id；.facula/HEAD 内容等于该 id",P0,功能
+快照-2,快照,已初始化,"1 执行 facula save（不带 -m）","退出码 0；该快照 show 的说明列为“（无说明）”",P2,边界
+快照-3,快照,已初始化,"1 执行 facula save -m 修 登录","该快照的说明等于“修 登录”；不是“修登录”",P2,功能
+快照-4,快照,仓库下已有子目录 sub 与改动,"1 在 sub 里执行 facula save -m from-sub","退出码 0；新快照出现在 facula log 首行",P1,功能
+快照-5,快照,同一秒内已有快照 T-0001 与 T-0003（T 为当前秒）,"1 执行 facula save；2 比对输出的 id 与已有文件","输出 id 为 T-0004；T-0003 文件的字节内容与保存前一致",P0,边界
+历史-1,历史,已有 25 张快照,"1 执行 facula log","stdout 行数为 25 条里最新的 20 条；退出码 0",P2,功能
+历史-2,历史,已有说明含 second 的快照,"1 执行 facula log --grep second","只输出说明含 second 的快照；不含其他快照的 id",P2,功能
+历史-3,历史,已给某张贴标签 good,"1 执行 facula log --label good","只输出带 [good] 的那一张",P2,功能
+历史-4,历史,已有任意快照,"1 执行 facula log -n 0","退出码 2；stderr 含“用法：facula log”",P3,异常
+历史-5,历史,已有两张以上快照,"1 用完整 id 执行 facula show；2 用去掉末位的唯一前缀执行一次；3 用 2026 执行一次","1 与 2 退出码 0；3 退出码 1 且 stderr 含“写长一点”",P1,边界
+历史-6,历史,已有快照,"1 执行 facula show zzzzzzz","退出码 1；stderr 含“找不到快照或标签”",P1,异常
+读取-1,读取,快照里含内容为 alpha 换行 beta 的文件 a.txt,"1 执行 facula cat <快照> a.txt","stdout 字节与写入时完全一致（含末尾换行）；退出码 0",P0,功能
+读取-2,读取,快照里含 sub/b.txt 内容 bee,"1 执行 facula cat <快照> sub/b.txt","stdout 等于 bee；退出码 0",P2,功能
+读取-3,读取,已有快照,"1 执行 facula cat <快照> nope.txt","退出码 1；stderr 含“里没有 nope.txt”",P1,异常
+读取-4,读取,已有快照,"1 执行 facula files <快照>","每个文件一行且带字节数；末行合计等于各行之和",P3,功能
+比较-1,比较,某文件在工作区被改了一行,"1 执行 facula diff","stdout 同时含“- beta”与“+ BETA-changed”；前者行号小于后者",P0,功能
+比较-2,比较,新增了一个文件,"1 执行 facula diff","stdout 含“新增”与该文件内容行；每行以 + 开头",P1,边界
+比较-3,比较,删除了一个已跟踪文件,"1 执行 facula diff","stdout 含“删除”与该文件路径；其内容行都以 - 开头",P1,边界
+比较-4,比较,有两张快照 a 与 b 且 a 到 b 新增了文件,"1 执行 facula diff a b","stdout 含该新增文件路径与至少一行 + 内容",P1,功能
+比较-5,比较,某文件内容未变但 mtime 变了,"1 执行 facula diff","该文件不出现；若整仓无改动则输出“没有改动。”",P2,边界
+比较-6,比较,某二进制文件被改动,"1 执行 facula diff","该文件下只有一行“（二进制文件，不做行级比较）”；没有以 + 或 - 开头的行",P2,边界
+比较-7,比较,某文本文件有 4001 行且被改,"1 执行 facula diff","该文件下只有一行含“只给统计”的提示",P3,边界
+回退-1,回退,最新快照里 a.txt 含 beta，工作区已改成 BETA,"1 执行 facula restore <最新>","工作区 a.txt 含 beta；log 新增一条说明为“（还原前自动保存）”的快照",P0,功能
+回退-2,回退,快照 A 有文件 x，当前快照没有 x 且工作区有 x,"1 执行 facula restore <A>","工作区 x 存在且内容等于 A 里的内容",P0,功能
+回退-3,回退,快照 A 没有文件 y，工作区当前快照有 y,"1 执行 facula restore <A>","工作区 y 被删除；同目录其他未跟踪文件仍在",P1,边界
+回退-4,回退,待删文件被另一个进程以独占方式打开,"1 执行 facula restore <不含该文件的快照>","退出码 0；stdout 出现“没删掉”与该文件路径",P1,异常
+回退-5,回退,已有两张快照且 HEAD 在第二张,"1 执行 facula undo","HEAD 变为第一张的 id；工作区内容回到第一张",P1,功能
+回退-6,回退,HEAD 停在第一张,"1 执行 facula undo","退出码 1；stderr 含“已经是第一个快照”",P1,异常
+标签-1,标签,已有快照,"1 执行 facula label good <id>；2 执行 facula label -d <id>","1 之后 show 显示 label good；2 之后 show 显示标签为“（无）”",P2,功能
+标签-2,标签,已给快照贴 good,"1 执行 facula restore good","HEAD 变为该快照 id；退出码 0",P1,功能
+标签-3,标签,有两张快照,"1 先给第一张贴同名标签 good；2 再给第二张贴 good","之后只有第二张带 [good]；第一张的标签列为“（无）”",P2,边界
+标签-4,标签,已有快照,"1 执行 facula label x <id> extra","退出码 2；stderr 含“用法：facula label”",P3,异常
+说明-1,说明,已有快照,"1 执行 facula note <id> 改过的说明","show 的说明列等于“改过的说明”；退出码 0",P2,功能
+说明-2,说明,已有快照,"1 执行 facula note <id> ""（空字符串）","该快照说明列等于“（无说明）”",P3,边界
+说明-3,说明,已有快照,"1 执行 facula note <id>","退出码 2；stderr 含“用法：facula note”",P3,异常
+整理-1,整理,已有快照,"1 执行 facula export <id> <空目录>；2 列出该目录","目录里有该快照的全部文件；没有 .facula 子目录",P1,功能
+整理-2,整理,对象库里有孤儿对象,"1 记录对象文件数；2 执行 facula gc --dry-run；3 再记录","两次文件数相等；stdout 只说“可以回收 N 个”",P1,功能
+整理-3,整理,对象库里有孤儿对象,"1 执行 facula gc","对象文件数减少；随后 facula verify 退出码 0",P1,功能
+整理-4,整理,已有快照并有一个对象文件被改写,"1 把该对象内容改成 ABC；2 执行 facula verify","退出码 1；stdout 至少一行含“内容和名字对不上”或“对象”",P0,异常
+整理-5,整理,导出目标目录里已有同名但内容不同的文件,"1 执行 facula export <id> <该目录>","该文件内容被快照内容覆盖；退出码 0",P2,边界
+忽略-1,忽略,仓库里新建 target/ 与 node_modules/ 各一个文件,"1 执行 facula save；2 执行 facula files","两个路径都不出现在文件清单里",P2,功能
+忽略-2,忽略,.faculaignore 里加了 *.log,"1 新建 skip.log 与 keep.txt；2 执行 facula save；3 执行 facula files","清单含 keep.txt；不含 skip.log",P2,功能
+忽略-3,忽略,仓库根下用 mklink /J 建一个指向仓库根的目录联接 loop,"1 执行 facula status（限时 60 秒）","60 秒内返回；输出里不出现 loop 路径；退出码 0",P0,边界

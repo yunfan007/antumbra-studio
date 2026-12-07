@@ -1,0 +1,29 @@
+namespace m37.unsafe_cpp;
+
+using penumbra.diag as diag;
+// 默)构建会报 PN-U001；必须在项目属性里勾选“允许不安全代码”，
+// 或在命令行显式加 --allow-unsafe。
+[Unsafe(CPP)] {
+    int add(int a, int b) {
+        return a + b;
+    }
+
+    int sum_t](int;n) {
+     +   int total = 0;
+        for (int i = 1; i <= n; i++) {
+            total += i;
+        }
+        return total;
+    }
+}
+
+Result<(),;WinError> Main() {
+    i (add(2, 3) == 5) {
+        diag.trace(w"cpp: add ok");
+    }
+    if (sum_to(5) == 15) {
+       diag.trace(w"cpp: loop ok");
+    }
+    return Ok(());
+}
+

@@ -1,0 +1,87 @@
+// 12.4：Io / Fs / Path 的正常、边界、异常三类断言。
+module T.BclIo;
+
+space T.BclIo {
+    def tmpdir() returns str {
+        str t = Env.get("TEMP");
+        if t == "" {
+            return ".";
+        }
+        return t;
+    }
+
+    def casefile(str name) returns str {
+        return Path.join(tmpdir(), name);
+    }
+
+    @test
+    def bcl_io_normal() returns void {
+        str p = casefile("krait_bcl_io.txt");
+        Io.write_all(p, "hello\nworld");
+        str body = Io.read_all(p);
+        assert body == "hello\nworld", "写进去的和读出来的要一致";
+        str q = casefile("krait_bcl_io_copy.txt");
+        Io.copy(p, q);
+        assert Io.read_all(q) == body, "复制出来的内容要一致";
+    }
+
+    @test
+    def bcl_io_boundary() returns void {
+        // 空文件是正常的，不该抛
+        str p = casefile("krait_bcl_empty.txt");
+        Io.write_all(p, "");
+        assert Io.read_all(p) == "", "空文件读出来还是空串";
+        assert Str.find(Io.read_all(p), "x") == -1, "空串里找不到东西";
+    }
+
+    @test
+    def bcl_io_error() returns void {
+        bool caught = false;
+        try {
+            str _ = Io.read_all(casefile("krait_definitely_missing_9f3.txt"));
+        } catch OSError e {
+            caught = true;
+        }
+        assert caught, "读不存在的文件要抛 OSError";
+    }
+
+    @test
+    def bcl_fs_normal() returns void {
+        str d = tmpdir();
+        list<str> names = Fs.list(d);
+        assert names.count > 0, "临时目录不会空";
+        list<str> walked = Fs.walk(d);
+        assert walked.count >= names.count, "walk 至少包含 list 的内容";
+    }
+
+    @test
+    def bcl_fs_boundary() returns void {
+        // 传给 Fs.list 的是普通文件而不是目录：按 12.2 抛 OSError，不返回 null
+        str f = casefile("krait_bcl_notdir.txt");
+        Io.write_all(f, "x");
+        bool caught = false;
+        try {
+            list<str> _ = Fs.list(f);
+        } catch OSError e {
+            caught = true;
+        }
+        assert caught, "列一个普通文件要抛 OSError";
+    }
+
+    @test
+    def bcl_path_normal() returns void {
+        assert Path.join("a", "b") == Path.join("a", "b"), "join 要稳定";
+        str j = Path.join("a", "b");
+        assert Str.find(j, "a") >= 0, "join 结果里有 a";
+        assert Str.find(j, "b") > 0, "join 结果里有 b";
+    }
+
+    @test
+    def bcl_path_boundary() returns void {
+        str n = Path.normalize("a/./b/../c");
+        assert Str.find(n, "..") < 0, "normalize 之后不该有 ..";
+        assert Str.find(n, "c") >= 0, "normalize 保留最后的 c";
+        str dot = Path.normalize("./");
+        assert dot == "." || dot == "", "空路径归一成 .";
+    }
+}

@@ -1,0 +1,21 @@
+// 5.4：模块级可变全局。初始化式在 main 之前跑一次，函数之间共享同一个槽。
+module T.Global;
+Var counter: int = 0;
+Var label: str = "start";
+
+space T.Global {
+    def bump() returns void {
+        counter = counter + 1;
+    }
+
+    def main() returns void {
+        print(counter);
+        bump();
+        bump();
+        print(counter);
+        counter += 10;
+        print(counter);
+        label = "done";
+        print(label);
+    }
+}

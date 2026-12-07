@@ -1,0 +1,21 @@
+space Demo {
+    def main() returns void {
+        int a = 2
+        int b = 3
+        print($"a + b = {a + b}")
+        list<int> xs = [1, 2, 3]
+        int total = 0
+        for x in xs {
+            total = total + x
+        }
+        print($"total = {total}")
+        float half = 0.5
+        print($"half * 4 = {half * 4.0}")
+        if total == 6 && a < b {
+            print("ok")
+        } else {
+            print("bad")
+        }
+        print(Str.format("{} and {}", "x", 9))
+    }
+}

@@ -1,0 +1,23 @@
+namespace fuzz.7457;
+Result<(), WinError> Main() {
+List . /
+true
+let return if Ok <=
+:
+break for
+Dictionary
+0
+WStr fn switch
+0x10 -1
+[
+::
+Main 
+ true
+false %
+catch WStr -1
+] using
+]
+continue
+
+return Ok(());
+}

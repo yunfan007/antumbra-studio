@@ -1,0 +1,6 @@
+namespace fuzz.389;
+default>=whilecontinuecatchResult({/"x",try(Err/* block */<=
+(WStr?while"x"handlefor-WStrif
+w"文本"case?1boolDictionary>=Main<>
+Listimplusing"x"ErrOknamespace=w"文本"intstructMain<:<=Errstruct/bool/implResultErr=::finallyOk>while<=intcatch%
+Mainswitchwhileelsehandlebool>=0x10%for1/* block */falseOkusing<"x"boolforfalselet-fn0casefnOk-1fn)}

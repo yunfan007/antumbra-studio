@@ -1,0 +1,12 @@
+namespace t;
+using System.Console as con;
+using System.Text as txt;
+Result<(), WinError> Main() {
+    let a = txt.ParseInt(w"+1");
+    switch a { case Ok(v): con.WriteLineInt(v); case Err(e): con.WriteLineInt(e.code as int32); }
+    let b = txt.ParseInt(w"9223372036854775808");
+    switch b { case Ok(v): con.WriteLineInt(v); case Err(e): con.WriteLineInt(e.code as int32); }
+    let c = txt.ParseInt(w"");
+    switch c { case Ok(v): con.WriteLineInt(v); case Err(e): con.WriteLineInt(e.code as int32); }
+    return Ok(());
+}

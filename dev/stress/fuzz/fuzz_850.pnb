@@ -1,0 +1,12 @@
+namespace fuzz.1270;
+Result<(), WinError> Main() {
+WinError Dictionary
+!
+== case bool + w"文本"
+using int .
+w"文本" uint64
+using /
+;
+catch 
+return Ok(());
+}

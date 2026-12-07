@@ -1,0 +1,11 @@
+namespace fuzz.488;
+Result<(), WinError> Main() {
+Ok w"文本"
+
+
+>= switch ::
+! w"文本"
+case
+
+return Ok(());
+}

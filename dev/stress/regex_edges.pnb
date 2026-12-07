@@ -1,0 +1,14 @@
+namespace stress.regex;
+
+using System.Console as con;
+using System.Text.RegularExpressions as re;
+
+Result<(), WinError> Main() {
+    con.WriteLineBool(re.IsMatch(w"(", w"abc"));
+    con.WriteLineBool(re.IsMatch(w"[", w"abc"));
+    con.WriteLineBool(re.IsMatch(w"*", w"abc"));
+    con.WriteLineBool(re.IsMatch(w"a{2}", w"aa"));
+    con.WriteLineBool(re.IsMatch(w"\\", w"\\"));
+    con.WriteLine(re.Replace(w"(", w"abc", w"#")?);
+    return Ok(());
+}

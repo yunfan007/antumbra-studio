@@ -1,0 +1,14 @@
+namespace fuzz.2119;
+Result<(), WinError> Main() {
+=
+0x10 finally
+?
+[ Dictionary &&
+- continue :: try // comment <= =
+int } [ [
+switch if
+fn for
+, :: WStr
+
+return Ok(());
+}

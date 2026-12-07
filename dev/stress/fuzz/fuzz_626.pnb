@@ -1,0 +1,27 @@
+namespace fuzz.4496;
+Result<(), WinError> Main() {
+>= ; .
+,
+if
+for
+[ == ?
+
+ - fn [
+
+ default return
+int case
+Ok
+impl 
+
+finally
+*
+switch
+switch
+
+
+-
+
+ %
+[ 
+return Ok(());
+}

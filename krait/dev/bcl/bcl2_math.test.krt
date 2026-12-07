@@ -1,0 +1,93 @@
+// BCL 第二批：Math 组（Krait 之前整块缺这一组）。
+module T.Bcl2Math;
+
+space T.Bcl2Math {
+    @test
+    def bcl2_math_abs() returns void {
+        assert Math.abs(-7) == 7, "abs 取整数的绝对值";
+        assert Math.abs(-2.5) == 2.5, "abs 也认小数";
+        assert Math.abs(0) == 0, "0 的绝对值还是 0";
+        assert Math.sign(-3) == -1, "sign 负给 -1";
+        assert Math.sign(0) == 0, "sign 零给 0";
+    }
+
+    @test
+    def bcl2_math_clamp() returns void {
+        assert Math.clamp(15, 0, 10) == 10, "超上界夹到上界";
+        assert Math.clamp(-5, 0, 10) == 0, "低于下界夹到下界";
+        assert Math.clamp(5, 0, 10) == 5, "界内原样返回";
+        bool caught = false;
+        try {
+            int x = Math.clamp(5, 10, 0);
+        } catch FormatError e {
+            caught = true;
+        }
+        assert caught, "下界大于上界要报错，不能悄悄返回";
+    }
+
+    @test
+    def bcl2_math_minmax() returns void {
+        assert Math.min(3, 5) == 3, "min 取小";
+        assert Math.max(3, 5) == 5, "max 取大";
+        assert Math.min(-1, 1) == -1, "min 认负数";
+        assert Math.max(-1, -2) == -1, "max 认负数";
+    }
+
+    @test
+    def bcl2_math_round() returns void {
+        assert Math.floor(2.9) == 2, "floor 向下取整";
+        assert Math.ceil(2.1) == 3, "ceil 向上取整";
+        assert Math.round(2.5) == 3, "round 四舍五入";
+        assert Math.trunc(-2.9) == -2, "trunc 朝零截断";
+        assert Math.floor(-0.5) == -1, "floor 负小数也要向下";
+    }
+
+    @test
+    def bcl2_math_pow() returns void {
+        assert Math.pow(2, 10) == 1024, "整数幂是精确整数";
+        assert Math.pow(4.0, 0.5) == 2.0, "小数幂走 powf";
+        assert Math.sqrt(9.0) == 3.0, "sqrt 开方";
+        assert Math.exp(0.0) == 1.0, "exp(0)=1";
+        bool caught = false;
+        try {
+            float y = Math.sqrt(-1.0);
+        } catch FormatError e {
+            caught = true;
+        }
+        assert caught, "负数开方要报错";
+    }
+
+    @test
+    def bcl2_math_log() returns void {
+        assert Math.log(1.0) == 0.0, "ln 1 = 0";
+        assert Math.log10(1000.0) == 3.0, "log10 1000 = 3";
+        bool caught = false;
+        try {
+            float y = Math.log(0.0);
+        } catch FormatError e {
+            caught = true;
+        }
+        assert caught, "对 0 取对数要报错";
+    }
+
+    @test
+    def bcl2_math_trig() returns void {
+        assert Math.sin(0.0) == 0.0, "sin 0 = 0";
+        assert Math.cos(0.0) == 1.0, "cos 0 = 1";
+        assert Math.tan(0.0) == 0.0, "tan 0 = 0";
+    }
+
+    @test
+    def bcl2_math_const() returns void {
+        assert Math.pi() > 3.14159 && Math.pi() < 3.1416, "pi 常量";
+        assert Math.e() > 2.7182 && Math.e() < 2.7183, "e 常量";
+    }
+
+    @test
+    def bcl2_math_gcd() returns void {
+        assert Math.gcd(12, 18) == 6, "gcd(12,18)=6";
+        assert Math.gcd(0, 5) == 5, "gcd(0,5)=5";
+        assert Math.gcd(-4, 6) == 2, "gcd 按绝对值算";
+        assert Math.gcd(7, 13) == 1, "互质给 1";
+    }
+}

@@ -1,0 +1,19 @@
+namespace fuzz.8595;
+Result<(), WinError> Main() {
+.
+finally }
+WinError
+>=
+&&
+{
+Dictionary
+&&
+-1 -1
+for
+switch
++ false /* block */
+List
+struct >=
+-1 ( 
+return Ok(());
+}

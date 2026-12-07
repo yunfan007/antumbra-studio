@@ -1,0 +1,14 @@
+module T.N4;
+
+space T.N4 {
+    kind H { str? s = null; }
+    def main() returns void {
+        str? a = null;
+        print("a ok");
+        H h = new H();
+        str? b = h.s;
+        print("field read ok");
+        h.s = null;
+        print("write ok");
+    }
+}

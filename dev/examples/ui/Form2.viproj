@@ -1,0 +1,9 @@
+viproj 1
+theme="Office"
+form title="Form2"
+form width=640
+form height=460
+node 1001 button name="button1" text="按钮" bounds=120,40,88,30
+node 1002 label name="label1" text="标签" bounds=42,42,100,22
+node 1003 label name="label2" text="标签" bounds=256,156,100,22
+node 1004 label name="label3" text="标签" bounds=80,132,100,22

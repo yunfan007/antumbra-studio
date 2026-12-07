@@ -1,0 +1,9 @@
+namespace fuzz.9381;
+Result<(), WinError> Main() {
+?
+. while
+-1
+1 <
+struct : || . WStr 
+return Ok(());
+}

@@ -1,0 +1,11 @@
+module T.J8;
+space T.J8 {
+    def main() returns void {
+        str x = Path.join("a", "b");
+        str y = Path.join("a", "b");
+        bool z = x == y;
+        print($"{z}");
+        assert x == y, "second";
+        print("second ok");
+    }
+}

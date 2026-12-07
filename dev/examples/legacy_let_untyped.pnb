@@ -1,0 +1,11 @@
+namespace legacy.letuntyped;
+
+// 负例（规范 17.2）：let 必须带类型。
+// 期望：退出码 1，诊断 PN-S001，提示里给出两条出路（补类型 / 改用 var）。
+using penumbra.diag as diag;
+
+Result<(), WinError> Main() {
+    let n = 1;
+    diag.trace(`n = ${n}`);
+    return Ok(());
+}

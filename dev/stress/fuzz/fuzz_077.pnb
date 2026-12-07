@@ -1,0 +1,14 @@
+namespace m8.layer;
+
+// layer 是有界层声明：函数写在层里，层本身必须有 =BL 登记（pnb-layer.t ml）。
+layer ui {
+    int Twice(int x) {
+        let half = x * 2;
+        return half;
+    }
+}
+
+int Main() {
+    return Twice(21);
+}
+

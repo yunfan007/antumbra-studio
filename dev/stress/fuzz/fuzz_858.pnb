@@ -1,0 +1,28 @@
+namespace fuzz.9755;
+Result<(), WinError> Main() {
+namespace
+List
+>=
+> 
+
+return
+<
+Dictionary
+) null
+uint64
+>
+default switch ! > // comment .
+impl >=
+using
+break
+// comment uint64
+w"文本"
+, *
+>= ) 
+ using 1
+} 
+
++
+; 
+return Ok(());
+}

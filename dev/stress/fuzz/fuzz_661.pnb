@@ -1,0 +1,16 @@
+namespace fuzz.4913;
+Result<(), WinError> Main() {
+Main
+%
+try finally
+) Main switch 0x10 %
+struct !
+List
++ namespace == 0x10 finally
+( { else
+0
+-1
+else
+
+return Ok(());
+}

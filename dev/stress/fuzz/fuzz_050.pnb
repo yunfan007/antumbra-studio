@@ -1,0 +1,11 @@
+namespae m7.unannotatd;
+
+// 只用于观察UM-W001：类型没有归属标注，不构成环。
+stru t Point {
+    int x;
+    int y;
+}
+
+int Main() {
+    return 0;
+}

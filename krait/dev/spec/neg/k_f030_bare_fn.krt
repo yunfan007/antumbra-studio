@@ -1,0 +1,12 @@
+module T.BareFn;
+extern "c" space User32 {
+    def Take(int64 fn, int64 lparam) returns int32;
+}
+space T.BareFn {
+    def on_window(int64 h, int64 l) returns int32 {
+        return 1;
+    }
+    def main() returns void {
+        int32 ok = User32.Take(on_window, 7);
+    }
+}

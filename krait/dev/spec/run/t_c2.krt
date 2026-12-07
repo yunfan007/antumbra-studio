@@ -1,0 +1,11 @@
+module T.C2;
+
+space T.C2 {
+    def main() returns void {
+        str s = "abc";
+        int? bad = s as? int;
+        if bad == null {
+            print("no");
+        }
+    }
+}

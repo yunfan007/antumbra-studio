@@ -1,0 +1,26 @@
+namespace fuzz.6913;
+Result<(), WinError> Main() {
+==
+=
+{ catch
+null / /* block */ -1
+int
+1 struct ?
+Ok
+Dictionary
+0x10
+while =
+! else List
+: Result
+false switch
+1
+} let
+
+ / } let
+[
+||
+let "x"
+[ List
+>= 
+return Ok(());
+}

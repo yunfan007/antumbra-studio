@@ -1,0 +1,52 @@
+namespace tutorial.t08;
+
+using penumbra.diag as diag;
+
+fn div(a: int32, b: int32) -> Result<int32, WinError> {
+    if (b == 0) {
+        return Err(WinError { code = 87 });
+    }
+    return Ok(a / b);
+}
+
+fn div_plus_one(a: int32, b: int32) -> Result<int32, WinError> {
+    let q: int32 = div(a, b)?;   // 失败就自动往上抛，成功才拿到值
+    return Ok(q + 1);
+}
+
+fn find_even(n: int32) -> Option<int32> {
+    if (n % 2 == 0) {
+        return Some(n);
+    }
+    return None;
+}
+
+fn Main() -> Result<(), WinError> {
+    let a: int32 = switch div(10, 2) {
+        case Ok(v): v
+        case Err(e): -100
+    };
+    let b: int32 = switch div(10, 0) {
+        case Ok(v): v
+        case Err(e): e.code as int32
+    };
+    diag.trace(`10/2 = ${a}，10/0 的错误码 = ${b}`);
+
+    let c: int32 = switch div_plus_one(10, 0) {
+        case Ok(v): v
+        case Err(e): e.code as int32
+    };
+    diag.trace(`链式调用在 10/0 上失败，错误码 = ${c}`);
+
+    let even: int32 = switch find_even(4) {
+        case Some(v): v
+        case None: -1
+    };
+    let odd: int32 = switch find_even(7) {
+        case Some(v): v
+        case None: -1
+    };
+    diag.trace(`find_even(4)=${even} find_even(7)=${odd}`);
+
+    return Ok(());
+}

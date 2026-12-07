@@ -1,0 +1,18 @@
+namespace t;
+using System.Console as con;
+using System.IO as io;
+Result<(), WinError> Main() {
+    switch io.File::GetSize(w"README.md") {
+        case Ok(n): con.WriteLineInt(n as int)
+        case Err(e): con.WriteLineInt(0 - (e.code as int))
+    }
+    switch io.File::GetSize(w"Penumbra.pnbproj") {
+        case Ok(n): con.WriteLineInt(n as int)
+        case Err(e): con.WriteLineInt(0 - (e.code as int))
+    }
+    switch io.File::GetSize(w"stress\bcl_matrix.pnb") {
+        case Ok(n): con.WriteLineInt(n as int)
+        case Err(e): con.WriteLineInt(0 - (e.code as int))
+    }
+    return Ok(());
+}

@@ -1,0 +1,10 @@
+namespace t;
+using System.Console as con;
+using System.Cli as cli;
+Result<(), WinError> Main() {
+    con.WriteLineInt(cli.ArgCount());
+    con.WriteLine(cli.Arg(0));
+    con.WriteLineBool(cli.HasFlag(w"verbose"));
+    con.WriteLine(cli.Option(w"name", w"fallback"));
+    return Ok(());
+}

@@ -1,0 +1,8 @@
+namespace fuzz.380;
+Result<(), WinError> Main() {
+default &&
+finally // comment
+% ?
+
+return Ok(());
+}

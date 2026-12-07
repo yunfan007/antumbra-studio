@@ -1,0 +1,18 @@
+namespace fuzz.2656;
+Result<(), WinError> Main() {
+// comment for
+? ==
+return
+Result &&
+-
+0
+fn
+<
+try uint64
+Main fn * ||
+!
+List
+WStr
+
+return Ok(());
+}

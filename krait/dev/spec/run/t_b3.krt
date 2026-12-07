@@ -1,0 +1,14 @@
+module M2.B;
+
+space M2.B {
+    kind Temp {
+        private int c;
+        def init(int v) returns void { self.c = v; }
+        def get celsius() returns int { return self.c; }
+        def set celsius(int v) { self.c = v; }
+    }
+    def main() returns void {
+        Temp t = new Temp(30);
+        print("created");
+    }
+}

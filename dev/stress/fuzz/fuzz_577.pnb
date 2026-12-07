@@ -1,0 +1,17 @@
+namespace fuzz.7673;
+Result<(), WinError> Main() {
+WStr
+// comment Result
+<= bool
+"x" 
+ handle Ok
+0x10
+uint64 default
+-1 ? fn true %
+using
+uint64
+&& ] &&
+namespace List : if
+null true - continue catch 
+return Ok(());
+}

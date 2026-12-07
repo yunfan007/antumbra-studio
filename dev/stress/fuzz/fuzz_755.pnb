@@ -1,0 +1,23 @@
+namespace fuzz.5297;
+Result<(), WinError> Main() {
+-
+=
+let int
+switch struct ( ==
+"x" fn let
+== -1
+; >
+while for
+Ok
+Err catch
+WinError
+int continue ] >= {
+WinError
+} ::
+1
+for true
+::
+for %
+
+return Ok(());
+}

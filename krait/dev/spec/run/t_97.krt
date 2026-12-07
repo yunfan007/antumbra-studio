@@ -1,0 +1,48 @@
+module T.A97;
+space T.A97 {
+    async def fail(int i) returns Task<int> {
+        throw new FormatError("f");
+    }
+    async def bump(Handle at) returns Task<void> {
+        Atomic.add(at, 1);
+    }
+    async def spin(int ms) returns Task<void> {
+        Task.sleep(ms);
+    }
+    async def main() returns Task<void> {
+        Handle at = Atomic.new(0);
+        try {
+            group {
+                int i = 0;
+                while i < 100 {
+                    spawn fail(i);
+                    i = i + 1;
+                }
+            }
+        } catch FormatError e {
+            print(e.causes.count.toString());
+            print(e.suppressed_count.toString());
+        }
+        try {
+            group {
+                spawn fail(1);
+                spawn bump(at);
+                spawn bump(at);
+            }
+        } catch FormatError e {
+            print("parent fail");
+            print(Atomic.get(at).toString());
+        }
+        try {
+            with timeout(2ms) {
+                group {
+                    spawn bump(at);
+                    await spin(6);
+                }
+            }
+        } catch TimeoutError e {
+            print("timeout");
+            print(Atomic.get(at).toString());
+        }
+    }
+}

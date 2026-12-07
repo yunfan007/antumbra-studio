@@ -1,0 +1,25 @@
+namespace fuzz.5199;
+Result<(), WinError> Main() {
+WinError /* block */ else -1
+0
+*
+<
++
+fn namespace
+case
+continue for
+/
+handle break
+. &&
+default
+List
+fn
+false
+=
+case 1
+fn while
+- Err struct
+)
+
+return Ok(());
+}

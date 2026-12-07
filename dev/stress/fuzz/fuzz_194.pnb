@@ -1,0 +1,13 @@
+namespace fuzz.3141;
+Result<(), WinError> Main() {
+List for
+using
+switch
+using
+w"文本" &&
+Result
+< *
+List
+
+return Ok(());
+}

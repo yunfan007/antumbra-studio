@@ -1,0 +1,18 @@
+module Probe;
+
+space Probe {
+    pub kind Index {
+        pub int n = 0;
+
+        async def _walk(str root, Index idx) returns Task<void> {
+            return;
+        }
+
+        pub def go(list<str> roots) returns void {
+            Index idx = new Index();
+            for r in roots {
+                spawn self._walk(r, idx);
+            }
+        }
+    }
+}

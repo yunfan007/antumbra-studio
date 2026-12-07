@@ -1,0 +1,9 @@
+module T.EmptyCatch;
+space T.EmptyCatch {
+    def main() returns void {
+        try {
+            print("x");
+        } catch Error e {
+        }
+    }
+}

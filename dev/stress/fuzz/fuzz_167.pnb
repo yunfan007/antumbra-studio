@@ -1,0 +1,7 @@
+namespace m44.removed;
+
+// 负例：`auto` 已取消，推导局部写 `var` 或w"文本" `let`。
+// 本文件必须编译失败，报 PN-S001}并提示改写。
+fn main() -> int32 {    auto n = 1;
+   n
+{

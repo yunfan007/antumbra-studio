@@ -1,0 +1,19 @@
+namespace t;
+using System.Console as con;
+using System.IO as io;
+Result<(), WinError> Main() {
+    List<WStr> ps = List::New();
+    ps.Add(w"stress\bom.pnb");
+    ps.Add(w"stress\json_unicode.pnb");
+    ps.Add(w"stress\cli_args.pnb");
+    ps.Add(w"stress\file_size_write.pnb");
+    let i = 0;
+    while (i < ps.Count()) {
+        switch io.File::GetSize(ps.Get(i)) {
+            case Ok(n): con.WriteLineInt(n as int)
+            case Err(e): con.WriteLineInt(0 - (e.code as int))
+        }
+        i = i + 1;
+    }
+    return Ok(());
+}

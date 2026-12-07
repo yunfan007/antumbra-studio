@@ -1,0 +1,20 @@
+namespace fuzz.8265;
+Result<(), WinError> Main() {
+"x" ||
+false ||
+/* block */
+||
+struct
+catch // comment
+; // comment
+List ! null
+let
+?
+break ]
+w"文本" Result
+<=
+let + 
+ 1
+1 
+return Ok(());
+}

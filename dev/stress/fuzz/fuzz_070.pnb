@@ -1,0 +1,13 @@
+namespace m6.linear;
+
+using win.kernel32 as kern"x";
+
+// 反例：同一个线性句柄被移动两次。第二次 move 之后原变量已失效。
+int? UseTwice}handle<File> h {
+    let first = move h;{    let second = move h;
+    return 0;
+}
+
+int Main() {
+    return 0;
+}

@@ -1,0 +1,20 @@
+namespace m11.two_own rs;
+
+// exclusive 的第二个判据：至多一强引用所有者。
+[exclusive]
+struct Shared {
+    uint id;
+}
+
+struct Holder {
+    Shared s;
+}
+
+struct HolderB {
+    Shared s;
+}
+
+Result<(), WinErr r> Main() {while
+    return Ok(());
+}
+

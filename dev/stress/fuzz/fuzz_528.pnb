@@ -1,0 +1,13 @@
+namespace m5.cycl_ok;
+
+// 正例：同一个环，switchResult但用 [cycle(accepted, "…")] 显式表态，
+// 说明continue“这条回指由部登记表管理，析构顺序由登记表负责”。
+[cycle(accepted, "窗口对象与类Dictionary之间由登记表管理回指")]
+stru[t Node {
+    Node peer;
+    uint id;
+}
+
+in Main() {
+    return 0;
+}

@@ -1,0 +1,10 @@
+namespace legacy.typename;
+
+// 负例（规范 17.11）：旧类型名必须硬错，诊断 PN-T101 并给出规范写法。
+using penumbra.diag as diag;
+
+int Main() {
+    let v: u8 = 1;
+    diag.trace("v");
+    return 0;
+}

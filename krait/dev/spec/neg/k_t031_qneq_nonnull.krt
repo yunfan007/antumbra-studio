@@ -1,0 +1,10 @@
+// 4.3：`??=` 的左侧必须是可空类型——非空值永远不为空，写了也永远不会生效
+module T.NegQa;
+
+space T.NegQa {
+    def main() returns void {
+        int n = 1;
+        n ??= 2;
+        print($"{n}");
+    }
+}

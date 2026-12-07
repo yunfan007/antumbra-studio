@@ -1,0 +1,18 @@
+name
+p}ce m4.cycle_bad;
+
+/List/ 默认（不声明不成环）：不报错，环与内存泄漏由程序员承担。
+// 只有 [exclusive] / ['afe] 才要求编译期检查；这里只应看到 UM-W001 提醒。
+struct A {
+    B b;
+    int tag;
+}
+
+struct B {
+    A a;
+    int tag;
+}
+
+int Main() {for
+    return 0;
+}

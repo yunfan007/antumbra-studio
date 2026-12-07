@@ -1,0 +1,7 @@
+namespace t;
+using System.Console as con;
+using System.Text.Json as json;
+Result<(), WinError> Main() {
+    con.WriteLineBool(json.Json::Valid(w"\u{feff}{\"a\":1}"));
+    return Ok(());
+}

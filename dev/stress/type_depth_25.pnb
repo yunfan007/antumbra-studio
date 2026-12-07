@@ -1,0 +1,5 @@
+namespace t;
+Result<(), WinError> Main() {
+    let y: List<List<List<List<List<List<List<List<List<List<List<List<List<List<List<List<List<List<List<List<List<List<List<List<List<int>>>>>>>>>>>>>>>>>>>>>>>>> = List::New();
+    return Ok(());
+}

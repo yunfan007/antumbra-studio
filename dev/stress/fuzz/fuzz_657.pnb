@@ -1,0 +1,28 @@
+namespace fuzz.188;
+Result<(), WinError> Main() {
++
+struct
+1 // comment
+&&
+.
+? case 
+ switch
+w"文本" 0x10
+! handle { .
+false
+using , Dictionary
+null
+
+ * case null WStr
+%
+-
+?
+/* block */ :
+Ok
+// comment
+%
+default handle
+switch
+
+return Ok(());
+}

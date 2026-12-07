@@ -1,0 +1,17 @@
+namespace fuzz.1106;
+Result<(), WinError> Main() {
+true
+%
+else return
+/ Main
+- switch <=
+; :
+
+
+=
+catch
+return
+[ == - +
+
+return Ok(());
+}

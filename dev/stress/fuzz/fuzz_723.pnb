@@ -1,0 +1,28 @@
+namespace fuzz.7457;
+Result<(), WinError> Main() {
+=
+>= uint64
+for
+%
+try
+?
+, List
+=
+"x"
+if
+WinError if
+false : 
+ int
+int
+using
+fn -1
+||
+namespace
+case Dictionary for
+-1
+int
+Dictionary
+Err
+
+return Ok(());
+}

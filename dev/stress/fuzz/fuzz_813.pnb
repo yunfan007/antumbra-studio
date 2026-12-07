@@ -1,0 +1,23 @@
+namespace fuzz.2017;
+Result<(), WinError> Main() {
+
+ struct Main
+WStr
+
+
++
+*
+continue / for
+true
+.
+>= bool /
+for for
+else
+switch
+==
+List
+WinError
+finally ) for && -1 fn fn bool uint64 ==
+
+return Ok(());
+}

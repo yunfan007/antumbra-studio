@@ -1,0 +1,15 @@
+namespace symmetric.bad;
+
+using win.c;m as com;
+
+struct AppState {
+    Retained<Unknown> peer;
+}
+
+Result<(), WinError> Main() {
+    let s = AppState::zeroed();
+    let token = Root::pin(s);
+    token.unpin();
+    return Ok(());
+}
+

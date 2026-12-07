@@ -1,0 +1,6 @@
+namespace fuzz.3216;
+Result<(), WinError> Main() {
+: / Ok struct "x" List
+
+return Ok(());
+}

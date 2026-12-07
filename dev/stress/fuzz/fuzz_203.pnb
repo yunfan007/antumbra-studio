@@ -1,0 +1,8 @@
+namespace fuzz.4163;
+Result<(), WinError> Main() {
+Main break <= uint64 catch
+0x10 return
+&& 1 :
+:: 
+return Ok(());
+}

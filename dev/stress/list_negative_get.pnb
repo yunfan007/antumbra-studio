@@ -1,0 +1,11 @@
+namespace stress.list_bounds;
+
+using System.Console as con;
+
+Result<(), WinError> Main() {
+    List<int> xs = List::New();
+    xs.Add(10);
+    xs.Add(20);
+    con.WriteLineInt(xs.Get(-1));
+    return Ok(());
+}

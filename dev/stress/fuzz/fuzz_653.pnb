@@ -1,0 +1,26 @@
+namespace fuzz.5647;
+Result<(), WinError> Main() {
+<=
+// comment handle
+return
+? 
+
+true
+|| . else
+case +
+<
+{ while
+break
+
+
+return
+uint64 }
+break
+default
+:
+default || List
+w"文本"
+/
+
+return Ok(());
+}

@@ -1,0 +1,29 @@
+// 12.4：Regex.match / replace 的正常与边界断言。
+module T.BclRegex;
+
+space T.BclRegex {
+    @test
+    def bcl_regex_normal() returns void {
+        assert Regex.match("abc123", "[a-z]+[0-9]+"), "字母加数字能匹配";
+        assert !Regex.match("abc", "^[0-9]+$"), "纯字母不匹配全数字";
+        assert Regex.replace("a1b22c", "[0-9]+", "#") == "a#b#c", "连续数字算一个";
+        assert Regex.replace("John Smith", "([A-Z][a-z]+) ([A-Z][a-z]+)", "$2 $1") == "Smith John", "捕获组换位";
+        assert Regex.match("x", "x|y"), "多选一";
+    }
+
+    @test
+    def bcl_regex_boundary() returns void {
+        assert Regex.match("", "a*"), "空串能被 a* 匹配（零次也算）";
+        assert !Regex.match("", "a+"), "空串不匹配 a+";
+        assert Regex.replace("aaa", "a", "") == "", "全换成空";
+        assert Regex.replace("abc", "z", "y") == "abc", "没匹配就原样";
+        assert Regex.match("2026-12-06", "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"), "重复次数区间";
+        bool bad = false;
+        try {
+            bool _ = Regex.match("x", "[");
+        } catch FormatError e {
+            bad = true;
+        }
+        assert bad, "写错的正则抛 FormatError";
+    }
+}

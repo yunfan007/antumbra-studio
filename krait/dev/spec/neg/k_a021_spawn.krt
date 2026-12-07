@@ -1,0 +1,9 @@
+module T.BareSpawn;
+space T.BareSpawn {
+    async def work() returns Task<void> {
+        print("w");
+    }
+    async def main() returns Task<void> {
+        spawn work();
+    }
+}

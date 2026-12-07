@@ -1,0 +1,13 @@
+module T.D;
+space T.D {
+    def main() returns void {
+        dict<str, int> d = dict.new();
+        Map.put(d, "a", 1);
+        print(Map.get(d, "a").toString());
+        print(Map.keys(d).count.toString());
+        print(Map.remove(d, "a").toString());
+        print(Map.get(d, "a").toString());
+        list<int> u = Set.union([1, 2], [2, 3]);
+        print(u.count.toString());
+    }
+}

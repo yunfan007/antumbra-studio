@@ -1,0 +1,13 @@
+namespace fuzz.3694;
+Result<(), WinError> Main() {
+continue
+namespace false break , ==
+; ]
+WinError 0 :: namespace
+&&
+let let
+- 0 )
+int /* block */ 0x10
+
+return Ok(());
+}

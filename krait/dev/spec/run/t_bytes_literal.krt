@@ -1,0 +1,25 @@
+// 2.3：字节串字面量 b"..." —— 前缀 b 生效、\x 写任意字节、非 ASCII 按 UTF-8 落字节
+module T.BytesLit;
+
+space T.BytesLit {
+    def main() returns void {
+        bytes a = b"AB\x00\xff";
+        assert a.count() == 4, $"长度：要 4，得到 {a.count()}";
+        assert a.get(0) == 65, "第一个字节是 'A'";
+        assert a.get(3) == 255, "\\xff 落成 255";
+        // 单引号与双引号等价，b 前缀对两者都成立
+        bytes b = b'\xff\xfe';
+        assert b.count() == 2, $"长度：要 2，得到 {b.count()}";
+        assert b.get(0) == 255, "0xff";
+        // 非 ASCII 字符按 UTF-8 展开成多字节
+        bytes c = b"中文";
+        assert c.count() == 6, $"UTF-8 六个字节，得到 {c.count()}";
+        // 空字节串
+        bytes d = b"";
+        assert d.count() == 0, "空字节串";
+        // 与 str 的区分：str 的 count 是字符数，bytes 的是字节数
+        str s = "中文";
+        assert s.count() == 2, $"str 按字符数，得到 {s.count()}";
+        print("bytes literal ok");
+    }
+}

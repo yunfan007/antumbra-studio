@@ -1,0 +1,18 @@
+namespace fuzz.5667;
+Result<(), WinError> Main() {
+// comment
+* /* block */
+if >= ] if 
+ Ok if - ; WStr <
+WStr :: <=
+int [
+,
+"x" null
+using
+
+
+bool
+switch
+for true 
+return Ok(());
+}

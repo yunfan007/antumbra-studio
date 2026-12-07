@@ -1,0 +1,39 @@
+namespace tutorial.t02;
+
+using penumbra.diag as diag;
+
+fn Main() -> Result<(), WinError> {
+    let a: int32 = 17;
+    let b: int32 = 5;
+
+    diag.trace(`a=${a} b=${b}`);
+    diag.trace(`加 ${a + b}，减 ${a - b}，乘 ${a * b}`);
+    diag.trace(`整除 ${a / b}，余数 ${a % b}`);
+
+    // 括号与优先级：先乘除后加减
+    diag.trace(`-a + b*2 = ${-a + b * 2}`);
+    diag.trace(`(-a + b) * 2 = ${(-a + b) * 2}`);
+
+    // 比较得到 bool；注意 bool 插值会打成 1/0
+    let bigger: bool = a > b;
+    diag.trace(`a>b? ${bigger}`);
+
+    // 十六进制字面量
+    let mask: int32 = 0xFF;
+    diag.trace(`mask=${mask}`);
+
+    // 小数默认是 float
+    let price: float = 19.9;
+    let count: float = 3.0;
+    diag.trace(`总价 ${price * count}`);
+
+    // 整数和小数不能直接混算，要先 as
+    let n: int32 = 3;
+    diag.trace(`n/2 = ${(n as float) / 2.0}`);
+
+    // 三元表达式
+    let label: WStr = a > b ? w"a 大" : w"b 大";
+    diag.trace(move label);
+
+    return Ok(());
+}

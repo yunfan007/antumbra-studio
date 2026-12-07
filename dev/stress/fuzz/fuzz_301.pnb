@@ -1,0 +1,10 @@
+namespace fuzz.1096;
+Result<(), WinError> Main() {
+impl + let ! WStr
+break 0x10
+WStr * 
+ 1 Err
+::
+
+return Ok(());
+}

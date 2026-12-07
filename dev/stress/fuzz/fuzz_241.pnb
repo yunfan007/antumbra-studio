@@ -1,0 +1,21 @@
+namespace fuzz.423;
+Result<(), WinError> Main() {
+== try (
+switch
+{ )
+handle
+;
+"x" fn
+=
+try / %
+break handle - struct
+finally
+/
+||
+==
+-1 ]
+try false
+] ( while
+
+return Ok(());
+}

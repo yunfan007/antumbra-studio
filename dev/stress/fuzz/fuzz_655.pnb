@@ -1,0 +1,12 @@
+namespace fuzz.5781;
+Result<(), WinError> Main() {
+?
+; (
+uint64
+. ,
+null
++
+namespace fn
+switch :: Err % ! && 
+return Ok(());
+}

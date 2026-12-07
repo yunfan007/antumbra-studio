@@ -1,0 +1,14 @@
+namespace fuzz.8859;
+Result<(), WinError> Main() {
+impl
+default Main && default 
+ * finally switch default /* block */ -1 (
+if
+%
+
+
+handle
+*
+; 
+return Ok(());
+}

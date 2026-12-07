@@ -1,0 +1,26 @@
+namespace fuzz.3196;
+Result<(), WinError> Main() {
++ ||
+; 
+
+}
+WinError
+bool let
+"x"
+Err
+"x"
+true
+int -
+/* block */ case
+"x" ? handle
+try
+switch
+
+
+&& 
+
+struct
+try struct
+
+return Ok(());
+}

@@ -1,0 +1,6 @@
+﻿[project]
+name = "BomProj"
+entry = "bom.pnb"
+
+[paths]
+sources = ["."]

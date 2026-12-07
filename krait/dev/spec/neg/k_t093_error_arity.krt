@@ -1,0 +1,9 @@
+// 8.2：OSError 的构造只吃 (code, path)，多写的实参不再静默丢掉
+module T.BadErrArity;
+
+space T.BadErrArity {
+    def main() returns void {
+        OSError e = new OSError(2, "/tmp/x", "not found");
+        print(e.message());
+    }
+}

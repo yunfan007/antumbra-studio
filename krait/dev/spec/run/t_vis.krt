@@ -1,0 +1,39 @@
+// 6.7：可见性只有两档——同 space 的私有成员随便用，跨 space 只看 pub
+module T.Vis;
+
+space Bank {
+    pub kind Account {
+        pub str owner;
+        int _balance = 0;
+
+        pub def Account(str owner, int start) {
+            self.owner = owner;
+            self._balance = start;
+        }
+
+        // 私有方法：Bank 内部可以互相调用
+        def audit(int n) returns bool {
+            return n >= 0;
+        }
+
+        pub def deposit(int n) returns int {
+            if self.audit(n) {
+                self._balance = self._balance + n;
+            }
+            return self._balance;
+        }
+    }
+
+    // 同 space：读私有字段合法
+    def total(Account a) returns int {
+        return a._balance;
+    }
+
+    def main() returns void {
+        Account a = new Account("云帆", 100);
+        a.deposit(50);
+        assert total(a) == 150, "同 space 读私有字段要合法";
+        assert a.owner == "云帆", "pub 字段跨 space 可读";
+        print("visibility ok");
+    }
+}

@@ -1,0 +1,6 @@
+namespace fuzz.1011;
+.
+
+fnList-try*?"x"ifbool/=true::
+0x10uint64let<w"文本"0x10Listimpl/* block *//* block */impl/* block *//// commenttry;break
+OkfnResult)handle

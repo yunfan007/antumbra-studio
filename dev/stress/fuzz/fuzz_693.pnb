@@ -1,0 +1,14 @@
+namespace fuzz.3837;
+Result<(), WinError> Main() {
+
+
+&&
+,
+] ,
+WStr
+continue
+false ?
+finally
+
+return Ok(());
+}

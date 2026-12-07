@@ -1,0 +1,8 @@
+static kind Paths {
+    pub def join(str a) returns str {
+        return a;
+    }
+}
+def main() returns void {
+    Paths p = new Paths();
+}

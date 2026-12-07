@@ -1,0 +1,15 @@
+namespace fuzz.1766;
+Result<(), WinError> Main() {
+?
+; Ok while ; || continue List
+? /* block */
+try || Ok
+while
+impl uint64 <=
+"x" &&
+namespace let if case Err false else
+WinError
+=
+using impl && :: ; fn 
+return Ok(());
+}

@@ -1,0 +1,33 @@
+// 5.4：const 是编译期常量 —— 模块级、space 级、局部三级都要能用，跨 space 写 `A.NAME`
+module T.ConstScope;
+
+const int TOP = 3;
+
+space T.ConstScope {
+    pub const int LIMIT = 5;
+    pub const str NAME = "ca";
+    pub const int DOUBLE = LIMIT * 2;
+
+    def main() returns void {
+        // 模块级
+        assert TOP == 3, $"模块级 const：要 3，得到 {TOP}";
+        // 同 space（含外层 prefix 查找）
+        assert LIMIT == 5, $"space 级 const：要 5，得到 {LIMIT}";
+        assert DOUBLE == 10, $"const 用另一个 const 初始化：要 10，得到 {DOUBLE}";
+        // 局部
+        const int K = 2;
+        assert K == 2, "局部 const";
+        // 常量参与运算，结果仍是普通值
+        int n = LIMIT * K + TOP;
+        assert n == 13, $"常量运算：要 13，得到 {n}";
+        print("const ok");
+    }
+}
+
+space T.Other {
+    def main2() returns void {
+        // 跨 space：写全限定名
+        assert T.ConstScope.LIMIT == 5, "跨 space 常量";
+        assert T.ConstScope.NAME == "ca", "跨 space 字符串常量";
+    }
+}

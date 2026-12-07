@@ -1,0 +1,9 @@
+{
+  "name": "bad_dup",
+  "src": "bad_dup",
+  "outDir": "out",
+  "abi": "c",
+  "opt": 0,
+  "deps": [],
+  "testEntry": ""
+}

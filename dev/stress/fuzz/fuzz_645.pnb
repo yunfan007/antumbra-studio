@@ -1,0 +1,14 @@
+namespace fuzz.7575;
+Result<(), WinError> Main() {
+handle 1
+< using
+Dictionary
+continue 
+
+,
+Err
++ ] [
+? Err > for
+
+return Ok(());
+}

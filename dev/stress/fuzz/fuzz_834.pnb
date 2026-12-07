@@ -1,0 +1,21 @@
+namespace fuzz.1972;
+Result<(), WinError> Main() {
+try 0
+WStr using !
+; -1 ; <=
+) Dictionary
+0x10
+if switch using 0x10 &&
+null
+-
+try
+true
+> fn
++ } {
+w"文本"
+!
+// comment /* block */
+&&
+default 
+return Ok(());
+}

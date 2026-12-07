@@ -1,0 +1,23 @@
+namespace fuzz.6595;
+Result<(), WinError> Main() {
+<= fn
+using
+== null
+struct
+
+
+1 let >=
+WinError {
+;
+==
+> 0
+return break <=
+/* block */
+bool uint64 <=
+else
+&&
+!
+null
+/ finally 
+return Ok(());
+}

@@ -1,0 +1,12 @@
+namespace fuzz.7904;
+Result<(), WinError> Main() {
+return <= List <= continue
+impl default
+[
+:
+Err *
+case namespace "x" finally
+List namespace switch
+
+return Ok(());
+}

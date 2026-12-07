@@ -1,0 +1,22 @@
+namespace fuzz.5636;
+Result<(), WinError> Main() {
+/ try
+try int else
+null
+try [ default {
+List
+false
+WStr
+[
+1 *
+?
+return
+handle = // comment
+} struct
+bool [ for
+,
+for * bool >=
+case
+
+return Ok(());
+}

@@ -1,0 +1,18 @@
+namespace fuzz.8113;
+Result<(), WinError> Main() {
+1
+:: [
+== Ok impl
+Ok :
+==
+0
+-
+continue
+impl
+||
+if false
+% -1 %
+Main
+try switch Main 
+return Ok(());
+}

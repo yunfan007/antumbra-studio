@@ -1,0 +1,11 @@
+namespace fuzz.4048;
+Result<(), WinError> Main() {
+:
+:: return ( else < >=
+[ 1 ||
+else
+== ||
+Result * WinError
+
+return Ok(());
+}

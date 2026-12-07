@@ -1,0 +1,16 @@
+space D {
+    kind BadInput : Error {
+        pub str what = "";
+        def BadInput(str w) { self.what = w; }
+        def message() returns str { return $"bad {self.what}"; }
+    }
+    def risky(int n) returns int {
+        if n < 0 { throw new BadInput("neg"); }
+        return 100 / n;
+    }
+    def main() returns void {
+        try { int v = risky(-1); print($"{v}"); }
+        catch BadInput e { print(e.message()); }
+        print("ok");
+    }
+}

@@ -1,0 +1,14 @@
+module T.Ovl;
+
+space T.Ovl {
+    def show(int x) returns str {
+        return $"int {x}";
+    }
+    def show(str s) returns str {
+        return $"str {s}";
+    }
+    def main() returns void {
+        print(show(3));
+        print(show("a"));
+    }
+}

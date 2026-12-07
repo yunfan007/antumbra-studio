@@ -1,0 +1,15 @@
+namespace fuzz.225;
+Result<(), WinError> Main() {
+return
+<
+finally
+] Ok
+false Dictionary
+-1
+struct 
+
+= return *
+== while
+
+return Ok(());
+}

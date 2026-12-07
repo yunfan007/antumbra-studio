@@ -1,0 +1,9 @@
+module T.I;
+space T.I {
+    def main() returns void {
+        str p = Env.get("TEMP");
+        print(p);
+        str body = Io.read_all(p);
+        print(body);
+    }
+}

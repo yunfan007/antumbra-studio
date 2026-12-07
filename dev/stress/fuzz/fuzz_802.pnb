@@ -1,0 +1,21 @@
+namespace fuzz.2706;
+Result<(), WinError> Main() {
+1
++ *
+=
+[ handle uint64
+uint64 0 || /* block */ -1 0x10
+,
+switch
+namespace , case
+WStr
+
+
+*
+
+
+}
+; <
+List -1 // comment 
+return Ok(());
+}

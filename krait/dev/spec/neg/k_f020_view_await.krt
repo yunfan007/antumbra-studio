@@ -1,0 +1,12 @@
+// K-F020：view 跨 await 传递（11.3）
+module T.F020;
+
+space T.F020 {
+    async def send(wstr s) returns Task<void> {
+        print("sent");
+    }
+
+    async def main(bytes buf) returns Task<void> {
+        await self.send(wstr.view(buf));
+    }
+}

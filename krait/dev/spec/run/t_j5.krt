@@ -1,0 +1,17 @@
+module T.J5;
+space T.J5 {
+    def main() returns void {
+        str a = "abc";
+        str b = "abc";
+        assert a == b, "lit eq";
+        print("lit ok");
+        int p = 1;
+        int q = 1;
+        assert p == q, "int eq";
+        print("int ok");
+        str c = Path.normalize("a/b");
+        str d = Path.normalize("a/b");
+        assert c == d, "norm eq";
+        print("norm ok");
+    }
+}

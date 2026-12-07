@@ -1,0 +1,23 @@
+namespace fuzz.1769;
+Result<(), WinError> Main() {
+> - if
+&&
+int
+while Main -1 let ( *
+*
+) Err int
+|| )
+0
+WStr
+// comment Result
+<= bool
+"x" 
+ handle Ok
+0x10
+uint64 default
+-1 ? fn true %
+using
+uint64
+&& 
+return Ok(());
+}

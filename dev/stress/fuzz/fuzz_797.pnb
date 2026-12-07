@@ -1,0 +1,20 @@
+namespace fuzz.6239;
+Result<(), WinError> Main() {
+WStr 0 ( ! for
+/* block */ 0x10 true -1
+{
+WinError
+int let // comment >=
+, default
+-
+Ok w"文本" 
+
+if [
+? int
+
+ [
+%
+&&
+% 
+return Ok(());
+}

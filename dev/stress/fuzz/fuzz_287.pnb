@@ -1,0 +1,11 @@
+namespace fuzz.6303;
+Result<(), WinError> Main() {
+null ] =
+break if
+Ok uint64 
+
+fn
+0x10
+= 
+return Ok(());
+}

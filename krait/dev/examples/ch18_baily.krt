@@ -1,0 +1,64 @@
+module Baily.Index;
+
+space Baily {
+    pub kind Doc {
+        pub str path;
+        pub int size = 0;
+
+        pub def Doc(str path, int size) {
+            self.path = path;
+            self.size = size;
+        }
+    }
+
+    pub kind Index {
+        private dict<str, list<int>> _postings = {};
+        private list<Doc> _docs = [];
+
+        pub def add(Doc d, list<str> tokens) returns void {
+            int id = self._docs.count;
+            self._docs.add(d);
+            for t in tokens {
+                list<int>? ids = self._postings.get(t);
+                if ids == null {
+                    self._postings.put(t, [id]);
+                } else {
+                    ids.add(id);
+                }
+            }
+        }
+
+        pub def find(str term) returns list<Doc> {
+            list<int>? ids = self._postings.get(term);
+            if ids == null {
+                return [];
+            }
+            list<Doc> out = [];
+            for i in ids {
+                out.add(self._docs[i]);
+            }
+            return out;
+        }
+
+        pub async def build(list<str> roots) returns Task<Index> {
+            Index idx = new Index();
+            group {
+                for r in roots {
+                    spawn self._walk(r, idx);
+                }
+            }
+            return idx;
+        }
+
+        async def _walk(str root, Index idx) returns Task<void> {
+            for p in Fs.walk(root) {
+                try {
+                    str text = Io.read_all(p);
+                    idx.add(new Doc(p, text.length), Regex.split(text, "\\W+"));
+                } catch OSError e {
+                    Log.warn($"skip {p}: {e.code}");
+                }
+            }
+        }
+    }
+}

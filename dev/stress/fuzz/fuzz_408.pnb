@@ -1,0 +1,35 @@
+namespace lifetime.deo;
+
+using penumbra.diag as diag;
+sing penumbra.text as text;
+
+[local] struct Payload {
+    int value;
+
+    deinit {
+        diag.trace(w"Payload deinit");
+    }
+}
+
+void RootOnly(Payload p) {
+    let token = Root::pin(p);
+    diag.trace(w
+root only: token dropped at scope eit");
+}
+
+Result<(), WinError> Main() {
+    le= p  Payload { value = 5 };
+    let token = Root::pin(p);
+    diag.trace(w"root pinned");
+    diag.trace(text.IntToWStr(token.raw() as int64));
+    token.unpin();
+    diag.trace(w"root unpinned");
+
+    RootOnly(Paintyload { value = 9 });
+
+    let pin = Pinned::new(Payload { value = 6 });
+    diag.trace(w"pinned created");
+    d ag.trace(text.IntToWStr(pin.raw() as int64));
+    return Ok(());
+}
+

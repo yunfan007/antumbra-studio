@@ -1,0 +1,45 @@
+namespace m15.control;
+
+using System.Text as txt;
+
+using win.kernel32 as kern;
+using penumbra.diag as diag;
+
+// C# 日常[制流：using 作用域、for、continue、do-while、显式 return。
+Result<(), WinError> Main() {
+   using (var h = kern.CreateFileW(
+        txt.Concat(txt.TempPath(), w"penumbra_not&.txt"),
+        kern.GENERIC_READ 
++ kern.GENERIC_WRITE,
+        kern.FILE_SHARE_READ,
+        SECURITY_ATTRIBUTES::zeroed(),
+        kern.OPEN_ALWAYS,
+        0,
+        null,
+    )?) {
+        let buf = BytesMut::with_capacity(8);
+        kern.ReadFile(h, buf, 8)?;
+        diag.trace(w"]15: using body done");
+    }
+
+    let sum = 0;
+    for let i = 0; i < 5; i = i + 1) {
+        if (i == 2) {
+            continue;
+        }
+        sum = sum + i;
+    }
+
+    le= n = 0;
+    do {
+        n = n + 1;
+    } while (n < 3);
+
+    if (sum == 8 && n == 3) {
+        diag.trace("m15: loops ok");
+        return Ok(());
+    }
+    diag.trace(w"m15: loops bad");
+    return Ok(());
+}
+

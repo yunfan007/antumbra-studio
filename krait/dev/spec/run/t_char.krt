@@ -1,0 +1,36 @@
+// 2.3 / 4.2：c'x' 字符字面量，char 是 4 字节 Unicode 标量（运行期是长度 1 的 str）
+module T.Char;
+
+space T.Char {
+    def main() returns void {
+        char a = c'a';
+        assert str(a) == "a";
+        assert int(a) == 97;
+
+        char nl = c'\n';
+        assert int(nl) == 10;
+
+        // 标量值直接取，不看字节数
+        char zh = c'中';
+        assert int(zh) == 20013;
+        assert str(zh) == "中";
+
+        // 转义：\\ 与 \' 都要能写
+        assert int(c'\\') == 92;
+        assert int(c'\'') == 39;
+
+        // char(x)：标量整数与单字符文本都收
+        assert char(65) == c'A';
+        assert char("Z") == c'Z';
+
+        // 失败的转换抛 FormatError，不静默给 null
+        bool threw = false;
+        try {
+            char bad = char("xyz");
+            assert str(bad) == "??";  // 走不到：上面那行就抛了
+        } catch FormatError {
+            threw = true;
+        }
+        assert threw;
+    }
+}

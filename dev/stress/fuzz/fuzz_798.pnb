@@ -1,0 +1,21 @@
+namespace fuzz.8204;
+Result<(), WinError> Main() {
+?
+-1 : == using bool struct break
+WStr
+bool switch
+continue 1 uint64
+/ >=
+return
+{ >= Ok /* block */ ,
+, default
+0x10 
+
+// comment
+struct
+uint64 - - // comment || let
+switch Result
+w"文本"
+: List namespace 
+return Ok(());
+}

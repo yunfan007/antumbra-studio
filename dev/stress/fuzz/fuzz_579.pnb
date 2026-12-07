@@ -1,0 +1,15 @@
+namespace fuzz.1566;
+Result<(), WinError> Main() {
+Main
+0x10
+default + ? case break List {
+< bool while
+else
+==
+}
+Result catch
+;
+"x"
+[ 
+return Ok(());
+}

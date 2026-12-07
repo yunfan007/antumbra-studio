@@ -1,0 +1,6 @@
+# 中文注释
+module T.C;
+space T.C {
+    def main() returns void {
+    }
+}

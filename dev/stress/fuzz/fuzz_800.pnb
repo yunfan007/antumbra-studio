@@ -1,0 +1,11 @@
+namespace fuzz.2252;
+Result<(), WinError> Main() {
+Err
+else
+%
+"x"
+!
+*
+
+return Ok(());
+}

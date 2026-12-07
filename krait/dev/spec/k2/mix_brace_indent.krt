@@ -1,0 +1,4 @@
+def main() returns void {
+    if true:
+        print("x")
+}

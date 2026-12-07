@@ -1,0 +1,19 @@
+namespace Lib;
+
+// 类库模板：构建后产出 build/debug/Lib.pnbdll，供其他项目 references 引用。
+[local] struct Point {
+    x: int32,
+    y: int32,
+}
+
+fn Add(left: int32, right: int32) -> int32 {
+    left + right
+}
+
+fn Origin() -> Point {
+    Point { x = 0, y = 0 }
+}
+
+fn Ping() -> Result<(), WinError> {
+    Ok(())
+}

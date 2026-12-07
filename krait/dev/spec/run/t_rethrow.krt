@@ -1,0 +1,32 @@
+// 8.4：裸 throw; 重抛当前错误，finally 只跑一次，外层拿到的是同一个错误实例
+module T.Rethrow;
+
+space T.Rethrow {
+    def inner() returns void {
+        throw new FormatError("底层炸了");
+    }
+
+    def middle() returns void {
+        try {
+            inner();
+        } catch Error e {
+            print("middle:" + e.message());
+            throw;
+        } finally {
+            print("middle-finally");
+        }
+    }
+
+    def main() returns void {
+        int caught = 0;
+        try {
+            middle();
+        } catch FormatError e {
+            caught = 1;
+            print("outer:" + e.message());
+        } finally {
+            print("outer-finally");
+        }
+        assert caught == 1, "外层必须接到重抛的错误";
+    }
+}

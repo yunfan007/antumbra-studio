@@ -1,0 +1,88 @@
+// Penumbra 运行时密码学层：Windows CNG（bcrypt.dll）的薄封装。
+//
+// 设计取舍：
+// * 一次性运算（SHA-256、HMAC、PBKDF2、随机数）直接吃缓冲、吐缓冲；
+// * 大文件必须流式，所以 AES-256-CBC 与 HMAC 提供 Create/Update/Final 三段式，
+//   句柄用 uintptr 令牌表示，`Free` 之前一直有效；
+// * 填充统一 PKCS#7，链式 IV 由运行期维护，调用方只管按 1 MiB 喂缓冲。
+
+abi "penumbra.crypto" sdk "1.0" {
+
+  raw fn Random(length: uint32) -> uintptr cc(stdcall) import "Random";
+
+  map fn Random(length: uint32) -> BytesMut
+      = raw { }
+      contract "CT-CRYPTO-0001";
+
+  raw fn Sha256(data: ptr<BytesMut>) -> uintptr cc(stdcall) import "Sha256";
+
+  map fn Sha256(data: ptr<BytesMut>) -> BytesMut
+      = raw { }
+      contract "CT-CRYPTO-0002";
+
+  raw fn HmacSha256(key: ptr<BytesMut>, data: ptr<BytesMut>) -> uintptr cc(stdcall) import "HmacSha256";
+
+  map fn HmacSha256(key: ptr<BytesMut>, data: ptr<BytesMut>) -> BytesMut
+      = raw { }
+      contract "CT-CRYPTO-0003";
+
+  raw fn Pbkdf2(password: ptr<WStr>, salt: ptr<BytesMut>, iterations: uint32, length: uint32) -> uintptr cc(stdcall) import "Pbkdf2";
+
+  map fn Pbkdf2(password: ptr<WStr>, salt: ptr<BytesMut>, iterations: uint32, length: uint32) -> BytesMut
+      = raw { }
+      contract "CT-CRYPTO-0004";
+
+  raw fn FixedEquals(a: ptr<BytesMut>, b: ptr<BytesMut>) -> uint32 cc(stdcall) import "FixedEquals";
+
+  map fn FixedEquals(a: ptr<BytesMut>, b: ptr<BytesMut>) -> bool
+      = raw { }
+      contract "CT-CRYPTO-0005";
+
+  raw fn AesNew(key: ptr<BytesMut>, iv: ptr<BytesMut>, decrypt: uint32) -> uintptr cc(stdcall) import "AesNew";
+
+  map fn AesNew(key: ptr<BytesMut>, iv: ptr<BytesMut>, decrypt: uint32) -> uintptr
+      = raw { }
+      contract "CT-CRYPTO-0006";
+
+  raw fn AesUpdate(context: uintptr, data: ptr<BytesMut>) -> uintptr cc(stdcall) import "AesUpdate";
+
+  map fn AesUpdate(context: uintptr, data: ptr<BytesMut>) -> BytesMut
+      = raw { }
+      contract "CT-CRYPTO-0007";
+
+  raw fn AesFinal(context: uintptr) -> uintptr cc(stdcall) import "AesFinal";
+
+  map fn AesFinal(context: uintptr) -> BytesMut
+      = raw { }
+      contract "CT-CRYPTO-0008";
+
+  raw fn AesFree(context: uintptr) -> void cc(stdcall) import "AesFree";
+
+  map fn AesFree(context: uintptr) -> unit
+      = raw { }
+      contract "CT-CRYPTO-0009";
+
+  raw fn MacNew(key: ptr<BytesMut>) -> uintptr cc(stdcall) import "MacNew";
+
+  map fn MacNew(key: ptr<BytesMut>) -> uintptr
+      = raw { }
+      contract "CT-CRYPTO-0010";
+
+  raw fn MacUpdate(context: uintptr, data: ptr<BytesMut>) -> void cc(stdcall) import "MacUpdate";
+
+  map fn MacUpdate(context: uintptr, data: ptr<BytesMut>) -> unit
+      = raw { }
+      contract "CT-CRYPTO-0011";
+
+  raw fn MacFinal(context: uintptr) -> uintptr cc(stdcall) import "MacFinal";
+
+  map fn MacFinal(context: uintptr) -> BytesMut
+      = raw { }
+      contract "CT-CRYPTO-0012";
+
+  raw fn MacFree(context: uintptr) -> void cc(stdcall) import "MacFree";
+
+  map fn MacFree(context: uintptr) -> unit
+      = raw { }
+      contract "CT-CRYPTO-0013";
+}

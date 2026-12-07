@@ -1,0 +1,22 @@
+namespace fuzz.3879;
+Result<(), WinError> Main() {
+!
+case .
+
+
+Main WinError >=
+try
+else break
+case
+? int
+1 >
+%
+) Result
+? 
+
+WStr
+>
+null
+
+return Ok(());
+}

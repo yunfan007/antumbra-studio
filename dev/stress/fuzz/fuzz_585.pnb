@@ -1,0 +1,7 @@
+namespace fuzz.8827;
+Result<(), WinError> Main() {
+|| continue
+default
+>= default default List 
+return Ok(());
+}

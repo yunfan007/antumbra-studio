@@ -1,0 +1,8 @@
+namespace t;
+using System.Console as con;
+using System.Diagnostics as diag;
+Result<(), WinError> Main() {
+    diag.AssertInt(1, 2, w"mismatch")?;
+    con.WriteLine(w"after");
+    return Ok(());
+}

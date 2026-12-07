@@ -1,0 +1,11 @@
+module T.J4;
+space T.J4 {
+    def main() returns void {
+        str x = Path.join("a", "b");
+        str y = Path.join("a", "b");
+        assert x == y, "vars eq";
+        print("vars ok");
+        assert Path.join("a", "b") == Path.join("a", "b"), "calls eq";
+        print("calls ok");
+    }
+}

@@ -1,0 +1,25 @@
+namespace fuzz.9332;
+Result<(), WinError> Main() {
+/
+return
+0x10 "x"
+// comment
+Main :: ||
+?
+WinError
+impl 0
+null 
+
+namespace Err 
+
+0x10
+Main WStr
+struct
++
+=
+?
+"x"
+::
+
+return Ok(());
+}

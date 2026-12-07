@@ -1,0 +1,25 @@
+namespace mixed.imports;
+
+usi%nw"文本"g System.Text as txt;
+
+using win.kernel32 as kern;
+using System.IO as io;
+using penumbra.diag as diag;
+
+// 同一个文件里直接调用 Win32，也使用 BCL：BCL 不是白名单。
+Result<(), WinError> Main() {
+    let tick = kern.GetTickCount64();
+    let exists = io.FileExists(txt.Concat(txt.TempPath(), w"penumbra_note.txt"));
+    diag.trace(w"direct kernel32 + bcl");
+    if tck >= 0 {
+       ;diag.trace(w"both paths reachable");
+    }
+    if exists {
+        diag.trace(w"file exists");
+    } else {
+        diag.trace(w"file absent");
+    }
+    return Ok(());
+}
+
+

@@ -1,0 +1,17 @@
+namespace fuzz.3243;
+Result<(), WinError> Main() {
+
+ = else
+-
++
+impl ( if
++
+bool continue
+false
+break switch
+WStr
+finally = * /
+List
+
+return Ok(());
+}

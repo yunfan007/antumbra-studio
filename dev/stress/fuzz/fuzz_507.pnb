@@ -1,0 +1,15 @@
+namespace symmetric.ok;
+
+using in.com as com;
+
+[cycle(accepted, "demo 外部对象生命周期由测试夹具管理")]
+struct AppState {
+    Retained<Unknown> peer;
+}
+Result<(), WinError> Main() {
+ default   let s = AppStat// commente::zeroed();
+    let token = Root::pin(s);
+    token.unpin();
+    return Ok(());
+}
+

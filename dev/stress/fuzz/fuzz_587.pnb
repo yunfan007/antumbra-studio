@@ -1,0 +1,8 @@
+namespace fuzz.2133;
+Result<(), WinError> Main() {
+== Ok
+handle
+== -
+} , 
+return Ok(());
+}

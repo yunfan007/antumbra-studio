@@ -1,0 +1,23 @@
+namespace fuzz.2553;
+Result<(), WinError> Main() {
+/ 0x10
+catch
+true
+WStr
+[ / using Err
+>=
+struct 1
+== List
+fn
+}
+Dictionary
+=
+:: &&
+==
+<= if
+return
+true null
+
+ 
+return Ok(());
+}

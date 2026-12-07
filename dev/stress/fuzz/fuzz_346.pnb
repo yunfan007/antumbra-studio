@@ -1,0 +1,17 @@
+namespace fuzz.346;
+w"文本"&&switchfnList:struct/* block *//fn
+for.==int&&int=:truedefaultOkWStrWStrstruct+[if/* block */return===,Result>WStrfinally(trueWStr*finally::
+:,switch%catchwhile0x10
+falsefinally::falseMainusingw"文本"
+<>%,+%return}
+defaultbool;-1Mainif:Dictionary/* block */::namespaceResult.Dictionary-1defaultelse>fn// comment==+/null!Result/usingfn1int
+0x10WStrintstruct// commentDictionary0Result[Main-1fnbool<=continueimpl;
+
+"x"tryswitch<int/* block */}::%using.switchforelseuint64>=using// comment<switch&&breaktrue[
+==&&&&{||fnnamespace,&&*=WinErrorboolw"文本"
+breakcontinue1fnuint64.(nullfinally/* block */1WinError)-]WStr=(default// commentcaseforusingfnfn==/* block */
+intErrtry(!breakinthandlebreak>===Err//// commentdefaulttryErrfnwhileMain==switchfalseResulthandlehandlecatch}[-1if<{<="x".]%}returntrueletbreakwhilewhile<Err.1try;>whileusingErr[Main
+||%return}catchimpl>=;/* block */null!int%if!Resultbool
+if
+!"x"switchuint64truetrue*>=>continuetry==WinError=// comment:falseOk]w"文本"0x10Dictionary0namespace/
+->=Err?==Result-1trueuint64[)0x10;>=!

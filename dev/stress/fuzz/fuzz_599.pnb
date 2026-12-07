@@ -1,0 +1,20 @@
+namespace fuzz.3797;
+Result<(), WinError> Main() {
+Main }
+case
+null
+-
+while handle
+break
+int ; 
+
+default
+] continue handle namespace 1
+for
+/ || -1
+,
+, int
+%
+&& null <= else 
+return Ok(());
+}

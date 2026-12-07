@@ -1,0 +1,8 @@
+namespace t;
+using System.Console as con;
+Result<(), WinError> Main() {
+    List<int> xs = List::New();
+    xs.Add(1);
+    xs.Set(1, 9);
+    return Ok(());
+}

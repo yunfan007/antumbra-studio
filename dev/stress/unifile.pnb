@@ -1,0 +1,8 @@
+namespace stress.unifile;
+using System.IO as io;
+using System.Console as con;
+Result<(), WinError> Main() {
+    io.File::WriteAllText(w"stress\\中文-测试.txt", w"你好")?;
+    con.WriteLine(io.File::ReadAllText(w"stress\\中文-测试.txt")?);
+    return Ok(());
+}

@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "lang": "krait",
+  "root": "dev\\examples\\runnable",
+  "files": [
+    {"path": "dev\\examples\\runnable\\bcl2_ledger.krt", "module": "T.Bcl2Ledger", "items": [
+      {"kind": "space", "name": "T.Bcl2Ledger", "space": "", "line": 5},
+      {"kind": "func", "name": "main() -> void", "space": "T.Bcl2Ledger.", "line": 6}
+    ]},
+    {"path": "dev\\examples\\runnable\\m2_basics.krt", "module": "M2.Basics", "items": [
+      {"kind": "space", "name": "M2.Basics", "space": "", "line": 3},
+      {"kind": "func", "name": "fact(int) -> int", "space": "M2.Basics.", "line": 4},
+      {"kind": "func", "name": "main() -> void", "space": "M2.Basics.", "line": 11}
+    ]},
+    {"path": "dev\\examples\\runnable\\m2_exceptions.krt", "module": "M2.Err", "items": [
+      {"kind": "space", "name": "M2.Err", "space": "", "line": 3},
+      {"kind": "kind", "name": "BadInput", "space": "M2.Err.", "line": 4},
+      {"kind": "field", "name": "what: str", "space": "M2.Err.", "line": 5},
+      {"kind": "func", "name": "BadInput(str) -> void", "space": "M2.Err.BadInput.", "line": 7},
+      {"kind": "func", "name": "message() -> str", "space": "M2.Err.BadInput.", "line": 11},
+      {"kind": "func", "name": "risky(int) -> int", "space": "M2.Err.", "line": 16},
+      {"kind": "func", "name": "main() -> void", "space": "M2.Err.", "line": 26}
+    ]},
+    {"path": "dev\\examples\\runnable\\m2_kind.krt", "module": "M2.Kind", "items": [
+      {"kind": "space", "name": "M2.Kind", "space": "", "line": 3},
+      {"kind": "interface", "name": "Named", "space": "M2.Kind.", "line": 4},
+      {"kind": "func", "name": "name() -> str", "space": "M2.Kind.Named.", "line": 5},
+      {"kind": "kind", "name": "Shape", "space": "M2.Kind.", "line": 8},
+      {"kind": "field", "name": "x: float", "space": "M2.Kind.", "line": 9},
+      {"kind": "field", "name": "y: float", "space": "M2.Kind.", "line": 10},
+      {"kind": "func", "name": "Shape(float, float) -> void", "space": "M2.Kind.Shape.", "line": 12},
+      {"kind": "func", "name": "area() -> float", "space": "M2.Kind.Shape.", "line": 17},
+      {"kind": "func", "name": "name() -> str", "space": "M2.Kind.Shape.", "line": 18},
+      {"kind": "kind", "name": "Circle", "space": "M2.Kind.", "line": 21},
+      {"kind": "field", "name": "r: float", "space": "M2.Kind.", "line": 22},
+      {"kind": "func", "name": "Circle(float, float, float) -> void", "space": "M2.Kind.Circle.", "line": 24},
+      {"kind": "func", "name": "area() -> float", "space": "M2.Kind.Circle.", "line": 29},
+      {"kind": "func", "name": "name() -> str", "space": "M2.Kind.Circle.", "line": 33},
+      {"kind": "kind", "name": "Box", "space": "M2.Kind.", "line": 38},
+      {"kind": "field", "name": "w: float", "space": "M2.Kind.", "line": 39},
+      {"kind": "field", "name": "h: float", "space": "M2.Kind.", "line": 40},
+      {"kind": "func", "name": "Box(float, float, float, float) -> void", "space": "M2.Kind.Box.", "line": 42},
+      {"kind": "func", "name": "area() -> float", "space": "M2.Kind.Box.", "line": 48},
+      {"kind": "func", "name": "name() -> str", "space": "M2.Kind.Box.", "line": 52},
+      {"kind": "static_kind", "name": "Util", "space": "M2.Kind.", "line": 57},
+      {"kind": "func", "name": "twice(int) -> int", "space": "M2.Kind.Util.", "line": 58},
+      {"kind": "func", "name": "describe(Shape) -> str", "space": "M2.Kind.", "line": 63},
+      {"kind": "func", "name": "main() -> void", "space": "M2.Kind.", "line": 67}
+    ]},
+    {"path": "dev\\examples\\runnable\\m2_lang.krt", "module": "M2.Lang", "items": [
+      {"kind": "type", "name": "Num", "space": "", "line": 3},
+      {"kind": "space", "name": "M2.Lang", "space": "", "line": 5},
+      {"kind": "kind", "name": "Temp", "space": "M2.Lang.", "line": 6},
+      {"kind": "field", "name": "c: int", "space": "M2.Lang.", "line": 7},
+      {"kind": "func", "name": "Temp(int) -> void", "space": "M2.Lang.Temp.", "line": 9},
+      {"kind": "func", "name": "get celsius() -> int", "space": "M2.Lang.Temp.", "line": 13},
+      {"kind": "func", "name": "set celsius(int) -> void", "space": "M2.Lang.Temp.", "line": 17},
+      {"kind": "func", "name": "deinit() -> void", "space": "M2.Lang.Temp.", "line": 21},
+      {"kind": "func", "name": "classify(int) -> str", "space": "M2.Lang.", "line": 26},
+      {"kind": "func", "name": "twice(int) -> int", "space": "M2.Lang.", "line": 35},
+      {"kind": "func", "name": "twice(str) -> str", "space": "M2.Lang.", "line": 36},
+      {"kind": "func", "name": "sum(list) -> int", "space": "M2.Lang.", "line": 38},
+      {"kind": "func", "name": "tag(str, int) -> str", "space": "M2.Lang.", "line": 46},
+      {"kind": "func", "name": "first(list) -> T", "space": "M2.Lang.", "line": 50},
+      {"kind": "func", "name": "main() -> void", "space": "M2.Lang.", "line": 54}
+    ]}
+  ]
+}

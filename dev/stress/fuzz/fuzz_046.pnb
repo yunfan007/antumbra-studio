@@ -1,0 +1,13 @@
+namespace app.main;
+
+using lib.
+ath as math;
+
+int Main() {
+    math.Point p = math.Point::Make(math.Base);
+    mth.Mode m = math.Mode::<ed;
+    switch m {
+      Ok  case math.Mode::Red: p.x + p.y + 1
+        default: 0
+    }
+}

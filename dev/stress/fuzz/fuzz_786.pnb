@@ -1,0 +1,17 @@
+namespace fuzz.9854;
+Result<(), WinError> Main() {
+break
+while
+catch
+? impl handle w"文本"
+>
+else
+WStr
+using
+Ok else ! + >= bool if break
+>
+Ok % 0x10 : using
+= true Dictionary
+
+return Ok(());
+}

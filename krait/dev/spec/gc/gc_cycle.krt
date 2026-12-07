@@ -1,0 +1,30 @@
+module G.Cyc;
+
+space G.Cyc {
+    kind P {
+        str name = "";
+        P? peer = null;
+
+        def P(str n) {
+            self.name = n;
+        }
+
+        deinit(self) {
+            print("down " + self.name);
+        }
+    }
+
+    def main() returns void {
+        P? a = new P("a");
+        P? b = new P("b");
+        // 成环：计数永不归零，进环候选集
+        a.peer = b;
+        b.peer = a;
+        a = null;
+        b = null;
+        print("before collect");
+        // 显式 collect()：试删除法应把整簇按 deinit 拓扑逆序释放
+        collect();
+        print("after collect");
+    }
+}

@@ -1,0 +1,14 @@
+# krait.lock —— 由 `kc pkg lock` 生成，必须入库；CI 用 `kc pkg verify` 核
+version = 1
+
+[[package]]
+name = "demo_app"
+version = "0.1.0"
+
+[[package]]
+name = "demo_lib"
+version = "1.4.2"
+path = "../demo_lib"
+checksum = "85aa341d1204d94341c28ab218e55638f0d4d842814ccfdf609b8cac09342321"
+kind = "krait"
+

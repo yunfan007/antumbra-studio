@@ -1,0 +1,11 @@
+namespace fuzz.3799;
+Result<(), WinError> Main() {
+] try
+"x"
+/
+Dictionary int /
+?
+"x" [ for
+
+return Ok(());
+}

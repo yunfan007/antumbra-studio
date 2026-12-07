@@ -1,0 +1,8 @@
+namespace fuzz.3858;
+Result<(), WinError> Main() {
+- [
+let > 
+
+/* block */ fn 
+return Ok(());
+}

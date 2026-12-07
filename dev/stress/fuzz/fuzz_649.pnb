@@ -1,0 +1,24 @@
+namespace fuzz.2301;
+Result<(), WinError> Main() {
+% false
+int 
+
+Main * return
+fn 0x10 let ) 
+
+Ok Ok
+:
+/* block */
+>
+finally , :
+let let
+?
+null Main
+||
+if < 1 true
+namespace =
+- > .
+Ok Ok
+
+return Ok(());
+}

@@ -1,0 +1,22 @@
+namespace fuzz.2752;
+Result<(), WinError> Main() {
+// comment default -
+continue 0 Dictionary + fn let struct
+:: handle try w"文本"
+fn case
+:
+true
+try
+// comment
+} Dictionary
+0x10 WinError bool Main
+0 Err
+: =
+
+
+- ?
+[
+; <=
+( catch == 
+return Ok(());
+}

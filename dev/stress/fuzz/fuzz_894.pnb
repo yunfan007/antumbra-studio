@@ -1,0 +1,24 @@
+namespace fuzz.7164;
+Result<(), WinError> Main() {
+,
+fn
+w"文本" ! return , -
+;
+?
+switch
+w"文本"
+Ok
+-
+struct
+( Result
+-1
+{
+:: int
+"x" 
+ struct
+{ "x" {
+,
+int // comment
+
+return Ok(());
+}

@@ -1,0 +1,15 @@
+namespace fuzz.3186;
+Result<(), WinError> Main() {
+[ namespace - - false
+break [ <
+true -1
+"x" case
+[
+
+ impl
+
+ - if
+0
+, false == < 
+return Ok(());
+}

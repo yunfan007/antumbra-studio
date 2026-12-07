@@ -1,0 +1,10 @@
+namespace fuzz.7759;
+Result<(), WinError> Main() {
+<
+<
+Dictionary - namespace
+Err
+false
+return 
+return Ok(());
+}

@@ -1,0 +1,17 @@
+namespace lifetime.demo;
+
+using win.com as com;
+using penumbra.diag as diag;
+
+// 句柄角色由编译器推断（规范 5.2）：源码只写 handle<T>。
+// 这个值的来源是 COM 投影（`.pnbi` 声明返回拥有型），调用点不再重复标注角色，
+// 编译器按来源给出计数语义，clone 加分、出口减分。
+Result<(), WinError> Main() {
+    com.CoInitializeEx();
+    let u: handle<Unknown> = com.CoCreateInstance(com.CLSID_Demo, com.IID_Demo)?;
+    let v: handle<Unknown> = u.clone();
+    diag.trace(w"after clone");
+    diag.trace(w"holder built");
+    com.CoUninitialize();
+    return Ok(());
+}

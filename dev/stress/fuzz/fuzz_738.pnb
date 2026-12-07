@@ -1,0 +1,19 @@
+namespace fuzz.561;
+Result<(), WinError> Main() {
+try
++
+fn (
+if
+fn WStr
+if
+Dictionary bool WStr
+||
+!
+let
+return struct
+. bool .
+] !
+impl
+fn - 
+return Ok(());
+}

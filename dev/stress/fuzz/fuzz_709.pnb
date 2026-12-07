@@ -1,0 +1,7 @@
+namespace fuzz.6564;
+Result<(), WinError> Main() {
+>= finally let
+impl bool
+
+return Ok(());
+}

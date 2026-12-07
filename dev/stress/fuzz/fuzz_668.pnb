@@ -1,0 +1,13 @@
+namespace fuzz.897;
+Result<(), WinError> Main() {
+finally , 
+ try
+-1 int
+*
+;
+switch
+default
+"x"
+
+return Ok(());
+}

@@ -1,0 +1,10 @@
+namespace fuzz.2224;
+Result<(), WinError> Main() {
+handle struct try ::
+||
+else
+impl > uint64 * impl !
+*
+, 
+return Ok(());
+}

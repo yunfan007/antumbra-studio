@@ -1,0 +1,27 @@
+namespace fuzz.8578;
+Result<(), WinError> Main() {
+continue 
+
+-1
+namespace WinError
+/* block */ 0x10
+WStr
+<= !
+?
+List catch
+return
+namespace ,
+true /* block */ finally
+!
+try <=
+
+
+- %
+)
+<=
+case 
+ false
+; ]
+continue 
+return Ok(());
+}

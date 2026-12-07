@@ -1,0 +1,15 @@
+namespace fuzz.5840;
+Result<(), WinError> Main() {
+w"文本" 
+
+{ &&
+WStr 
+
+;
+1 break
+]
+if * impl {
+)
+
+return Ok(());
+}

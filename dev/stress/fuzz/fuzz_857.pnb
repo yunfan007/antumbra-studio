@@ -1,0 +1,18 @@
+namespace fuzz.7729;
+Result<(), WinError> Main() {
+=
+[
+
+
+else
+true null
+% + +
+break
+return
+default
+. Main [ }
+handle
+if
+
+return Ok(());
+}

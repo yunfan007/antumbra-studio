@@ -1,0 +1,22 @@
+namespace fuzz.3599;
+Result<(), WinError> Main() {
+/
+return . == if
+return null
+else true
+struct
+-
+"x" ==
+0x10 0x10
+= ; /* block */ // comment
+"x" 
+
+struct || ] false
+for [ -
+||
+
+ )
+w"文本" Result struct
+
+return Ok(());
+}

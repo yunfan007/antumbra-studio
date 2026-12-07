@@ -1,0 +1,54 @@
+module M2.Err;
+
+space M2.Err {
+    pub kind BadInput : Error {
+        pub str what = "";
+
+        def BadInput(str what0) {
+            self.what = what0;
+        }
+
+        def message() returns str {
+            return $"坏输入：{self.what}";
+        }
+    }
+
+    def risky(int n) returns int {
+        if n < 0 {
+            throw new BadInput("负数");
+        }
+        if n == 0 {
+            throw new OSError(2, "打不开");
+        }
+        return 100 / n;
+    }
+
+    def main() returns void {
+        list<int> cases = [4, 0, -1];
+        for c in cases {
+            try {
+                int v = risky(c);
+                print($"ok {c} -> {v}");
+            } catch OSError e {
+                print($"os {e.code}");
+            } catch BadInput e {
+                print($"bad {e.message()}");
+            } finally {
+                print($"finally {c}");
+            }
+        }
+        try {
+            assert 1 == 2, "断言";
+        } catch AssertError e {
+            print("assert caught");
+        }
+        try {
+            int x = 0;
+            int y = 1 / x;
+            print($"never {y}");
+        } catch FormatError e {
+            print("div zero");
+        }
+        print("done");
+    }
+}

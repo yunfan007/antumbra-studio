@@ -1,0 +1,9 @@
+namespace t;
+using System.Diagnostics as diag;
+Result<(), WinError> Main() {
+    let r = Ok(());
+    switch r {
+        case Ok(_): diag.Fail(w"x")?
+        case Err(_): return Ok(());
+    }
+}

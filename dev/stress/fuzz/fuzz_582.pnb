@@ -1,0 +1,27 @@
+namespace fuzz.210;
+Result<(), WinError> Main() {
+.
+try
+using % Err
+if handle > ::
+[
+for
+? ,
+/ ? "x"
+try impl try
+fn > -
+finally
+switch
+else struct
+&&
+continue
+finally
+/* block */ Err
+Dictionary int Main -1
+uint64
+impl namespace
+/* block */
+=
+
+return Ok(());
+}

@@ -1,0 +1,12 @@
+module B_dynamic;
+
+def collect(Var items) returns Var {
+    Var out = [];
+    for it in items {
+        out.append(it);
+    }
+    return out;
+}
+def show(Var v) returns void {
+    print(v);
+}

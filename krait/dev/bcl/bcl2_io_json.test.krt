@@ -1,0 +1,65 @@
+// BCL 第二批：Io 多行 + Json 校验/美化/取路径。
+module T.Bcl2IoJson;
+
+space T.Bcl2IoJson {
+    def casefile(str name) returns str {
+        str dir = Path.join(Fs.temp_dir(), "krait-bcl2-io-" + Str.from_int(Os.pid()));
+        if !Fs.exists(dir) {
+            Fs.mkdir_all(dir);
+        }
+        return Path.join(dir, name);
+    }
+
+    @test
+    def bcl2_io_lines() returns void {
+        str f = casefile("lines.txt");
+        Io.write_lines(f, ["a", "b"]);
+        list<str> back = Io.read_lines(f);
+        assert back.count == 2, "写两行读回两行";
+        assert back[0] == "a", "第一行对得上";
+        assert back[1] == "b", "第二行对得上";
+        Io.delete(f);
+        assert !Fs.exists(f), "Io.delete 删掉文件";
+    }
+
+    @test
+    def bcl2_io_empty() returns void {
+        str f = casefile("empty.txt");
+        Io.write_lines(f, []);
+        assert Io.read_lines(f).count == 0, "空列表写出空文件，读回零行";
+        assert Io.size(f) == 0, "空文件零字节";
+        Io.delete(f);
+    }
+
+    @test
+    def bcl2_json_valid() returns void {
+        assert Json.is_valid("{\"a\":1}"), "合法对象为真";
+        assert Json.is_valid("[1,2]"), "合法数组为真";
+        assert !Json.is_valid("{"), "残缺 JSON 为假";
+        assert !Json.is_valid(""), "空串为假";
+    }
+
+    @test
+    def bcl2_json_pretty() returns void {
+        str one = "{\"a\":1,\"b\":[1,2]}";
+        str out = Json.pretty(one);
+        assert Str.contains(out, "\n"), "美化后有多行";
+        assert Str.contains(out, "  \"a\""), "缩进两空格";
+        assert !Str.contains(out, "}{"), "结构没被压平";
+        bool caught = false;
+        try {
+            str bad = Json.pretty("{");
+        } catch FormatError e {
+            caught = true;
+        }
+        assert caught, "残缺 JSON 美化要抛 FormatError";
+    }
+
+    @test
+    def bcl2_json_get() returns void {
+        str doc = "{\"a\":{\"b\":[10,20]},\"n\":3}";
+        assert Json.get(doc, "a.b[1]") == 20, "数组下标路径";
+        assert Json.get(doc, "a.b[0]") == 10, "数组头一个";
+        assert Json.get(doc, "n") == 3, "顶层标量";
+    }
+}

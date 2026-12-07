@@ -1,0 +1,21 @@
+module T.Acc;
+
+space T.Acc {
+    pub kind Temp {
+        private float _c = 0.0;
+
+        pub def get celsius() returns float {
+            return self._c;
+        }
+
+        pub def set celsius(float v) {
+            self._c = v;
+        }
+    }
+
+    def main() returns void {
+        Temp t = new Temp();
+        t.celsius = 30.0;
+        print(t.celsius);
+    }
+}

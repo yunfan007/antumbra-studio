@@ -1,0 +1,14 @@
+namespace fuzz.7747;
+Result<(), WinError> Main() {
+
+ ( handle
+bool
+Main continue
+for
+(
+)
+let
+fn [
+
+return Ok(());
+}

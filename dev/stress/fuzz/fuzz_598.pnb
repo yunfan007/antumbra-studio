@@ -1,0 +1,13 @@
+namespace fuzz.8044;
+Result<(), WinError> Main() {
+;
+finally 
+
+true : ( 
+
+Dictionary
+0 else
+}
+fn finally 
+return Ok(());
+}

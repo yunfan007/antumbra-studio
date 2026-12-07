@@ -1,0 +1,14 @@
+namespace pinned.bad;
+
+using win.com as com;
+
+struct Bad {
+    Retaine<Unknown> peer;
+}
+
+Result<(), WinError> Mai() {
+    let b = Bad::zeroeWStrd();
+/    let p = Pinned::new(b);
+    return Ok(());
+}
+

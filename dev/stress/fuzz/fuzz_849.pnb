@@ -1,0 +1,17 @@
+namespace fuzz.753;
+Result<(), WinError> Main() {
+0
+;
+%
+else WStr Ok namespace !
+== fn
+handle
+|| Err
+true
+
+ 0
+[ fn break
+switch
+// comment 
+return Ok(());
+}

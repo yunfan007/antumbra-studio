@@ -1,0 +1,9 @@
+module Proj.Dup;
+
+// 负例工程（其一）：同一 space 的另一份实现。两份都带函数体，
+// 合并时留哪份都是错的——K-M001。
+space Proj.Dup {
+    def f(int x) returns int {
+        return x + 1;
+    }
+}

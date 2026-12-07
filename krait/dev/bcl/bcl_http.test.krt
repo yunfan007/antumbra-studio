@@ -1,0 +1,28 @@
+// 12.4：Http 的边界断言（不联网：坏的 URL 与明确失败的地址都必须抛 OSError）。
+module T.BclHttp;
+
+space T.BclHttp {
+    @test
+    def bcl_http_boundary() returns void {
+        int caught = 0;
+        try {
+            str _ = Http.get("这不是网址");
+        } catch OSError e {
+            caught = caught + 1;
+        }
+        try {
+            str _ = Http.post("ftp://example.com/x", "body");
+        } catch OSError e {
+            caught = caught + 1;
+        }
+        assert caught == 2, "坏 URL 一律抛 OSError";
+        // 本机没人听的端口：连不上就是 OSError，不是空串
+        bool refused = false;
+        try {
+            str _ = Http.get("http://127.0.0.1:1/");
+        } catch OSError e {
+            refused = true;
+        }
+        assert refused, "连不上要抛 OSError";
+    }
+}

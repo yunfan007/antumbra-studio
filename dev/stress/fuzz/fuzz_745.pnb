@@ -1,0 +1,30 @@
+namespace fuzz.1145;
+Result<(), WinError> Main() {
+||
+return
+catch >=
+/* block */
+int
+if
+Result 
+ 
+
+"x" uint64
+true
+>=
+continue == =
+false ]
+0x10 0 /
+>= ?
+Result
+true [
+0x10
+>=
+]
+(
+, struct
+- w"文本" 0x10
+/ struct impl
+<= 
+return Ok(());
+}

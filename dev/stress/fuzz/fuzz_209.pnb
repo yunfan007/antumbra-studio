@@ -1,0 +1,15 @@
+namespace fuzz.3197;
+Result<(), WinError> Main() {
+/* block */ 1 impl true WinError 1
+switch ] 
+
+== return 
+ ,
++ List
+&&
+<=
+% WinError default try .
+< switch && Err
+, bool Result 
+return Ok(());
+}

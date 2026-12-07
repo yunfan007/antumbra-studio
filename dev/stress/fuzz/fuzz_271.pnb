@@ -1,0 +1,23 @@
+namespace fuzz.2452;
+Result<(), WinError> Main() {
+break WStr
+
+ Err ( try > = bool
+for
+continue 0x10 struct ||
+0x10 * > catch +
+WinError
++ impl
+-
+while
+0
+false
+}
+% /* block */
+for +
+w"文本"
+List
+1
+; break 
+return Ok(());
+}

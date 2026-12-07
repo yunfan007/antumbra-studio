@@ -1,0 +1,15 @@
+namespace t;
+using System.Console as con;
+using System.Collections as col;
+Result<(), WinError> Main() {
+    List<int> xs = List::New();
+    let i = 100000;
+    while (i > 0) {
+        xs.Add(i);
+        i = i - 1;
+    }
+    col.SortInts(xs);
+    con.WriteLineInt(xs.Get(0));
+    con.WriteLineInt(xs.Get(4999));
+    return Ok(());
+}

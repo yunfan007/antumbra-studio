@@ -1,0 +1,18 @@
+namespace fuzz.8899;
+Result<(), WinError> Main() {
+continue int ||
+for ||
+"x" 
+ - return
+Err
+WStr -
+impl
+0x10
+"x" = while
+==
+if == >
+-
+:
+
+return Ok(());
+}

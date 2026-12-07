@@ -1,0 +1,20 @@
+namespace tutorial.t01;
+
+using penumbra.diag as diag;
+
+fn Main() -> Result<(), WinError> {
+    // 1) 最朴素的输出
+    diag.trace(w"你好，Penumbra！");
+
+    // 2) 变量：let 名字 = 值
+    let who: WStr = w"小明";
+    let age: int32 = 12;
+
+    // 3) 模板串：反引号里用 ${…} 插值
+    diag.trace(`我叫${who}，今年${age}岁。`);
+
+    // 4) 表达式也能插进去
+    diag.trace(`明年我就 ${age + 1} 岁了。`);
+
+    return Ok(());
+}

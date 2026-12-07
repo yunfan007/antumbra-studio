@@ -1,0 +1,17 @@
+// 6.7：私有字段跨 space 访问报 K-T092（同 space 内则合法）
+module T.NegPriv;
+
+space T.NegPriv.A {
+    kind Box {
+        int secret = 1;
+        pub int open = 2;
+    }
+}
+
+space T.NegPriv.B {
+    def main() returns void {
+        T.NegPriv.A.Box b = new T.NegPriv.A.Box();
+        print($"{b.open}");
+        print($"{b.secret}");
+    }
+}

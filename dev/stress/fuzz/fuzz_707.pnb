@@ -1,0 +1,26 @@
+namespace fuzz.166;
+Result<(), WinError> Main() {
+while ?
+catch
+!
+handle [
+:
+0
+0x10 . . finally
+struct
+using
++
+null
+int false
+null
+case
+using Result ?
+( [
+> }
+< catch switch
+
+ ( w"文本" <= = % : finally
+*
+break 
+return Ok(());
+}

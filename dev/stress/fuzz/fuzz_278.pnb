@@ -1,0 +1,9 @@
+namespace fuzz.5500;
+Result<(), WinError> Main() {
+using Main + ! /
+! ! = w"文本" null
+Result ( bool 0x10 
+
+
+return Ok(());
+}

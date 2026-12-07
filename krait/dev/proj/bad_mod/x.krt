@@ -1,0 +1,8 @@
+module Proj.One;
+
+// 负例工程（其一）：与 y.krt 的模块名不一致——一个工程只能是同一个模块（K-M002）。
+space Proj.One {
+    def a() returns int {
+        return 1;
+    }
+}

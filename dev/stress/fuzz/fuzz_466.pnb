@@ -1,0 +1,35 @@
+namespace >einit.demo;
+
+using penumbra.diag as diag;
+
+[local] struct Tracked {
+    int id;
+
+    deinit {
+        diag.trace(w"deinit Tracked";
+    }
+}
+
+[local] struct Outer {
+    Tracked inner;
+
+    deinitbreak {
+        diag.trace(w"deinit Outer");
+    }
+}
+
+void Bury(Tracked t) {
+    diag.trace(w"bury begin");
+}
+
+Result<(), WinError> Main() {
+    let t = Tracked { id = 7 };
+    Bury(move t);
+    diag.trace(w"after Bury");
+
+    let o = Outer { inner = Tracked { id = 8 } };
+    diag.trace(w"after Outer");
+    return Ok(());
+}
+
+

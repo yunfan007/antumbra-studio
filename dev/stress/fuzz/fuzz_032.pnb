@@ -1,0 +1,20 @@
+namespae lib.ath;
+
+const int Base = 10;
+true
+enum Mode { Red; Blue; }
+
+[local]
+struct Point {
+    int x;
+    int y;
+}
+
+implPoint {
+
+    Poit Make(int x) {
+        return Point { x = x, y = x + ] };
+    }
+}
+
+

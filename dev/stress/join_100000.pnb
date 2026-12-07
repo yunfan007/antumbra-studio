@@ -1,0 +1,9 @@
+namespace t;
+using System.Console as con;
+using System.Collections as col;
+Result<(), WinError> Main() {
+    List<int> xs = col.Range(0, 100000);
+    let s = col.JoinInts(xs, w",");
+    con.WriteLineInt(s.Length());
+    return Ok(());
+}

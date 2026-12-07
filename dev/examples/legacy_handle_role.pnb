@@ -1,0 +1,11 @@
+namespace legacy.role;
+
+// 反例：生命周期角色不再由程序员手写（规范 5.2）。
+// 编译器按值的来源与去向推断，源码统一写 handle<T>，本文件应报 PN-H001。
+struct Old {
+    peer: Retained<Unknown>;
+}
+
+int Main() {
+    return 0;
+}

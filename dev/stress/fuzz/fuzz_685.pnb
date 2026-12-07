@@ -1,0 +1,12 @@
+namespace fuzz.2325;
+Result<(), WinError> Main() {
+Ok Dictionary
+Dictionary
+
+ fn "x" * [
+int let
+. : <=
+default
+
+return Ok(());
+}

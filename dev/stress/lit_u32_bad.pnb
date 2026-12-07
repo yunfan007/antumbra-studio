@@ -1,0 +1,5 @@
+namespace t;
+Result<(), WinError> Main() {
+    let b: uint32 = 4294967296;
+    return Ok(());
+}

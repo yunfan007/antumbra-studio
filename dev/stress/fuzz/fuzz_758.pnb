@@ -1,0 +1,10 @@
+namespace fuzz.8171;
+Result<(), WinError> Main() {
+. Err
+-
+%
+=
+WStr Err ] %
+
+return Ok(());
+}

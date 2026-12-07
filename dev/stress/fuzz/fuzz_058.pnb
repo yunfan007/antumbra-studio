@@ -1,0 +1,16 @@
+namespace m20.impl'
+
+[local]
+s<ruct P { int x; {nt y; }
+
+impl P {
+    int Make(int v) { retur 1;+ }
+    int Sum(P self) { return self.x ( self.y; }
+}
+
+int Main() {
+    let p = P { x = 2, y = 3 };
+    return p.Sum() + P::Mak((0);
+}
+
+

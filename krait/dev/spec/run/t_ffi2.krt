@@ -1,0 +1,18 @@
+module T.Ffi2;
+extern "c" space Kernel32 {
+    def lstrlenW(wstr s) returns int32;
+    [errno] def GetCurrentProcessId() returns uint32;
+}
+space T.Ffi2 {
+    def main() returns void {
+        int32 n = Kernel32.lstrlenW("hello");
+        print(n.toString());
+        try {
+            uint32 pid = Kernel32.GetCurrentProcessId();
+            print("不该到这里");
+        } catch OSError e {
+            print("errno");
+            print((e.code > 0).toString());
+        }
+    }
+}

@@ -1,0 +1,62 @@
+namespace System.Cli;
+
+using penumbra.os as os;
+using System.Text as txt;
+
+// 命令行参数：`penumbra.os` 提供真实 argv，这里只做“取第几个”“有没有开关”。
+// 不解析子命令树，复杂 CLI 由调用方按 ArgCount/Arg 自行组织。
+int32 ArgCount() {
+    return os.ArgCount() as int32;
+}
+
+// 第 index 个用户参数（不含 exe 名）；越界返回空串。
+WStr Arg(int32 index) {
+    let r: Result<WStr, WinError> = os.Arg(index as uint32);
+    switch r {
+        case Ok(v): v
+        case Err(_): w""
+    }
+}
+
+// 参数是否是 `--name` 或 `-name` 形式。
+bool HasFlag(WStr name) {
+    let dashed: WStr = txt.Concat(w"--", name);
+    let shorty: WStr = txt.Concat(w"-", name);
+    let i: int32 = 0;
+    while (i < ArgCount()) {
+        let a: WStr = Arg(i);
+        if (a == dashed) {
+            return true;
+        }
+        if (a == shorty) {
+            return true;
+        }
+        i = i + 1;
+    }
+    return false;
+}
+
+// 取 `--name=value` 或 `--name value` 的 value；缺省返回 fallback。
+WStr Option(WStr name, WStr fallback) {
+    let dashed: WStr = txt.Concat(w"--", name);
+    let prefix: WStr = txt.Concat(dashed, w"=");
+    let i: int32 = 0;
+    while (i < ArgCount()) {
+        let a: WStr = Arg(i);
+        if (a == dashed) {
+            if (i + 1 < ArgCount()) {
+                return Arg(i + 1);
+            }
+            return fallback;
+        }
+        if (a.IndexOf(prefix) == 0) {
+            return a.Substring(txt.Length(prefix), txt.Length(a) - txt.Length(prefix));
+        }
+
+        i = i + 1;
+    }
+    return fallback;
+}
+
+
+

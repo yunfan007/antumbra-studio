@@ -1,0 +1,5 @@
+namespace t;
+Result<(), WinError> Main() {
+    let x: int32 = 99999999999999999999;
+    return Ok(());
+}

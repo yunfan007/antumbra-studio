@@ -1,0 +1,45 @@
+// 11.2 / 21.1：sizeof(T) 是编译期常量，按 C x64 的排布算
+module T.SizeOf;
+
+space T.SizeOf {
+    pub kind Point {
+        pub int32 x = 0;
+        pub int32 y = 0;
+    }
+
+    pub kind Mixed {
+        pub int8 a = 0;
+        pub int b = 0;
+        pub int32 c = 0;
+        pub str s = "";
+    }
+
+    pub kind Header {
+        pub int64 id = 0;
+        pub int32 flags = 0;
+        pub int32 pad = 0;
+    }
+
+    def main() returns void {
+        assert sizeof(bool) == 1;
+        assert sizeof(int8) == 1;
+        assert sizeof(uint8) == 1;
+        assert sizeof(int16) == 2;
+        assert sizeof(int32) == 4;
+        assert sizeof(float32) == 4;
+        assert sizeof(int) == 8;
+        assert sizeof(uint) == 8;
+        assert sizeof(float) == 8;
+        assert sizeof(decimal) == 16;
+        assert sizeof(char) == 4;
+        assert sizeof(str) == 16;
+        assert sizeof(bytes) == 16;
+        assert sizeof(Handle) == 8;
+        assert sizeof(list<int>) == 24;
+        assert sizeof(dict<str, int>) == 32;
+        assert sizeof(Point) == 8;
+        assert sizeof(Header) == 16;
+        assert sizeof(Mixed) == 40;
+        print("ok");
+    }
+}

@@ -1,0 +1,41 @@
+// 4.2：decimal 是 128 位定点十进制（scale = 4），金额能直接算
+module T.Decimal;
+
+space T.Decimal {
+    def main() returns void {
+        // 0.1 + 0.2 必须是精确的 0.3，不是 0.30000000000000004
+        decimal a = 0.1d;
+        decimal b = 0.2d;
+        assert a + b == 0.3d;
+        assert str(a + b) == "0.3";
+
+        // 乘除按 scale=4 收敛，四舍五入（远离 0）
+        assert 12.34d * 2.0d == 24.68d;
+        assert 10.0d / 4.0d == 2.5d;
+        assert 1.0d / 3.0d == 0.3333d;
+        assert 2.0d / 3.0d == 0.6667d;
+
+        // 大数不丢精度：f64 在这个量级已经只剩 15~16 位有效数字
+        decimal big = 123456789012.3456d;
+        assert str(big) == "123456789012.3456";
+        assert big + 0.0001d == 123456789012.3457d;
+
+        // 负数与比较
+        decimal neg = -1.5d;
+        assert neg < 0.0d;
+        assert neg + 1.5d == 0.0d;
+        assert 2.5d > 2.49d;
+
+        // 转换：文本按 4 位小数收敛，整数/浮点直接放大
+        assert decimal("3.14159") == 3.1416d;
+        assert decimal("7") == 7.0d;
+        assert decimal(3) == 3.0d;
+        assert int(decimal("7.9")) == 7;
+        assert float(1.25d) == 1.25;
+
+        // 文本化：末尾 0 不印，整数不带小数点
+        assert str(12.5000d) == "12.5";
+        assert str(12.0000d) == "12";
+        assert str(0.0001d) == "0.0001";
+    }
+}

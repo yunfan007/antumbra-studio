@@ -1,0 +1,19 @@
+namespace fuzz.2230;
+Result<(), WinError> Main() {
+&& < 
+
+catch && >=
+:: Result
+0 -1
+}
+// comment
+let w"文本" &&
+&&
+:: :: ! Dictionary
+:
+}
+::
+Main /* block */
+
+return Ok(());
+}

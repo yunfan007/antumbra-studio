@@ -1,0 +1,37 @@
+namespace demo.move_async;
+
+using System.Text as txt;
+using penumbra.diag as diag;
+
+// move 的三种去向：进容器、进异步任务、进另一个局部。
+// 三者都必须把所有权真的搬走，不能在源槽位留下第二个所有者。
+
+[local] struct Boxed {
+    v: int32;
+
+    deinit {
+        diag.trace(w"boxed deinit");
+    }
+}
+
+async fn Consume(b: demo.move_async.Boxed) -> int32 {
+    diag.trace(w"consume begin");
+    return b.v;
+}
+
+Result<(), WinError> Main() {
+    List<demo.move_async.Boxed> xs = List::New();
+    let a: demo.move_async.Boxed = Boxed { v = 21 };
+    xs.Add(move a);
+    diag.trace(txt.FromInt(xs.Get(0).v));
+
+    let t: Task<int32> = Consume(Boxed { v = 7 });
+    let r: int32 = await t;
+    diag.trace(txt.FromInt(r));
+
+    let b: demo.move_async.Boxed = Boxed { v = 3 };
+    let moved: demo.move_async.Boxed = move b;
+    diag.trace(txt.FromInt(moved.v));
+    diag.trace(w"move async ok");
+    return Ok(());
+}

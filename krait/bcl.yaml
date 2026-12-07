@@ -1,0 +1,210 @@
+# Krait BCL 清单（由 `kc bcl --yaml` 从 src/bcl/mod.rs 生成，改表别改这份）
+# 三态：impl 有实现有测试 / stub 有签名调用打警告 / planned 只在清单里
+Io.read_all: impl @bcl_io_normal @bcl_io_boundary @bcl_io_error
+Io.write_all: impl @bcl_io_normal @bcl_io_boundary @bcl_io_error
+Io.copy: impl @bcl_io_normal @bcl_io_error
+Fs.list: impl @bcl_fs_normal @bcl_fs_boundary
+Fs.walk: impl @bcl_fs_normal @bcl_fs_boundary
+Path.join: impl @bcl_path_normal @bcl_path_boundary
+Path.normalize: impl @bcl_path_normal @bcl_path_boundary
+Str.split: impl @bcl_str_normal @bcl_str_boundary
+Str.replace: impl @bcl_str_normal @bcl_str_boundary
+Str.find: impl @bcl_str_normal @bcl_str_boundary
+Str.trim: impl @bcl_str_normal @bcl_str_boundary
+Str.format: impl @bcl_str_normal @bcl_str_boundary
+List.sort: impl @bcl_list_normal @bcl_list_boundary
+List.map: impl @bcl_list_normal @bcl_list_boundary
+List.filter: impl @bcl_list_normal @bcl_list_boundary
+List.fold: impl @bcl_list_normal @bcl_list_boundary
+Map.get: impl @bcl_map_normal @bcl_map_boundary
+Map.put: impl @bcl_map_normal @bcl_map_boundary
+Map.remove: impl @bcl_map_normal @bcl_map_boundary
+Map.keys: impl @bcl_map_normal @bcl_map_boundary
+Set.union: impl @bcl_set_normal @bcl_set_boundary
+Json.parse: impl @bcl_json_normal @bcl_json_error
+Json.stringify: impl @bcl_json_normal @bcl_json_error
+Regex.match: impl @bcl_regex_normal @bcl_regex_boundary
+Regex.replace: impl @bcl_regex_normal @bcl_regex_boundary
+Time.now: impl @bcl_time_normal
+Time.parse: impl @bcl_time_normal @bcl_time_error
+Time.format: impl @bcl_time_normal @bcl_time_error
+Hash.sha256: impl @bcl_hash_normal @bcl_hash_boundary
+Crypto.aes_cbc: impl @bcl_crypto_normal @bcl_crypto_error
+Http.get: impl @bcl_http_boundary
+Http.post: impl @bcl_http_boundary
+Url.parse: impl @bcl_url_normal @bcl_url_error
+Tcp.connect: impl @bcl_tcp_normal
+Tcp.listen: impl @bcl_tcp_normal
+Channel.send: impl @bcl_channel_normal
+Channel.recv: impl @bcl_channel_normal @bcl_channel_boundary
+Mutex.lock: impl @bcl_mutex_normal
+Atomic.add: impl @bcl_atomic_normal
+Task.sleep: impl @bcl_task_normal
+Hash.md5: impl @bcl_crypto_md5
+Crypto.aes_cbc_b64: impl @bcl_crypto_aes256 @bcl_crypto_aes128
+Crypto.aes_cbc_raw: impl @bcl_crypto_binary_raw
+Codec.base64_enc: impl @bcl_crypto_base64
+Codec.base64_dec: impl @bcl_crypto_base64
+Codec.base64_dec_bytes: impl @bcl_crypto_binary_raw
+Io.append: impl @bcl_io_append
+Io.exists: impl @bcl_io_append
+Io.read_bytes: impl @bcl_crypto_binary_raw
+Console.read: impl @bcl_console_basic
+Console.read_password: impl @bcl_console_basic
+Console.println: impl @bcl_console_basic
+Console.clear: impl @bcl_console_basic
+Time.format_utc: impl @bcl_time_normal
+Time.parse_utc: impl @bcl_time_normal
+Time.offset: impl @bcl_time_normal
+Assert.equal: impl @bcl2_assert
+Bytes.concat: impl @bcl2_bytes_ops
+Bytes.from_list: impl @bcl2_bytes_list
+Bytes.get: impl @bcl2_bytes_ops
+Bytes.hex: impl @bcl2_bytes_hex
+Bytes.len: impl @bcl2_bytes_build
+Bytes.of: impl @bcl2_bytes_build
+Bytes.slice: impl @bcl2_bytes_ops
+Bytes.to_list: impl @bcl2_bytes_list
+Bytes.to_str: impl @bcl2_bytes_build
+Cli.args: impl @bcl2_cli_flags
+Cli.has_flag: impl @bcl2_cli_flags
+Cli.option: impl @bcl2_cli_flags
+Codec.hex_dec: impl @bcl2_codec_hex
+Codec.hex_enc: impl @bcl2_codec_hex
+Codec.url_dec: impl @bcl2_codec_url
+Codec.url_enc: impl @bcl2_codec_url
+Crypto.random_bytes: impl @bcl2_crypto_rand
+Env.args: impl @bcl2_cli_flags
+Env.cwd: impl @bcl2_env_set
+Env.home: impl @bcl2_env_set
+Env.set: impl @bcl2_env_set
+Fs.copy: impl @bcl2_fs_copy_rename
+Fs.cwd: impl @bcl2_fs_meta
+Fs.exists: impl @bcl2_fs_query
+Fs.is_dir: impl @bcl2_fs_query
+Fs.is_file: impl @bcl2_fs_query
+Fs.mkdir: impl @bcl2_fs_mkdir_remove
+Fs.mkdir_all: impl @bcl2_fs_mkdir_remove
+Fs.modified: impl @bcl2_fs_meta
+Fs.remove: impl @bcl2_fs_mkdir_remove
+Fs.remove_dir_all: impl @bcl2_fs_mkdir_remove
+Fs.rename: impl @bcl2_fs_copy_rename
+Fs.size: impl @bcl2_fs_meta
+Fs.temp_dir: impl @bcl2_fs_meta
+Hash.crc32: impl @bcl2_hash_new
+Hash.sha1: impl @bcl2_hash_new
+Io.delete: impl @bcl2_io_lines
+Io.read_lines: impl @bcl2_io_lines
+Io.size: impl @bcl2_io_empty
+Io.write_lines: impl @bcl2_io_lines
+Json.get: impl @bcl2_json_get
+Json.is_valid: impl @bcl2_json_valid
+Json.pretty: impl @bcl2_json_pretty
+List.append: impl @bcl2_list_grow
+List.concat: impl @bcl2_list_join
+List.contains: impl @bcl2_list_query
+List.index_of: impl @bcl2_list_query
+List.insert: impl @bcl2_list_grow
+List.join: impl @bcl2_list_join
+List.len: impl @bcl2_list_query
+List.max: impl @bcl2_list_agg
+List.min: impl @bcl2_list_agg
+List.push: impl @bcl2_list_grow
+List.range: impl @bcl2_list_range
+List.remove_at: impl @bcl2_list_edit
+List.reverse: impl @bcl2_list_slice
+List.slice: impl @bcl2_list_slice
+List.sum: impl @bcl2_list_agg
+List.unique: impl @bcl2_list_agg
+Map.clear: impl @bcl2_map_clear
+Map.contains: impl @bcl2_map_query
+Map.entries: impl @bcl2_map_views
+Map.get_or: impl @bcl2_map_query
+Map.len: impl @bcl2_map_query
+Map.new: impl @bcl2_map_new
+Map.values: impl @bcl2_map_views
+Math.abs: impl @bcl2_math_abs
+Math.ceil: impl @bcl2_math_round
+Math.clamp: impl @bcl2_math_clamp
+Math.cos: impl @bcl2_math_trig
+Math.e: impl @bcl2_math_const
+Math.exp: impl @bcl2_math_pow
+Math.floor: impl @bcl2_math_round
+Math.gcd: impl @bcl2_math_gcd
+Math.log: impl @bcl2_math_log
+Math.log10: impl @bcl2_math_log
+Math.max: impl @bcl2_math_minmax
+Math.min: impl @bcl2_math_minmax
+Math.pi: impl @bcl2_math_const
+Math.pow: impl @bcl2_math_pow
+Math.round: impl @bcl2_math_round
+Math.sign: impl @bcl2_math_abs
+Math.sin: impl @bcl2_math_trig
+Math.sqrt: impl @bcl2_math_pow
+Math.tan: impl @bcl2_math_trig
+Math.trunc: impl @bcl2_math_round
+Num.parse: impl @bcl2_num
+Num.parse_float: impl @bcl2_num
+Os.arch: impl @bcl2_os_info
+Os.exit: impl @bcl2_os_exit
+Os.pid: impl @bcl2_os_info
+Os.platform: impl @bcl2_os_info
+Path.absolute: impl @bcl2_path_abs
+Path.basename: impl @bcl2_path_parts
+Path.dirname: impl @bcl2_path_parts
+Path.ext: impl @bcl2_path_parts
+Path.is_abs: impl @bcl2_path_abs
+Path.sep: impl @bcl2_path_parts
+Path.stem: impl @bcl2_path_parts
+Path.with_ext: impl @bcl2_path_with_ext
+Process.args: impl @bcl2_process
+Process.output: impl @bcl2_process
+Process.run: impl @bcl2_process
+Regex.find_all: impl @bcl2_regex_new
+Regex.is_match: impl @bcl2_regex_new
+Regex.is_valid: impl @bcl2_regex_new
+Set.add: impl @bcl2_set_build
+Set.contains: impl @bcl2_set_query
+Set.difference: impl @bcl2_set_ops
+Set.intersect: impl @bcl2_set_ops
+Set.is_subset: impl @bcl2_set_query
+Set.len: impl @bcl2_set_query
+Set.of: impl @bcl2_set_build
+Set.remove: impl @bcl2_set_build
+Set.to_list: impl @bcl2_set_ops
+Str.byte_len: impl @bcl2_str_len
+Str.char_at: impl @bcl2_str_sub
+Str.char_code: impl @bcl2_str_convert
+Str.contains: impl @bcl2_str_search
+Str.count: impl @bcl2_str_len
+Str.ends_with: impl @bcl2_str_search
+Str.from_bool: impl @bcl2_str_convert
+Str.from_char_code: impl @bcl2_str_build
+Str.from_float: impl @bcl2_str_convert
+Str.from_int: impl @bcl2_str_convert
+Str.index_of: impl @bcl2_str_search
+Str.is_alpha: impl @bcl2_str_class
+Str.is_digit: impl @bcl2_str_class
+Str.join: impl @bcl2_str_build
+Str.last_index_of: impl @bcl2_str_search
+Str.len: impl @bcl2_str_len
+Str.lower: impl @bcl2_str_case
+Str.pad_end: impl @bcl2_str_pad
+Str.pad_start: impl @bcl2_str_pad
+Str.parse_float: impl @bcl2_str_parse
+Str.parse_int: impl @bcl2_str_parse
+Str.repeat: impl @bcl2_str_build
+Str.replace_first: impl @bcl2_str_build
+Str.reverse: impl @bcl2_str_build
+Str.split_lines: impl @bcl2_str_lines
+Str.starts_with: impl @bcl2_str_search
+Str.substring: impl @bcl2_str_sub
+Str.to_int: impl @bcl2_str_parse
+Str.trim_end: impl @bcl2_str_trim
+Str.trim_start: impl @bcl2_str_trim
+Str.upper: impl @bcl2_str_case
+Time.add_seconds: impl @bcl2_time_math
+Time.diff_seconds: impl @bcl2_time_math
+Time.epoch: impl @bcl2_time_epoch
+Time.from_epoch: impl @bcl2_time_epoch
+Time.parts: impl @bcl2_time_parts

@@ -1,0 +1,54 @@
+namespace System.Diagnostics;
+
+using System.Text as txt;
+using penumbra.diag as diag;
+using System.Time as time;
+
+// 断言：失败时打印可读消息，并返回错误码 1，调用方用 ? 或 switch 决定后续。
+Result<(), WinError> Assert(bool cond, WStr message) {
+    if (cond) {
+        return Ok(());
+    }
+    diag.trace(txt.Concat(w"断言失败：", message));
+    return Err(WinError { code = 1 });
+}
+
+Result<(), WinError> AssertInt(int32 actual, int32 expected, WStr message) {
+    if (actual == expected) {
+        return Ok(());
+    }
+    diag.trace(txt.Concat(
+        txt.Concat(message, w"：期望 "),
+        txt.Concat(
+            txt.FromInt(expected),
+            txt.Concat(w"，实际 ", txt.FromInt(actual))
+        )
+    ));
+    return Err(WinError { code = 1 });
+}
+
+Result<(), WinError> Fail(WStr message) {
+    diag.trace(txt.Concat(w"显式失败：", message));
+    return Err(WinError { code = 1 });
+}
+
+// 秒表：毫秒精度，基于单调时钟。
+[local] struct Stopwatch {
+    started: uint;
+}
+
+impl Stopwatch {
+    Stopwatch Start() {
+        return Stopwatch { started = time.TickCount64() };
+    }
+
+    void Restart(Stopwatch self) {
+        self.started = time.TickCount64();
+    }
+
+    uint ElapsedMs(Stopwatch self) {
+        return time.TickCount64() - self.started;
+    }
+}
+
+

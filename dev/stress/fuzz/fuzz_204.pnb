@@ -1,0 +1,17 @@
+namespace fuzz.2885;
+Result<(), WinError> Main() {
+[ 0x10
+List -1
+switch
+true
+finally null 0 switch
+( catch
+Result
+
+
+:: + Result uint64
+:: struct
+false else // comment ! <
+uint64 
+return Ok(());
+}

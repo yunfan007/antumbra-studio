@@ -1,0 +1,9 @@
+module T.NegEscape;
+
+// 负例：\q 不在转义表里（2.3 的 \n \t \r \\ \" \' \0 与 \xNN）。
+// 以前静默取成字符 q，于是 "C:\temp" 里的 \t 悄悄变成制表符，写完不报、跑起来结果不对。
+space T.NegEscape {
+    def main() returns void {
+        print("a\q");
+    }
+}

@@ -1,0 +1,18 @@
+namespace fuzz.7127;
+Result<(), WinError> Main() {
+// comment
+; return WinError if /
+) && impl { ]
+*
+handle Result =
+Result Result
+>= bool uint64 )
+1 for 0x10
+,
+null finally 0
+"x" . finally w"文本"
+while
+%
+
+return Ok(());
+}

@@ -1,0 +1,22 @@
+namespace fuzz.1486;
+Result<(), WinError> Main() {
+default using ||
+// comment
+break
+let ::
+::
+:: namespace bool
+null
+false 
+
+(
+return
+WinError
+"x"
+Err
+%
+-1
+1
+{ 
+return Ok(());
+}

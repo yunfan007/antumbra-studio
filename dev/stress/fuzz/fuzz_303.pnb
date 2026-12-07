@@ -1,0 +1,20 @@
+namespace fuzz.6753;
+Result<(), WinError> Main() {
+% WinError
+> < switch true
+Main
+==
+let using return
+<
+finally
+] Ok
+false Dictionary
+-1
+struct 
+
+= return *
+== while
+&&
+
+return Ok(());
+}

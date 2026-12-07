@@ -1,0 +1,14 @@
+module T.Var;
+
+space T.Var {
+    def sum(int... xs) returns int {
+        int t = 0;
+        for x in xs {
+            t += x;
+        }
+        return t;
+    }
+    def main() returns void {
+        print(sum(1, 2, 3));
+    }
+}

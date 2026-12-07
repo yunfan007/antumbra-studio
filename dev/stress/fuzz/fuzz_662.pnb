@@ -1,0 +1,20 @@
+namespace fuzz.1820;
+Result<(), WinError> Main() {
+break while Result
+:: ?
+false
+1 <=
+;
+List
+bool 1 .
+- w"文本" . // comment 
+ false Dictionary
+? bool
+switch
+try
+
+
+return
+
+return Ok(());
+}

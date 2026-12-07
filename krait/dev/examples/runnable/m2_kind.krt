@@ -1,0 +1,76 @@
+module M2.Kind;
+
+space M2.Kind {
+    interface Named {
+        def name() returns str;
+    }
+
+    abstract kind Shape : Named {
+        pub float x = 0.0;
+        pub float y = 0.0;
+
+        def Shape(float x0, float y0) {
+            self.x = x0;
+            self.y = y0;
+        }
+
+        def area() returns float;
+        def name() returns str;
+    }
+
+    kind Circle : Shape {
+        pub float r = 0.0;
+
+        def Circle(float x0, float y0, float r0) {
+            super.init(x0, y0);
+            self.r = r0;
+        }
+
+        def area() returns float {
+            return 3.0 * self.r * self.r;
+        }
+
+        def name() returns str {
+            return "circle";
+        }
+    }
+
+    kind Box : Shape {
+        pub float w = 0.0;
+        pub float h = 0.0;
+
+        def Box(float x0, float y0, float w0, float h0) {
+            super.init(x0, y0);
+            self.w = w0;
+            self.h = h0;
+        }
+
+        def area() returns float {
+            return self.w * self.h;
+        }
+
+        def name() returns str {
+            return "box";
+        }
+    }
+
+    static kind Util {
+        def twice(int v) returns int {
+            return v * 2;
+        }
+    }
+
+    def describe(Shape s) returns str {
+        return $"shape {s.name()} at {s.x},{s.y} area {s.area()}";
+    }
+
+    def main() returns void {
+        list<Shape> shapes = [];
+        shapes.add(new Circle(1.0, 2.0, 2.0));
+        shapes.add(new Box(0.0, 0.0, 3.0, 4.0));
+        for s in shapes {
+            print(describe(s));
+        }
+        print($"util {Util.twice(21)}");
+    }
+}

@@ -1,0 +1,11 @@
+module T.J3;
+space T.J3 {
+    def main() returns void {
+        str x = Path.join("a", "b");
+        str y = Path.join("a", "b");
+        print(Str.format("[{0}][{1}]", x, y));
+        print($"{x.count} {y.count}");
+        print($"{x == y}");
+        print($"{x == "a\\b"}");
+    }
+}

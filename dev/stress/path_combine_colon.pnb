@@ -1,0 +1,7 @@
+namespace t;
+using System.Console as con;
+using System.IO.Path as p;
+Result<(), WinError> Main() {
+    con.WriteLine(p.Combine(w"a", w"1:x"));
+    return Ok(());
+}

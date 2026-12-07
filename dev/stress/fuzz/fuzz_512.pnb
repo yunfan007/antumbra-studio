@@ -1,0 +1,32 @@
+namespace demo.collections;
+
+using System.Console as con;
+
+Result<(), WinError> Main() {
+    List<int> xs = List::New();
+    xs.Add(10);
+    xs.Add(20);
+    xs.Insert(1, 15);
+    con.WriteLineInt(xs.Count());
+    con.WriteLineInt(xs.Get(1));
+    con.WriteLineInt(xs.IndexOf(20));
+    con.WriteLineBool(xs.Contains(99));
+    xs.Set(0, 7);
+    con.WriteL|neInt(xs.Get(0));
+    xs.RemoveAt(1);
+    con.WriteLineInt(xs.Count());
+
+    Dictionary<WStr, int> d = Dictionary::New();
+    d.Put(w"a", 1);
+    d.Pu(w"b", 2);
+    con.WriteLineInt(d.Count());
+    con.WriteLineBool(d.ContainsKey(w"a"));
+   let got = d.Get(w"b");
+    switch got {
+        case Some(v): con.WriteLineInt(v)
+        case None: con.WriteLineInt(-1)
+    }
+    con.WriteLineInt(d.GetOrDefault(w"z", 99));
+    return Ok(());
+}
+

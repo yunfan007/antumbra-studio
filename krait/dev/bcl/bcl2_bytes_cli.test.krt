@@ -1,0 +1,123 @@
+// BCL 第二批：Bytes / Env / Os / Process / Cli / Regex / Num / Assert。
+module T.Bcl2Bytes;
+
+space T.Bcl2Bytes {
+    @test
+    def bcl2_bytes_build() returns void {
+        assert Bytes.len(Bytes.of("abc")) == 3, "of 按 UTF-8 拆字节";
+        assert Bytes.to_str(Bytes.of("hi")) == "hi", "to_str 拼回字符串";
+        assert Bytes.len(Bytes.of("")) == 0, "空串零字节";
+        assert Bytes.len(Bytes.of("中")) == 3, "中文一个字符三字节";
+    }
+
+    @test
+    def bcl2_bytes_ops() returns void {
+        assert Bytes.get(Bytes.of("abc"), 1) == 98, "get 取到一个字节";
+        assert Bytes.get(Bytes.of("abc"), 9) == -1, "越界给 -1 不抛";
+        assert Bytes.len(Bytes.slice(Bytes.of("abcd"), 1, 2)) == 2, "slice 切两段";
+        assert Bytes.len(Bytes.concat(Bytes.of("ab"), Bytes.of("c"))) == 3, "concat 接起来";
+    }
+
+    @test
+    def bcl2_bytes_list() returns void {
+        assert Bytes.to_str(Bytes.from_list([65, 66])) == "AB", "从字节表造串";
+        assert Bytes.to_list(Bytes.of("AB"))[0] == 65, "to_list 给回数值";
+        assert Bytes.len(Bytes.from_list([])) == 0, "空表造空字节串";
+    }
+
+    @test
+    def bcl2_bytes_hex() returns void {
+        assert Bytes.hex(Bytes.of("AB")) == "4142", "hex 出大写十六进制";
+        assert Bytes.hex(Bytes.of("")) == "", "空字节串给空串";
+    }
+
+    @test
+    def bcl2_env_set() returns void {
+        Env.set("KRAIT_BCL2_PROBE", "on");
+        assert Env.get("KRAIT_BCL2_PROBE") == "on", "set 之后能 get 到";
+        assert Env.cwd().count > 0, "cwd 非空";
+        assert Env.home().count > 0, "home 非空";
+    }
+
+    @test
+    def bcl2_cli_flags() returns void {
+        assert !Cli.has_flag("nope"), "没给的开关一律为假";
+        assert Cli.option("nope") == "", "没给的选项给空串";
+        assert Cli.args().count == Env.args().count, "Cli.args 与 Env.args 同源";
+        assert Process.args().count == Env.args().count, "Process.args 同源";
+    }
+
+    @test
+    def bcl2_os_info() returns void {
+        assert Str.contains("windows linux macos", Os.platform()), "平台名在已知集合里";
+        assert Os.arch().count > 0, "架构名非空";
+        assert Os.pid() > 0, "进程号是正数";
+    }
+
+    @test
+    def bcl2_os_exit() returns void {
+        // 直接 Os.exit 会把测试进程干掉，所以起一个子进程跑一段真代码，
+        // 看退出码是不是代码里给的那个。
+        str dir = Path.join(Fs.temp_dir(), "krait-bcl2-exit-" + Str.from_int(Os.pid()));
+        if !Fs.exists(dir) {
+            Fs.mkdir_all(dir);
+        }
+        str prog = Path.join(dir, "exit7.krt");
+        Io.write_lines(prog, [
+        "module T.Exit7;",
+        "space T.Exit7 {",
+        "    def main() returns void {",
+        "        Os.exit(7);",
+        "    }",
+        "}"
+        ]);
+        // 临时目录不带空格，命令行可以不套引号
+        int code = Process.run("target\\debug\\kc.exe run " + prog);
+        assert code == 7, "子进程按 Os.exit(7) 的码退出";
+        Io.delete(prog);
+        Fs.remove_dir_all(dir);
+    }
+
+    @test
+    def bcl2_process() returns void {
+        assert Process.run("cmd /C exit 3") == 3, "run 给退出码";
+        assert Str.contains(Process.output("cmd /C echo hi"), "hi"), "output 给标准输出";
+    }
+
+    @test
+    def bcl2_regex_new() returns void {
+        assert Regex.is_match("abc123", "[0-9]+"), "is_match 命中";
+        assert !Regex.is_match("abc", "[0-9]+"), "is_match 不命中";
+        assert Regex.find_all("a1b22c", "[0-9]+").count == 2, "find_all 找两段";
+        assert Regex.find_all("abc", "[0-9]+").count == 0, "找不到给空表";
+        assert Regex.is_valid("[a-z]+"), "合法正则";
+        assert !Regex.is_valid("("), "括号不配对算非法";
+    }
+
+    @test
+    def bcl2_num() returns void {
+        assert Num.parse("7") == 7, "parse 认整数";
+        assert Num.parse("  -7  ") == -7, "parse 容忍空白";
+        assert Num.parse_float("1.5") == 1.5, "parse_float 认小数";
+        bool caught = false;
+        try {
+            int x = Num.parse("1.5");
+        } catch FormatError e {
+            caught = true;
+        }
+        assert caught, "小数当整数解析要报错";
+    }
+
+    @test
+    def bcl2_assert() returns void {
+        Assert.equal(1, 1);
+        Assert.equal("a", "a");
+        bool caught = false;
+        try {
+            Assert.equal(1, 2);
+        } catch AssertError e {
+            caught = true;
+        }
+        assert caught, "不相等要抛 AssertError";
+    }
+}

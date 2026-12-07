@@ -1,0 +1,23 @@
+namespace fuzz.1454;
+Result<(), WinError> Main() {
+==
+< ?
+Err
+< (
+) }
+{
+"x" w"文本"
+,
+continue
+fn
+// comment else
+continue
+Err impl
+
+
+Err
+"x" ,
+while =
+
+return Ok(());
+}

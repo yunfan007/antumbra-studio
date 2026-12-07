@@ -1,0 +1,15 @@
+namespace fuzz.8235;
+Result<(), WinError> Main() {
+== /
+catch
+,
+=
+int
+, ::
+false
+: struct try
+// comment
+false
+
+return Ok(());
+}

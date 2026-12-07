@@ -1,0 +1,241 @@
+namespace System.IO;
+
+using win.kernel32 as kern;
+using penumbra.text as text;
+
+// 打开一个只读文件；调用方负责 CloseHandle(move h)。
+Result<handle<kernel32.File>, WinError> OpenRead(WStr path) {
+    let sa: kernel32.SECURITY_ATTRIBUTES = SECURITY_ATTRIBUTES::zeroed();
+    sa.nLength = size_of(SECURITY_ATTRIBUTES) as uint32;
+    return kern.CreateFileW(
+        move path,
+        kern.GENERIC_READ,
+        kern.FILE_SHARE_READ,
+        move sa,
+        kern.OPEN_EXISTING,
+        kern.FILE_ATTRIBUTE_NORMAL,
+        null
+    );
+}
+
+Result<handle<kernel32.File>, WinError> OpenWrite(WStr path) {
+    let sa: kernel32.SECURITY_ATTRIBUTES = SECURITY_ATTRIBUTES::zeroed();
+    sa.nLength = size_of(SECURITY_ATTRIBUTES) as uint32;
+    return kern.CreateFileW(
+        move path,
+        kern.GENERIC_WRITE,
+        0,
+        move sa,
+        kern.CREATE_ALWAYS,
+        kern.FILE_ATTRIBUTE_NORMAL,
+        null
+    );
+}
+
+Result<handle<kernel32.File>, WinError> OpenAppend(WStr path) {
+    let sa: kernel32.SECURITY_ATTRIBUTES = SECURITY_ATTRIBUTES::zeroed();
+    sa.nLength = size_of(SECURITY_ATTRIBUTES) as uint32;
+    return kern.CreateFileW(
+        move path,
+        kern.FILE_APPEND_DATA,
+        kern.FILE_SHARE_READ,
+        move sa,
+        kern.OPEN_ALWAYS,
+        kern.FILE_ATTRIBUTE_NORMAL,
+        null
+    );
+}
+
+// 按文件实际大小读取，不再使用固定 64 KiB 上限。
+Result<BytesMut, WinError> ReadAllBytes(WStr path) {
+    let h: handle<kernel32.File> = OpenRead(path)?;
+    try {
+        let size: uint = 0;
+        size = kern.GetFileSizeEx(move h, move size)?;
+        let cap: uint32 = if (size > (0xFFFF_FFFF as uint)) { 0xFFFF_FFFF as uint32 } else { size as uint32 };
+        let buf: BytesMut = BytesMut::with_capacity(cap);
+        let read: uint = 0;
+        while (read < size) {
+            let n: uint32 = kern.ReadFile(move h, move buf, (size - read) as uint32)?;
+            if (n == 0) {
+                break;
+            }
+            read = read + (n as uint);
+        }
+        return Ok(buf);
+    } finally {
+        kern.CloseHandle(move h)?;
+    }
+    return Err(WinError { code = 0 });
+}
+
+// 读整个文件为宽字符串（UTF-8 解码由 penumbra.text 完成）。
+Result<WStr, WinError> ReadAllText(WStr path) {
+    let h: handle<kernel32.File> = OpenRead(path)?;
+    try {
+        let size: uint = 0;
+        size = kern.GetFileSizeEx(move h, move size)?;
+        let cap: uint32 = if (size > (0xFFFF_FFFF as uint)) { 0xFFFF_FFFF as uint32 } else { size as uint32 };
+        let buf: BytesMut = BytesMut::with_capacity(cap);
+        let read: uint = 0;
+        while (read < size) {
+            let n: uint32 = kern.ReadFile(move h, move buf, (size - read) as uint32)?;
+            if (n == 0) {
+                break;
+            }
+            read = read + (n as uint);
+        }
+        let s: WStr = text.DecodeUtf8(move buf, text.BufferLen(move buf));
+        return Ok(s);
+    } finally {
+        kern.CloseHandle(move h)?;
+    }
+    return Err(WinError { code = 0 });
+}
+
+// 覆盖写整个文件。
+Result<(), WinError> WriteAllBytes(WStr path, BytesMut bytes) {
+    let n: uint32 = text.BufferLen(move bytes);
+    let b: BytesMut = bytes;
+    let h: handle<kernel32.File> = OpenWrite(path)?;
+    try {
+        kern.WriteFile(move h, move b, n)?;
+        return Ok(());
+    } finally {
+        kern.CloseHandle(move h)?;
+    }
+    return Err(WinError { code = 0 });
+}
+
+Result<(), WinError> WriteAllText(WStr path, WStr content) {
+    let bytes: BytesMut = text.EncodeUtf8(move content);
+    return WriteAllBytes(path, bytes);
+}
+
+Result<(), WinError> Delete(WStr path) {
+    return kern.DeleteFileW(move path);
+}
+
+// 以 FILE_APPEND_DATA 打开，由操作系统在文件尾追加；大文件不再读入内存。
+Result<(), WinError> AppendAllText(WStr path, WStr content) {
+    let h: handle<kernel32.File> = OpenAppend(path)?;
+    let bytes: BytesMut = text.EncodeUtf8(move content);
+    let n: uint32 = text.BufferLen(move bytes);
+    try {
+        kern.WriteFile(move h, move bytes, n)?;
+        return Ok(());
+    } finally {
+        kern.CloseHandle(move h)?;
+    }
+    return Err(WinError { code = 0 });
+}
+
+Result<uint, WinError> GetFileSize(WStr path) {
+    let h: handle<kernel32.File> = OpenRead(path)?;
+    try {
+        let size: uint = 0;
+        size = kern.GetFileSizeEx(move h, move size)?;
+        return Ok(size);
+    } finally {
+        kern.CloseHandle(move h)?;
+    }
+    return Err(WinError { code = 0 });
+}
+
+Result<(), WinError> Copy(WStr from, WStr to) {
+    return kern.CopyFileW(move from, move to, 0);
+}
+
+// 只读文件开头 n 个字节（不足则返回实际长度）。
+// 加密容器只需要文件头，没必要为几十字节把整份文件读进内存。
+Result<BytesMut, WinError> ReadHead(WStr path, uint32 n) {
+    let h: handle<kernel32.File> = OpenRead(path)?;
+    try {
+        let buf: BytesMut = BytesMut::with_capacity(n);
+        let got: uint32 = kern.ReadFile(move h, move buf, n)?;
+        0;
+        return Ok(buf);
+    } finally {
+        kern.CloseHandle(move h)?;
+    }
+    return Err(WinError { code = 0 });
+}
+
+// 只读文件尾部 n 个字节（文件比 n 短时返回全文）。
+Result<BytesMut, WinError> ReadTail(WStr path, uint32 n) {
+    let h: handle<kernel32.File> = OpenRead(path)?;
+    try {
+        let size: uint = 0;
+        size = kern.GetFileSizeEx(move h, move size)?;
+        let take: uint = if (size > (n as uint)) { n as uint } else { size };
+        let pos: int = (size - take) as int;
+        let at: int = 0;
+        at = pos;
+        kern.SetFilePointerEx(move h, pos, move at, 0)?;
+        let buf: BytesMut = BytesMut::with_capacity(n);
+        if (take > 0) {
+            let got: uint32 = kern.ReadFile(move h, move buf, take as uint32)?;
+            0;
+        }
+        return Ok(buf);
+    } finally {
+        kern.CloseHandle(move h)?;
+    }
+    return Err(WinError { code = 0 });
+}
+
+// 比"打开再关闭"更接近 C# 的 File.Exists；目录不算文件，不返回错误码。
+bool FileExists(WStr path) {
+    let r: Result<uint32, WinError> = kern.GetFileAttributesW(move path);
+    switch r {
+        case Ok(attrs): (attrs % 32) < 16
+        case Err(_): false
+    }
+}
+
+// 面向调用方的 File 类（C# 风格静态类）：把句柄打开/关闭、错误传播收在内部。
+[local] struct File { }
+
+impl File {
+    Result<WStr, WinError> ReadAllText(WStr path) {
+        return ReadAllText(path);
+    }
+
+    Result<BytesMut, WinError> ReadAllBytes(WStr path) {
+        return ReadAllBytes(path);
+    }
+
+    Result<(), WinError> WriteAllText(WStr path, WStr content) {
+        return WriteAllText(path, content);
+    }
+
+    Result<(), WinError> WriteAllBytes(WStr path, BytesMut content) {
+        return WriteAllBytes(path, content);
+    }
+
+    Result<(), WinError> AppendAllText(WStr path, WStr content) {
+        return AppendAllText(path, content);
+    }
+
+    Result<(), WinError> Delete(WStr path) {
+        return Delete(path);
+    }
+
+    Result<(), WinError> Copy(WStr from, WStr to) {
+        return Copy(from, to);
+    }
+
+    bool Exists(WStr path) {
+        return FileExists(path);
+    }
+
+    Result<uint, WinError> GetSize(WStr path) {
+        return GetFileSize(path);
+    }
+}
+
+
+
+
+
+

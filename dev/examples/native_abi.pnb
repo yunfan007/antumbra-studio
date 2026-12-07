@@ -1,0 +1,65 @@
+namespace native.abi;
+
+// 原生 x64 后端的最小 ABI 示例：全是标量参数/返回值。
+// 构建：pnb build examples/native_abi.pnb --backend native -o build/native/native_abi.asm
+// 产物：native_abi.asm / native_abi.h / native_abi.abi.json
+
+int32 Add(int32 a, int32 b) {
+    return a + b;
+}
+
+int32 Mul(int32 a, int32 b) {
+    return a * b;
+}
+
+int32 Add3(int32 a, int32 b, int32 c) {
+    return Add(Add(a, b), c);
+}
+
+int32 Sub(int32 a, int32 b) {
+    return a - b;
+}
+
+int32 Div(int32 a, int32 b) {
+    return a / b;
+}
+
+bool IsPositive(int32 x) {
+    return x > 0;
+}
+
+bool Less(float a, float b) {
+    return a < b;
+}
+
+float Half(float x) {
+    return x / 2.0;
+}
+
+float Neg(float x) {
+    return -x;
+}
+
+float32 Half32(float32 x) {
+    return x / 2.0;
+}
+
+float32 Chain32(float32 x) {
+    return Half32(x);
+}
+
+float Mix(float a, int32 b, float c) {
+    return a + c;
+}
+
+int32 SumTo(int32 n) {
+    let s: int32 = 0;
+    for (let i: int32 = 1; i <= n; i += 1) {
+        s += i;
+    }
+    return s;
+}
+
+int32 Main() {
+    return 0;
+}

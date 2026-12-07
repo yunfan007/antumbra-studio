@@ -1,0 +1,80 @@
+// BCL 第二批：List 组。
+module T.Bcl2List;
+
+space T.Bcl2List {
+    @test
+    def bcl2_list_grow() returns void {
+        list<int> src = [1, 2];
+        assert List.append(src, 3).count == 3, "append 出的新表有三项";
+        assert src.count == 2, "append 不改原表";
+        List.push(src, 3);
+        assert src.count == 3, "push 原地追加";
+        assert List.insert([1, 3], 1, 2)[1] == 2, "insert 插在指定位置";
+        assert List.insert([1, 2], -1, 9).count == 3, "负数下标从尾部插";
+    }
+
+    @test
+    def bcl2_list_join() returns void {
+        assert List.concat([1], [2, 3]).count == 3, "concat 接两张表";
+        assert List.concat([], []).count == 0, "空表接空表还是空";
+        assert List.join([1, 2], "-") == "1-2", "join 用分隔符";
+        assert List.join([], "-") == "", "空表 join 给空串";
+    }
+
+    @test
+    def bcl2_list_slice() returns void {
+        assert List.slice([1, 2, 3, 4], 1, 2).count == 2, "slice 取两段";
+        assert List.slice([1, 2, 3, 4], -2).count == 2, "负起点从尾部算";
+        assert List.slice([1, 2, 3], 9).count == 0, "起点越界给空表";
+        assert List.reverse([1, 2, 3])[0] == 3, "reverse 首项变末项";
+    }
+
+    @test
+    def bcl2_list_edit() returns void {
+        list<int> r = List.remove_at([1, 2, 3], 1);
+        assert r.count == 2 && r[1] == 3, "remove_at 去掉中间项";
+        assert List.remove_at([1, 2, 3], -1)[1] == 2, "remove_at 负下标去末项";
+        bool caught = false;
+        try {
+            list<int> bad = List.remove_at([1], 5);
+        } catch FormatError e {
+            caught = true;
+        }
+        assert caught, "越界删除要报错，不能静默";
+    }
+
+    @test
+    def bcl2_list_query() returns void {
+        assert List.index_of([1, 2], 2) == 1, "index_of 给下标";
+        assert List.index_of([1], 9) == -1, "找不到给 -1";
+        assert List.contains([1, 2], 2), "contains 命中";
+        assert !List.contains([1, 2], 3), "contains 不命中";
+        assert List.len([1, 2, 3]) == 3, "len 给长度";
+        assert List.len([]) == 0, "空表长度 0";
+    }
+
+    @test
+    def bcl2_list_agg() returns void {
+        assert List.sum([1, 2, 3]) == 6, "sum 求和";
+        assert List.sum([]) == 0, "空表求和 0";
+        assert List.min([3, 1, 2]) == 1, "min 取小";
+        assert List.max([3, 1, 2]) == 3, "max 取大";
+        assert List.unique([1, 1, 2]).count == 2, "unique 去重";
+        assert List.unique([1, 1, 1]).count == 1, "全同只留一个";
+    }
+
+    @test
+    def bcl2_list_range() returns void {
+        assert List.range(1, 5).count == 4, "range 左闭右开";
+        assert List.range(1, 5)[0] == 1, "range 从起点开始";
+        assert List.range(0, 10, 3).count == 4, "range 带步长";
+        assert List.range(0, 3).count == 3, "range(0,n) 是 0..n";
+        bool caught = false;
+        try {
+            list<int> bad = List.range(0, 5, 0);
+        } catch FormatError e {
+            caught = true;
+        }
+        assert caught, "步长 0 要报错，不能死循环";
+    }
+}

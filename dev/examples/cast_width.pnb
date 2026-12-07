@@ -1,0 +1,71 @@
+namespace types.cast;
+
+using penumbra.text as txt;
+using System.Console as con;
+
+// 回归：`as` 的宽度语义（对应 PN-E002 的一组老 bug）
+//
+// 1) `int`/`uint`/`uintptr` 都是 64 位，互转必须保值，早期实现一律截到低 32 位，
+//    于是 .NET ticks、文件长度、系统时间毫秒一过 2^32 就变成垃圾。
+// 2) `int8`/`uint8`/`int16`/`uint16` 必须真的屏蔽高位，否则负值区间与上半段全错。
+// 3) 浮点转整数是截断（向零取整），不是四舍五入。
+int Main() {
+    // 64 位保值
+    let big: int = 639290968000000000;
+    let wide: uint = big as uint;
+    let back: int = wide as int;
+    con.WriteLine(txt.Concat(w"keep=", txt.IntToWStr(back)));
+    if (back != big) {
+        return 1;
+    }
+
+    // 收窄：0x1FF 截到 8 位
+    let x: int = 511;
+    let s8: int8 = x as int8;
+    let u8v: uint8 = x as uint8;
+    con.WriteLine(txt.Concat(w"s8=", txt.IntToWStr(s8 as int)));
+    con.WriteLine(txt.Concat(w"u8=", txt.IntToWStr(u8v as int)));
+    if ((s8 as int) != -1) {
+        return 2;
+    }
+    if ((u8v as int) != 255) {
+        return 3;
+    }
+
+    // 16 位与 32 位
+    let y: int = 65535;
+    let s16: int16 = y as int16;
+    let u16v: uint16 = y as uint16;
+    con.WriteLine(txt.Concat(w"s16=", txt.IntToWStr(s16 as int)));
+    con.WriteLine(txt.Concat(w"u16=", txt.IntToWStr(u16v as int)));
+    if ((s16 as int) != -1 || (u16v as int) != 65535) {
+        return 4;
+    }
+
+    let three: int = 3000000000;
+    let s32: int32 = three as int32;
+    let u32v: uint32 = 4294967295;
+    con.WriteLine(txt.Concat(w"s32=", txt.IntToWStr(s32 as int)));
+    con.WriteLine(txt.Concat(w"u32=", txt.IntToWStr(u32v as int)));
+    if ((s32 as int) != -1294967296) {
+        return 5;
+    }
+    if (u32v as uint != 4294967295) {
+        return 6;
+    }
+
+    // 浮点：转整数向零截断，转回浮点保值
+    let f: float = 2.9;
+    let fi: int = f as int;
+    let ff: float32 = f as float32;
+    con.WriteLine(txt.Concat(w"f2i=", txt.IntToWStr(fi)));
+    if (fi != 2) {
+        return 7;
+    }
+    if ((ff as int) != 2) {
+        return 8;
+    }
+
+    con.WriteLine(w"cast ok");
+    return 0;
+}

@@ -1,0 +1,19 @@
+namespace fuzz.3922;
+Result<(), WinError> Main() {
+
+ "x"
+.
+namespace
+Result . try "x" ? if < // comment [ >= "x" <=
+fn
+{
+bool
+[
+let
+
+
+
+
+
+return Ok(());
+}

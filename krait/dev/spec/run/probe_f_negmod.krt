@@ -1,0 +1,1 @@
+space D { def main() returns void { int neg = -7 / 2; print($"negdiv {neg} mod {neg % 3}"); } }

@@ -1,0 +1,5 @@
+namespace stress.u32neg;
+int Main() {
+    let x: uint32 = -1;
+    return x as int;
+}

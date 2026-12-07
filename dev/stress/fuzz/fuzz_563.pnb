@@ -1,0 +1,30 @@
+namespace fuzz.6344;
+Result<(), WinError> Main() {
+int switch
+
+
+, let -
+
+ ::
+: ,
+int
+else
+= WinError WinError 
+ Ok
+struct WStr Err
+&& -1
+[
+
+
+int
+. "x"
+>
+let /
+,
+:
+default
+"x" WStr
+continue
+
+return Ok(());
+}

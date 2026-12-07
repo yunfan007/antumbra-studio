@@ -1,0 +1,37 @@
+namespace tutorial.t09;
+
+using penumbra.diag as diag;
+
+fn Main() -> Result<(), WinError> {
+    let xs: List<int32> = List::New();
+    xs.Add(82);
+    xs.Add(91);
+    xs.Add(67);
+    xs.Add(75);
+
+    let sum: int32 = 0;
+    let max: int32 = xs.Get(0);
+    for i in 0..xs.Count() {
+        let v: int32 = xs.Get(i);
+        sum += v;
+        if (v > max) { max = v; }
+    }
+
+    let avg: float = (sum as float) / (xs.Count() as float);
+    diag.trace(`数量 ${xs.Count()} 总分 ${sum} 最高 ${max} 平均 ${avg}`);
+
+    xs.Set(2, 70);
+    diag.trace(`改完第三个：${xs.Get(2)}`);
+
+    // 字典：键值对
+    let ages: Dictionary<WStr, int32> = Dictionary::New();
+    ages.Put(w"小明", 12);
+    ages.Put(w"小红", 13);
+    let ming: int32 = switch ages.Get(w"小明") {
+        case Some(v): v
+        case None: -1
+    };
+    diag.trace(`字典条目 ${ages.Count()}，小明 ${ming} 岁，有小红吗 ${ages.ContainsKey(w"小红")}`);
+
+    return Ok(());
+}

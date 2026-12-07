@@ -1,0 +1,9 @@
+module T.Lam;
+
+space T.Lam {
+    def main() returns void {
+        var int n = 3;
+        def twice(int x) returns int { return x * 2; }
+        print(twice(n));
+    }
+}

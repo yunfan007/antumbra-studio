@@ -1,0 +1,25 @@
+namespace fuzz.5818;
+Result<(), WinError> Main() {
+null
+catch /* block */
+switch
+default Ok 0 > ] let w"文本"
+if
+else
+) Main
+=
+Err
+List
+let }
+)
+0x10 >=
+switch
+*
+)
+/* block */ case
+<
+// comment null
+:: // comment ==
+: 
+return Ok(());
+}

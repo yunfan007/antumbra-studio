@@ -1,0 +1,6 @@
+[project]
+name = "x"
+entry = "src/a.pnb"
+[paths]
+sources = ["src"]
+output = ""

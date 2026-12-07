@@ -1,0 +1,17 @@
+namespace fuzz.7810;
+Result<(), WinError> Main() {
+==
+namespace 0x10
+while +
+continue
+)
+catch = ] (
+<=
+-
+"x"
+try Ok
+default else
+[ true
+
+return Ok(());
+}

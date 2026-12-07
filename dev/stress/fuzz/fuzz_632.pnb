@@ -1,0 +1,15 @@
+namespace fuzz.856;
+Result<(), WinError> Main() {
+.
+handle // comment bool WStr
+uint64
+. /
+Result
+/
+0 ! >
+break > true
+0x10 ! >
+null >
+
+return Ok(());
+}

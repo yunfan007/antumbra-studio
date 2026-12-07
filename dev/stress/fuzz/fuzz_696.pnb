@@ -1,0 +1,15 @@
+namespace fuzz.7308;
+Result<(), WinError> Main() {
+bool break "x"
+0x10 using switch -
+;
+>=
+case using
+"x" &&
+using
+(
+false
+/
+[ 
+return Ok(());
+}

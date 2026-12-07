@@ -1,0 +1,9 @@
+// 2.3：字符字面量必须正好一个字符
+module N.CharLen;
+
+space N.CharLen {
+    def main() returns void {
+        char bad = c'ab';
+        ignore bad;
+    }
+}

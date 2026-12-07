@@ -1,0 +1,1212 @@
+namespace System.Windows.Forms;
+
+// Penumbra WinForms —— 面向 C# 程序员的桌面窗体层。
+// 投影/原生样板收进 Form / Control / Application / MessageBox；
+// 业务代码只关心控件、属性、方法和事件 WndProc。
+
+using win.kernel32 as kern;
+using win.user32 as user;
+
+// ---- 消息与通用样式 -------------------------------------------------------
+const int32 WM_COMMAND = 0x0111;
+const int32 WM_CLOSE = 0x0010;
+const int32 WM_ERASEBKGND = 0x0014;
+const int32 WM_CTLCOLORBTN = 0x0135;
+const int32 WM_CTLCOLOREDIT = 0x0133;
+const int32 WM_CTLCOLORLISTBOX = 0x0134;
+const int32 WM_CTLCOLORSTATIC = 0x0138;
+
+const int32 BN_CLICKED = 0;
+const int32 PBM_SETPOS = 0x0402;
+const int32 DTM_GETSYSTEMTIME = 0x1001;
+const int32 BN_DOUBLECLICKED = 5;
+const int32 EN_CHANGE = 0x0300;
+const int32 LBN_SELCHANGE = 1;
+const int32 LBN_DBLCLK = 2;
+const int32 CBN_SELCHANGE = 1;
+const int32 CBN_DBLCLK = 2;
+const int32 EM_SETEVENTMASK = 0x00B3;
+const int32 ENM_CHANGE = 0x00000001;
+
+const int32 WS_CHILD = 0x40000000;
+const int32 WS_VISIBLE = 0x10000000;
+const int32 WS_BORDER = 0x00800000;
+const int32 WS_TABSTOP = 0x00010000;
+const int32 WS_VSCROLL = 0x00200000;
+const int32 WS_HSCROLL = 0x00100000;
+const int32 WS_GROUP = 0x00020000;
+
+const int32 BS_AUTOCHECKBOX = 0x00000003;
+const int32 BS_AUTORADIOBUTTON = 0x00000009;
+const int32 BS_GROUPBOX = 0x00000007;
+const int32 BS_NOTIFY = 0x00002000;
+
+const int32 ES_AUTOHSCROLL = 0x00000080;
+const int32 ES_MULTILINE = 0x00000004;
+const int32 ES_AUTOVSCROLL = 0x00000040;
+const int32 ES_WANTRETURN = 0x00001000;
+const int32 ES_PASSWORD = 0x00000020;
+
+const int32 LBS_NOTIFY = 0x00000001;
+const int32 LBS_NOINTEGRALHEIGHT = 0x00000100;
+const int32 CBS_DROPDOWNLIST = 0x00000003;
+const int32 CBS_HASSTRINGS = 0x00000200;
+const int32 PBS_SMOOTH = 0x00000001;
+const int32 TBS_AUTOTICKS = 0x00000001;
+const int32 SS_NOTIFY = 0x00000100;
+const int32 SS_ETCHEDHORZ = 0x00000010;
+const int32 SS_BLACKFRAME = 0x00000007;
+
+const int32 BM_SETCHECK = 0x00F1;
+const int32 BM_GETCHECK = 0x00F0;
+const int32 BM_CLICK = 0x00F5;
+const int32 BST_CHECKED = 1;
+const int32 EM_SETREADONLY = 0x00CF;
+const int32 EM_SETPASSWORDCHAR = 0x00CC;
+const int32 LB_ADDSTRING = 0x0180;
+const int32 LB_GETCOUNT = 0x018B;
+const int32 LB_GETCURSEL = 0x0188;
+const int32 LB_SETCURSEL = 0x0186;
+const int32 LB_RESETCONTENT = 0x0184;
+const int32 CB_ADDSTRING = 0x0143;
+const int32 CB_GETCOUNT = 0x0146;
+const int32 CB_GETCURSEL = 0x0147;
+const int32 CB_SETCURSEL = 0x014E;
+const int32 CB_RESETCONTENT = 0x0144;
+
+const int32 SW_HIDE = 0;
+const int32 SW_SHOW = 5;
+const uintptr NO_HANDLER = 0xFFFFFFFF;
+
+// 控件种类。值只在 BCL 内使用，业务代码用 AddXxx 方法。
+const int32 KIND_BUTTON = 0;
+const int32 KIND_LABEL = 1;
+const int32 KIND_TEXTBOX = 2;
+const int32 KIND_CHECKBOX = 3;
+const int32 KIND_RADIO = 4;
+const int32 KIND_MULTILINE = 5;
+const int32 KIND_PANEL = 6;
+const int32 KIND_GROUPBOX = 7;
+const int32 KIND_LISTBOX = 8;
+const int32 KIND_COMBOBOX = 9;
+const int32 KIND_PROGRESS = 10;
+const int32 KIND_TRACKBAR = 11;
+const int32 KIND_DATETIME = 12;
+const int32 KIND_LINKLABEL = 13;
+const int32 KIND_SEPARATOR = 14;
+const int32 KIND_NAVIGATION = 15;
+const int32 KIND_CHART = 16;
+
+// ---- 源码直连：WinForms 运行期需要、但投影模板没有逐个展开的 user32 函数 ----
+// 每个导入都带类型转换要求，写明语言类型与 ABI 类型的对应。
+[DLL="user32.dll"]
+intptr CreateWindowRaw(
+    uint32 ex_style, WStr class_name, WStr title, uint32 style,
+    int32 x, int32 y, int32 width, int32 height,
+    intptr parent, intptr menu, intptr instance, intptr param
+) {
+    entry: "CreateWindowExW";
+    ex_style: uint32;
+    class_name: lpcwstr;
+    title: lpcwstr;
+    style: uint32;
+    x: int32;
+    y: int32;
+    width: int32;
+    height: int32;
+    parent: intptr;
+    menu: intptr;
+    instance: intptr;
+    param: intptr;
+    return: intptr;
+}
+
+[DLL="user32.dll"]
+int32 SetWindowTextRaw(intptr hwnd, WStr text) {
+    entry: "SetWindowTextW";
+    hwnd: intptr;
+    text: lpcwstr;
+    return: int32;
+}
+
+[DLL="user32.dll"]
+int32 EnableWindowRaw(intptr hwnd, int32 enable) {
+    entry: "EnableWindow";
+    hwnd: intptr;
+    enable: int32;
+    return: int32;
+}
+
+[DLL="user32.dll"]
+int32 MoveWindowRaw(intptr hwnd, int32 x, int32 y, int32 width, int32 height, int32 repaint) {
+    entry: "MoveWindow";
+    hwnd: intptr;
+    x: int32;
+    y: int32;
+    width: int32;
+    height: int32;
+    repaint: int32;
+    return: int32;
+}
+
+[DLL="user32.dll"]
+int32 ShowWindowRaw(intptr hwnd, int32 cmd) {
+    entry: "ShowWindow";
+    hwnd: intptr;
+    cmd: int32;
+    return: int32;
+}
+
+[DLL="user32.dll"]
+intptr SetFocusRaw(intptr hwnd) {
+    entry: "SetFocus";
+    hwnd: intptr;
+    return: intptr;
+}
+
+[DLL="user32.dll"]
+intptr SendMessageRaw(intptr hwnd, int32 msg, uintptr wp, intptr lp) {
+    entry: "SendMessageW";
+    hwnd: intptr;
+    msg: int32;
+    wp: uintptr;
+    lp: intptr;
+    return: intptr;
+}
+
+[DLL="user32.dll"]
+intptr SendMessageTextRaw(intptr hwnd, int32 msg, uintptr wp, WStr text) {
+    entry: "SendMessageW";
+    hwnd: intptr;
+    msg: int32;
+    wp: uintptr;
+    text: lpcwstr;
+    return: intptr;
+}
+
+[DLL="user32.dll"]
+int32 PostMessageRaw(intptr hwnd, int32 msg, uintptr wp, intptr lp) {
+    entry: "PostMessageW";
+    hwnd: intptr;
+    msg: int32;
+    wp: uintptr;
+    lp: intptr;
+    return: int32;
+}
+
+[DLL="user32.dll"]
+int32 MessageBoxRaw(intptr hwnd, WStr text, WStr caption, int32 type) {
+    entry: "MessageBoxW";
+    hwnd: intptr;
+    text: lpcwstr;
+    caption: lpcwstr;
+    type: int32;
+    return: int32;
+}
+
+[DLL="user32.dll"]
+int32 GetSystemMetricsRaw(int32 index) {
+    entry: "GetSystemMetrics";
+    index: int32;
+    return: int32;
+}
+
+[DLL="comctl32.dll"]
+void InitCommonControlsRaw() {
+    entry: "InitCommonControls";
+}
+
+// WM_COMMAND 的 wParam 低 16 位是控件 id；高 16 位是通知码。
+int32 CommandId(uintptr wp) {
+    (wp as int32) % 65536
+}
+
+int32 CommandCode(uintptr wp) {
+    ((wp as int32) / 65536) % 65536
+}
+
+WStr ClassName(int32 kind) {
+    switch kind {
+        case KIND_TEXTBOX: w"EDIT"
+        case KIND_MULTILINE: w"EDIT"
+        case KIND_BUTTON: w"BUTTON"
+        case KIND_CHECKBOX: w"BUTTON"
+        case KIND_RADIO: w"BUTTON"
+        case KIND_GROUPBOX: w"BUTTON"
+        case KIND_LISTBOX: w"LISTBOX"
+        case KIND_NAVIGATION: w"LISTBOX"
+        case KIND_COMBOBOX: w"COMBOBOX"
+        case KIND_PROGRESS: w"msctls_progress32"
+        case KIND_TRACKBAR: w"msctls_trackbar32"
+        case KIND_DATETIME: w"SysDateTimePick32"
+        case KIND_LINKLABEL: w"STATIC"
+        case KIND_SEPARATOR: w"STATIC"
+        case KIND_LABEL: w"STATIC"
+        case KIND_PANEL: w"STATIC"
+        default: w"STATIC"
+    }
+}
+
+uint32 StyleOf(int32 kind) {
+    switch kind {
+        case KIND_TEXTBOX:
+            (WS_CHILD + WS_VISIBLE + WS_TABSTOP + WS_BORDER + ES_AUTOHSCROLL) as uint32
+        case KIND_MULTILINE:
+            (WS_CHILD + WS_VISIBLE + WS_TABSTOP + WS_BORDER + WS_VSCROLL
+                + ES_MULTILINE + ES_AUTOVSCROLL + ES_WANTRETURN) as uint32
+        case KIND_BUTTON:
+            (WS_CHILD + WS_VISIBLE + WS_TABSTOP + BS_NOTIFY) as uint32
+        case KIND_CHECKBOX:
+            (WS_CHILD + WS_VISIBLE + WS_TABSTOP + BS_AUTOCHECKBOX + BS_NOTIFY) as uint32
+        case KIND_RADIO:
+            // WS_GROUP 只是“本组第一个”的标记，不是“我是单选”的标记：
+            // 每个单选都带 WS_GROUP，等于每个单选各自成组，点第二个不会取消第一个。
+            // 真正的组首标记在 StyleFor 里按 radio_group 判定。
+            (WS_CHILD + WS_VISIBLE + WS_TABSTOP + BS_AUTORADIOBUTTON + BS_NOTIFY) as uint32
+        case KIND_GROUPBOX:
+            (WS_CHILD + WS_VISIBLE + BS_GROUPBOX) as uint32
+        case KIND_LISTBOX:
+            (WS_CHILD + WS_VISIBLE + WS_TABSTOP + WS_BORDER + WS_VSCROLL
+                + LBS_NOTIFY + LBS_NOINTEGRALHEIGHT) as uint32
+        case KIND_NAVIGATION:
+            (WS_CHILD + WS_VISIBLE + WS_TABSTOP + WS_BORDER + WS_VSCROLL
+                + LBS_NOTIFY + LBS_NOINTEGRALHEIGHT) as uint32
+        case KIND_CHART:
+            (WS_CHILD + WS_VISIBLE + SS_BLACKFRAME) as uint32
+        case KIND_COMBOBOX:
+            (WS_CHILD + WS_VISIBLE + WS_TABSTOP + WS_VSCROLL
+                + CBS_DROPDOWNLIST + CBS_HASSTRINGS) as uint32
+        case KIND_PROGRESS:
+            (WS_CHILD + WS_VISIBLE + PBS_SMOOTH) as uint32
+        case KIND_TRACKBAR:
+            (WS_CHILD + WS_VISIBLE + WS_TABSTOP + TBS_AUTOTICKS) as uint32
+        case KIND_DATETIME:
+            (WS_CHILD + WS_VISIBLE + WS_TABSTOP) as uint32
+        case KIND_LINKLABEL:
+            (WS_CHILD + WS_VISIBLE + SS_NOTIFY) as uint32
+        case KIND_SEPARATOR:
+            (WS_CHILD + WS_VISIBLE + SS_ETCHEDHORZ) as uint32
+        default:
+            (WS_CHILD + WS_VISIBLE) as uint32
+    }
+}
+
+[safe]
+struct Control {    id: int32;
+    kind: int32;
+    name: WStr;
+    text: WStr;
+    x: int32;
+    y: int32;
+    width: int32;
+    height: int32;
+    visible: bool;
+    enabled: bool;
+    checked: bool;
+    password: bool;
+    is_readonly: bool;
+    selected_index: int32;
+    click_handler: uintptr;
+    text_handler: uintptr;
+    select_handler: uintptr;
+    double_click_handler: uintptr;
+    hwnd: intptr;
+    parent_id: int32;
+    /// 所属页面：多页应用里一次只显示同页控件，换页只翻这个整数。
+    page: int32;
+    items: List<WStr>;
+    /// 单选组编号：同一编号的单选互斥，只有组内第一个实例带 WS_GROUP。
+    radio_group: int32;
+    /// 控件自己的字号（磅）。0 表示跟随窗体。
+    font_size: int32;
+    /// 单控件的文字色 / 填充色；-1 表示没设过（跟随主题）。
+    foreground: int32;
+    background: int32;
+}
+
+[safe]
+struct Form {
+    title: WStr;
+    x: int32;
+    y: int32;
+    width: int32;
+    height: int32;
+    class_name: WStr;
+    hwnd: intptr;
+    controls: List<Control>;
+    next_id: int32;
+    surface: int32;
+    text: int32;
+    accent: int32;
+    font_size: int32;
+}
+
+impl Control {
+    void SetText(Control self, WStr text) {
+        self.text = text;
+        if (self.hwnd != 0) {
+            SetWindowTextRaw(self.hwnd, text);
+        }
+    }
+
+    WStr GetText(Control self) {
+        if (self.hwnd != 0) {
+            return user.ReadWindowText(self.hwnd as uintptr);
+        }
+        self.text
+    }
+
+    void SetBounds(Control self, int32 x, int32 y, int32 width, int32 height) {
+        self.x = x;
+        self.y = y;
+        self.width = width;
+        self.height = height;
+        if (self.hwnd != 0) {
+            MoveWindowRaw(self.hwnd, x, y, width, height, 1);
+        }
+    }
+
+    void ShowControl(Control self) {
+        self.visible = true;
+        if (self.hwnd != 0) {
+            ShowWindowRaw(self.hwnd, SW_SHOW);
+        }
+    }
+
+    void HideControl(Control self) {
+        self.visible = false;
+        if (self.hwnd != 0) {
+            ShowWindowRaw(self.hwnd, SW_HIDE);
+        }
+    }
+
+    void SetEnabled(Control self, bool enabled) {
+        self.enabled = enabled;
+        if (self.hwnd != 0) {
+            if (enabled) {
+                EnableWindowRaw(self.hwnd, 1);
+            } else {
+                EnableWindowRaw(self.hwnd, 0);
+            }
+        }
+    }
+
+    void Focus(Control self) {        if (self.hwnd != 0) {
+            SetFocusRaw(self.hwnd);
+        }
+    }
+
+    void SetChecked(Control self, bool value) {
+        self.checked = value;
+        if (self.hwnd != 0) {
+            let v: int32 = 0;
+            if (value) {
+                v = BST_CHECKED;
+            }
+            SendMessageRaw(self.hwnd, BM_SETCHECK, v as uintptr, 0 as intptr);
+        }
+    }
+
+    bool GetChecked(Control self) {
+        if (self.hwnd != 0) {
+            let v: int32 = SendMessageRaw(self.hwnd, BM_GETCHECK, 0 as uintptr, 0 as intptr) as int32;
+            self.checked = v == BST_CHECKED;
+            return self.checked;
+        }
+        self.checked
+    }
+
+    /// 单个控件的字号（磅）；0 恢复跟随窗体。
+    void SetFontSize(Control self, int32 size) {
+        self.font_size = size;
+        if (self.hwnd != 0) {
+            user.SetControlFont(self.hwnd as uintptr, size);
+        }
+    }
+
+    void SetReadOnly(Control self, bool value) {
+        self.is_readonly = value;
+        if (self.hwnd != 0) {
+            let v: int32 = 0;
+            if (value) {
+                v = 1;
+            }
+            SendMessageRaw(self.hwnd, EM_SETREADONLY, v as uintptr, 0 as intptr);
+        }
+    }
+
+    void OnClick(Control self, uintptr handler) {
+        self.click_handler = handler;
+    }
+
+    void OnTextChanged(Control self, uintptr handler) {
+        self.text_handler = handler;
+    }
+
+    void OnSelectedIndexChanged(Control self, uintptr handler) {
+        self.select_handler = handler;
+    }
+
+    void OnDoubleClick(Control self, uintptr handler) {
+        self.double_click_handler = handler;
+    }
+
+    // 等价于 C# 的 Button.PerformClick()；主要用于键盘/自动化触发。
+    void PerformClick(Control self) {
+        if (self.hwnd != 0) {
+            SendMessageRaw(self.hwnd, BM_CLICK, 0 as uintptr, 0 as intptr);
+        }
+    }
+
+    void SetPassword(Control self, bool value) {        self.password = value;
+        if (self.hwnd != 0) {
+            let ch: int32 = 0;
+            if (value) {
+                ch = 42;
+            }
+            SendMessageRaw(self.hwnd, EM_SETPASSWORDCHAR, ch as uintptr, 0 as intptr);
+        }
+    }
+
+    /// 进度条位置（PBM_SETPOS，0–100）。
+    void SetProgress(Control self, int32 percent) {
+        if (percent < 0) { percent = 0; }
+        if (percent > 100) { percent = 100; }
+        if (self.hwnd != 0) {
+            SendMessageRaw(self.hwnd, PBM_SETPOS, percent as uintptr, 0 as intptr);
+        }
+    }
+
+    /// 单个控件的文字色。界面里“正文深、提示浅”靠这一格区分。
+    /// Build 之前调用只记字段，Build 时随控件一起落地。
+    void SetColors(Control self, int32 foreground) {
+        self.foreground = foreground;
+        if (self.hwnd != 0) {
+            user.SetControlColor(self.hwnd as uintptr, foreground as uint32);
+        }
+    }
+
+    /// 单个控件的填充色。左栏、状态栏、提示条各有底色，主题给不了这么细。
+    void SetFill(Control self, int32 background) {
+        self.background = background;
+        if (self.hwnd != 0) {
+            user.SetControlFill(self.hwnd as uintptr, background as uint32);
+        }
+    }
+
+    /// 把控件绑到某一页；页面在 `Form.ShowPage` 里整组显隐。
+    void SetPage(Control self, int32 page) {
+        self.page = page;
+    }
+
+    /// 日期时间控件：对外统一 Unix 毫秒，SYSTEMTIME 不出投影层。
+    int GetDateTime(Control self) {
+        if (self.hwnd == 0) {
+            return 0;
+        }
+        return user.DateTimeGet(self.hwnd as uintptr);
+    }
+
+    void SetDateTime(Control self, int unixMs) {
+        if (self.hwnd != 0) {
+            user.DateTimeSet(self.hwnd as uintptr, unixMs);
+        }
+    }
+
+    void AddItem(Control self, WStr item) {
+        self.items.Add(item);
+        if (self.hwnd != 0) {
+            if (self.kind == KIND_LISTBOX || self.kind == KIND_NAVIGATION) {
+                SendMessageTextRaw(self.hwnd, LB_ADDSTRING, 0 as uintptr, item);
+            }
+            if (self.kind == KIND_COMBOBOX) {
+                SendMessageTextRaw(self.hwnd, CB_ADDSTRING, 0 as uintptr, item);
+            }
+        }
+    }
+
+    int32 ItemCount(Control self) {
+        if (self.hwnd == 0) {
+            return self.items.Count();
+        }
+        if (self.kind == KIND_LISTBOX || self.kind == KIND_NAVIGATION) {
+            return SendMessageRaw(self.hwnd, LB_GETCOUNT, 0 as uintptr, 0 as intptr) as int32;
+        }
+        if (self.kind == KIND_COMBOBOX) {
+            return SendMessageRaw(self.hwnd, CB_GETCOUNT, 0 as uintptr, 0 as intptr) as int32;
+        }
+        self.items.Count()
+    }
+
+    int32 SelectedIndex(Control self) {
+        if (self.hwnd == 0) {
+            return self.selected_index;
+        }
+        if (self.kind == KIND_LISTBOX || self.kind == KIND_NAVIGATION) {
+            return SendMessageRaw(self.hwnd, LB_GETCURSEL, 0 as uintptr, 0 as intptr) as int32;
+        }
+        if (self.kind == KIND_COMBOBOX) {
+            return SendMessageRaw(self.hwnd, CB_GETCURSEL, 0 as uintptr, 0 as intptr) as int32;
+        }
+        0 - 1
+    }
+
+    void SetSelectedIndex(Control self, int32 index) {
+        self.selected_index = index;
+        if (self.hwnd != 0) {
+            if (self.kind == KIND_LISTBOX || self.kind == KIND_NAVIGATION) {
+                SendMessageRaw(self.hwnd, LB_SETCURSEL, index as uintptr, 0 as intptr);
+            }
+            if (self.kind == KIND_COMBOBOX) {
+                SendMessageRaw(self.hwnd, CB_SETCURSEL, index as uintptr, 0 as intptr);
+            }
+        }
+    }
+
+    void ClearItems(Control self) {
+        self.items.Clear();
+        if (self.hwnd != 0) {
+            if (self.kind == KIND_LISTBOX || self.kind == KIND_NAVIGATION) {
+                SendMessageRaw(self.hwnd, LB_RESETCONTENT, 0 as uintptr, 0 as intptr);
+            }
+            if (self.kind == KIND_COMBOBOX) {
+                SendMessageRaw(self.hwnd, CB_RESETCONTENT, 0 as uintptr, 0 as intptr);
+            }
+        }
+    }
+
+    intptr Handle(Control self) {
+        self.hwnd
+    }
+}
+
+impl Form {
+    Form New(WStr title, int32 width, int32 height) {
+        List<Control> controls = List::New();
+        let class_name: WStr = title;
+        if (class_name.Length() == 0) {
+            class_name = w"PenumbraWinForm";
+        }
+        Form {
+            title = title,
+            x = 10,
+            y = 10,
+            width = width,
+            height = height,
+            class_name = class_name,
+            hwnd = 0,
+            controls = controls,
+            next_id = 1001,
+            surface = 0xF7F8FA,
+            text = 0x1F2328,
+            accent = 0x1B3A5C,
+            font_size = 9
+        }
+    }
+
+    /// 主题令牌落到真实窗口：字体、前景/背景色与视觉样式。
+    /// 在 Build 之前调用只记字段，Build 之后调用立即重绘已有控件。
+    void ApplyTheme(Form self, int32 surface, int32 text, int32 accent, int32 font_size) {
+        self.surface = surface;
+        self.text = text;
+        self.accent = accent;
+        self.font_size = font_size;
+        if (self.hwnd != 0) {
+            user.ApplyThemeForm(self.hwnd as uintptr, surface as uint32, text as uint32, accent as uint32);
+            let i: int32 = 0;
+            while (i < self.controls.Count()) {
+                let c: System.Windows.Forms.Control = self.controls.Get(i);
+                if (c.hwnd != 0) {
+                    user.ApplyThemeControl(
+                        c.hwnd as uintptr,
+                        c.kind,
+                        surface as uint32,
+                        text as uint32,
+                        accent as uint32,
+                        font_size
+                    );
+                }
+                i = i + 1;
+            }
+        }
+    }
+
+    Control Add(
+        Form self,
+        int32 kind,
+        WStr name,
+        WStr text,
+        int32 x,
+        int32 y,
+        int32 width,
+        int32 height
+    ) {
+        let id: int32 = self.next_id;
+        self.next_id = self.next_id + 1;
+        List<WStr> items = List::New();
+        let c: System.Windows.Forms.Control = Control {
+            id = id,
+            kind = kind,
+            name = name,
+            text = text,
+            x = x,
+            y = y,
+            width = width,
+            height = height,
+            visible = true,
+            enabled = true,
+            checked = false,
+            password = false,
+            is_readonly = false,
+            selected_index = 0 - 1,
+            click_handler = NO_HANDLER as uintptr,
+            text_handler = NO_HANDLER as uintptr,
+            select_handler = NO_HANDLER as uintptr,
+            double_click_handler = NO_HANDLER as uintptr,
+            hwnd = 0,
+            parent_id = 0,
+            page = 0,
+            items = items,
+            radio_group = 0,
+            font_size = 0,
+            foreground = 0 - 1,
+            background = 0 - 1
+        };
+        self.controls.Add(c);
+        c
+    }
+
+    Control AddButton(Form self, WStr name, WStr text, int32 x, int32 y, int32 width, int32 height) {
+        self.Add(KIND_BUTTON, name, text, x, y, width, height)
+    }
+
+    Control AddLabel(Form self, WStr name, WStr text, int32 x, int32 y, int32 width, int32 height) {
+        self.Add(KIND_LABEL, name, text, x, y, width, height)
+    }
+
+    Control AddTextBox(Form self, WStr name, WStr text, int32 x, int32 y, int32 width, int32 height) {
+        self.Add(KIND_TEXTBOX, name, text, x, y, width, height)
+    }
+
+    Control AddMultilineTextBox(Form self, WStr name, WStr text, int32 x, int32 y, int32 width, int32 height) {
+        self.Add(KIND_MULTILINE, name, text, x, y, width, height)
+    }
+
+    Control AddPasswordBox(Form self, WStr name, WStr text, int32 x, int32 y, int32 width, int32 height) {
+        let c: System.Windows.Forms.Control = self.Add(KIND_TEXTBOX, name, text, x, y, width, height);
+        c.password = true;
+        c
+    }
+
+    Control AddCheckBox(Form self, WStr name, WStr text, int32 x, int32 y, int32 width, int32 height) {
+        self.Add(KIND_CHECKBOX, name, text, x, y, width, height)
+    }
+
+    Control AddRadioButton(Form self, WStr name, WStr text, int32 x, int32 y, int32 width, int32 height) {
+        self.Add(KIND_RADIO, name, text, x, y, width, height)
+    }
+
+    /// 指定组号的单选：不同组号的单选互不干扰，同组号内互斥。
+    Control AddRadioButtonIn(
+        Form self,
+        int32 group,
+        WStr name,
+        WStr text,
+        int32 x,
+        int32 y,
+        int32 width,
+        int32 height
+    ) {
+        let c: System.Windows.Forms.Control = self.Add(KIND_RADIO, name, text, x, y, width, height);
+        c.radio_group = group;
+        c
+    }
+
+    /// 选中组内的某个单选并取消同组其它项。
+    /// Win32 只在“用户点击”时自动互斥，代码里 BM_SETCHECK 不会，必须走这里。
+    void CheckRadio(Form self, int32 id, bool value) {
+        let group: int32 = 0 - 1;
+        let i: int32 = 0;
+        while (i < self.controls.Count()) {
+            let c: System.Windows.Forms.Control = self.controls.Get(i);
+            if (c.id == id) {
+                group = c.radio_group;
+            }
+            i = i + 1;
+        }
+        if (group < 0) {
+            return;
+        }
+        i = 0;
+        while (i < self.controls.Count()) {
+            let c: System.Windows.Forms.Control = self.controls.Get(i);
+            if (c.kind == KIND_RADIO && c.radio_group == group) {
+                c.SetChecked(c.id == id && value);
+            }
+            i = i + 1;
+        }
+    }
+
+    Control AddPanel(Form self, WStr name, int32 x, int32 y, int32 width, int32 height) {
+        self.Add(KIND_PANEL, name, w"", x, y, width, height)
+    }
+
+    Control AddGroupBox(Form self, WStr name, WStr text, int32 x, int32 y, int32 width, int32 height) {
+        self.Add(KIND_GROUPBOX, name, text, x, y, width, height)
+    }
+
+    Control AddListBox(Form self, WStr name, int32 x, int32 y, int32 width, int32 height) {
+        self.Add(KIND_LISTBOX, name, w"", x, y, width, height)
+    }
+
+    Control AddComboBox(Form self, WStr name, int32 x, int32 y, int32 width, int32 height) {
+        self.Add(KIND_COMBOBOX, name, w"", x, y, width, height)
+    }
+
+    Control AddProgressBar(Form self, WStr name, int32 x, int32 y, int32 width, int32 height) {
+        self.Add(KIND_PROGRESS, name, w"", x, y, width, height)
+    }
+
+    Control AddTrackBar(Form self, WStr name, int32 x, int32 y, int32 width, int32 height) {
+        self.Add(KIND_TRACKBAR, name, w"", x, y, width, height)
+    }
+
+    Control AddDateTimePicker(Form self, WStr name, int32 x, int32 y, int32 width, int32 height) {
+        self.Add(KIND_DATETIME, name, w"", x, y, width, height)
+    }
+
+    Control AddLinkLabel(Form self, WStr name, WStr text, int32 x, int32 y, int32 width, int32 height) {
+        self.Add(KIND_LINKLABEL, name, text, x, y, width, height)
+    }
+
+    Control AddSeparator(Form self, WStr name, int32 x, int32 y, int32 width, int32 height) {
+        self.Add(KIND_SEPARATOR, name, w"", x, y, width, height)
+    }
+
+    Control AddNavigationView(Form self, WStr name, int32 x, int32 y, int32 width, int32 height) {
+        self.Add(KIND_NAVIGATION, name, w"", x, y, width, height)
+    }
+
+    Control AddChart(Form self, WStr name, int32 x, int32 y, int32 width, int32 height) {
+        self.Add(KIND_CHART, name, w"", x, y, width, height)
+    }
+
+    Option<Control> Find(Form self, WStr name) {
+        let i: int32 = 0;
+        while (i < self.controls.Count()) {
+            let c: System.Windows.Forms.Control = self.controls.Get(i);
+            if (c.name.Length() == name.Length()) {
+                if (c.name.IndexOf(name) == 0) {
+                    return Some(c);
+                }
+            }
+            i = i + 1;
+        }
+        None
+    }
+
+    Option<Control> ControlById(Form self, int32 id) {
+        let i: int32 = 0;
+        while (i < self.controls.Count()) {
+            let c: System.Windows.Forms.Control = self.controls.Get(i);
+            if (c.id == id) {
+                return Some(c);
+            }
+            i = i + 1;
+        }
+        None
+    }
+
+    void SetTitle(Form self, WStr title) {
+        self.title = title;
+        if (self.hwnd != 0) {
+            SetWindowTextRaw(self.hwnd, title);
+        }
+    }
+
+    void SetSize(Form self, int32 width, int32 height) {
+        self.width = width;
+        self.height = height;
+        if (self.hwnd != 0) {
+            MoveWindowRaw(self.hwnd, self.x, self.y, width, height, 1);
+        }
+    }
+
+    void SetPosition(Form self, int32 x, int32 y) {
+        self.x = x;
+        self.y = y;
+        if (self.hwnd != 0) {
+            MoveWindowRaw(self.hwnd, x, y, self.width, self.height, 1);
+        }
+    }
+
+    void CenterScreen(Form self) {
+        let sw: int32 = GetSystemMetricsRaw(0);
+        let sh: int32 = GetSystemMetricsRaw(1);
+        self.x = (sw - self.width) / 2;
+        self.y = (sh - self.height) / 2;
+        if (self.hwnd != 0) {
+            MoveWindowRaw(self.hwnd, self.x, self.y, self.width, self.height, 1);
+        }
+    }
+
+    void ShowForm(Form self) {
+        if (self.hwnd != 0) {
+            ShowWindowRaw(self.hwnd, SW_SHOW);
+        }
+    }
+
+    /// 整页切换：只显隐，不重建控件，所以输入框里的内容与焦点位置都还在。
+    /// `page < 0` 的控件是全局件（导航列、状态栏），任何页都显示。
+    void ShowPage(Form self, int32 page) {
+        let i: int32 = 0;
+        while (i < self.controls.Count()) {
+            let c: System.Windows.Forms.Control = self.controls.Get(i);
+            if (c.page < 0 || c.page == page) {
+                c.ShowControl();
+            } else {
+                c.HideControl();
+            }
+            i = i + 1;
+        }
+    }
+
+    /// 批量显隐（只对本页）：换页时按条件藏掉一半控件用。
+    void ShowOnly(Form self, int32 page, WStr keepPrefix, bool visible) {
+        let i: int32 = 0;
+        while (i < self.controls.Count()) {
+            let c: System.Windows.Forms.Control = self.controls.Get(i);
+            if (c.page == page) {
+                if (c.name.IndexOf(keepPrefix) == 0) {
+                    if (visible) {
+                        c.ShowControl();
+                    } else {
+                        c.HideControl();
+                    }
+                }
+            }
+            i = i + 1;
+        }
+    }
+
+    void HideForm(Form self) {
+        if (self.hwnd != 0) {
+            ShowWindowRaw(self.hwnd, SW_HIDE);
+        }
+    }
+
+    void Close(Form self) {
+        if (self.hwnd != 0) {
+            PostMessageRaw(self.hwnd, WM_CLOSE, 0 as uintptr, 0 as intptr);
+        }
+    }
+
+    // 控件的实际创建样式：单调选的 WS_GROUP 只给组内第一个实例，
+    // 这样第二个单点下去时 Win32 才会把第一个取消掉。
+    uint32 StyleFor(Form self, Control c) {
+        let base: uint32 = StyleOf(c.kind);
+        if (c.kind != KIND_RADIO) {
+            return base;
+        }
+        let first: bool = true;
+        let i: int32 = 0;
+        while (i < self.controls.Count()) {
+            let o: System.Windows.Forms.Control = self.controls.Get(i);
+            if (o.id == c.id) {
+                break;
+            }
+            if (o.kind == KIND_RADIO && o.radio_group == c.radio_group) {
+                first = false;
+            }
+            i = i + 1;
+        }
+        if (first) {
+            return base + WS_GROUP;
+        }
+        base
+    }
+
+    // 创建窗口和全部子控件；`Run` 与自动化测试共用。
+    Result<(), WinError> Build(Form self, uintptr wndproc) {
+        InitCommonControlsRaw();
+        user.InitAllCommonControls();
+        user.EnableDpiAwareness();
+        let inst: handle<kernel32.Module> = kern.GetModuleHandleW(w"penumbra")?;
+        let wc: user32.WNDCLASSEX = user.WNDCLASSEX::zeroed();
+        wc.cbSize = size_of(user.WNDCLASSEX) as uint32;
+        wc.style = 0;
+        wc.lpfnWndProc = wndproc;
+        wc.hInstance = inst;
+        wc.lpszClassName = self.class_name;
+        user.RegisterClassExW(move wc)?;
+
+        let win: handle<user32.Window> = user.CreateWindowExW(
+            0,
+            move self.class_name,
+            move self.title,
+            user.WS_OVERLAPPEDWINDOW,
+            self.x,
+            self.y,
+            self.width,
+            self.height,
+            null,
+            null,
+            inst,
+            0,
+        )?;
+        // 窗口句柄的销毁权交给 Form：句柄对象在 Build 退出时被回收，
+        // 若不转移所有权，函数出口就会 DestroyWindow，窗口一闪即关。
+        self.hwnd = user.DetachWindow(win) as intptr;
+        user.ApplyThemeForm(
+            self.hwnd as uintptr,
+            self.surface as uint32,
+            self.text as uint32,
+            self.accent as uint32
+        );
+
+        let inst_raw: uintptr = user.ModuleValue(inst);
+        let i: int32 = 0;
+        while (i < self.controls.Count()) {
+            let c: System.Windows.Forms.Control = self.controls.Get(i);
+            let cls: WStr = ClassName(c.kind);
+            let title: WStr = c.text;
+            let sty: uint32 = self.StyleFor(c);
+            let raw: intptr = CreateWindowRaw(
+                0,
+                cls,
+                title,
+                sty,
+                c.x,
+                c.y,
+                c.width,
+                c.height,
+                self.hwnd,
+                c.id as intptr,
+                inst_raw as intptr,
+                0 as intptr,
+            );
+            c.hwnd = raw;
+            ApplyControl(c, self.surface, self.text, self.accent, self.font_size);
+            if (c.click_handler != NO_HANDLER) {
+                user.RegisterCommand(
+                    self.hwnd as uintptr,
+                    c.id as uint32,
+                    ClickNotify(c.kind) as uint32,
+                    c.click_handler
+                );
+            }
+            if (c.text_handler != NO_HANDLER) {
+                user.RegisterCommand(
+                    self.hwnd as uintptr,
+                    c.id as uint32,
+                    EN_CHANGE as uint32,
+                    c.text_handler
+                );
+            }
+            if (c.select_handler != NO_HANDLER) {
+                user.RegisterCommand(
+                    self.hwnd as uintptr,
+                    c.id as uint32,
+                    SelectNotify(c.kind) as uint32,
+                    c.select_handler
+                );
+            }
+            if (c.double_click_handler != NO_HANDLER) {
+                user.RegisterCommand(
+                    self.hwnd as uintptr,
+                    c.id as uint32,
+                    DoubleClickNotify(c.kind) as uint32,
+                    c.double_click_handler
+                );
+            }
+            i = i + 1;
+        }
+
+        user.ShowWindow(win, user.SW_SHOW)?;
+        user.UpdateWindow(win)?;
+        return Ok(());
+    }
+
+    Result<(), WinError> Run(Form self) {
+        return self.RunWith(callback(DefaultWndProc));
+    }
+
+    // 非模态显示，等价于 C# 的 Form.Show()；不进入消息循环。
+    Result<(), WinError> Show(Form self) {
+        return self.Build(callback(DefaultWndProc));
+    }
+
+    Result<(), WinError> RunWith(Form self, uintptr wndproc) {
+        if (self.hwnd == 0) {
+            self.Build(wndproc)?;
+        }
+
+        let msg: user32.MSG = user.MSG::zeroed();
+        while (user.GetMessageW(move msg, null, 0, 0)? != 0) {
+            user.TranslateMessage(move msg)?;
+            user.DispatchMessageW(move msg);
+        }
+        return Ok(());
+    }
+
+    intptr Handle(Form self) {
+        return self.hwnd;
+    }
+}
+
+// WM_COMMAND 的高 16 位通知码：不同控件对“点击/选择”使用自己的编码。
+int32 ClickNotify(int32 kind) {
+    if (kind == KIND_LISTBOX || kind == KIND_NAVIGATION) {
+        return LBN_SELCHANGE;
+    }
+    if (kind == KIND_COMBOBOX) {
+        return CBN_SELCHANGE;
+    }
+    BN_CLICKED
+}
+
+int32 SelectNotify(int32 kind) {
+    if (kind == KIND_LISTBOX || kind == KIND_NAVIGATION) {
+        return LBN_SELCHANGE;
+    }
+    if (kind == KIND_COMBOBOX) {
+        return CBN_SELCHANGE;
+    }
+    0
+}
+
+int32 DoubleClickNotify(int32 kind) {
+    if (kind == KIND_LISTBOX || kind == KIND_NAVIGATION) {
+        return LBN_DBLCLK;
+    }
+    if (kind == KIND_COMBOBOX) {
+        return CBN_DBLCLK;
+    }
+    BN_DOUBLECLICKED
+}
+
+// 控件创建后把初始状态、字体和主题同步到真实子窗口。
+void ApplyControl(Control c, int32 surface, int32 text, int32 accent, int32 font_size) {
+    if (c.hwnd == 0) {
+        return;
+    }
+    // 控件自己设过字号就用自己的，否则跟随窗体。
+    let size: int32 = font_size;
+    if (c.font_size > 0) {
+        size = c.font_size;
+    }
+    user.ApplyThemeControl(
+        c.hwnd as uintptr,
+        c.kind,
+        surface as uint32,
+        text as uint32,
+        accent as uint32,
+        size
+    );
+    // Build 之前调用的 SetColors / SetFill / SetFontSize 都记在字段里，这里补做。
+    if (c.foreground >= 0) {
+        user.SetControlColor(c.hwnd as uintptr, c.foreground as uint32);
+    }
+    if (c.background >= 0) {
+        user.SetControlFill(c.hwnd as uintptr, c.background as uint32);
+    }
+    if (!c.visible) {
+        ShowWindowRaw(c.hwnd, SW_HIDE);
+    }
+    if (!c.enabled) {
+        EnableWindowRaw(c.hwnd, 0);
+    }
+    if (c.kind == KIND_CHECKBOX || c.kind == KIND_RADIO) {
+        if (c.checked) {
+            SendMessageRaw(c.hwnd, BM_SETCHECK, BST_CHECKED as uintptr, 0 as intptr);
+        }
+    }
+    if (c.password) {
+        SendMessageRaw(c.hwnd, EM_SETPASSWORDCHAR, 42 as uintptr, 0 as intptr);
+    }
+    if (c.is_readonly) {
+        SendMessageRaw(c.hwnd, EM_SETREADONLY, 1 as uintptr, 0 as intptr);
+    }
+    if (c.kind == KIND_TEXTBOX || c.kind == KIND_MULTILINE) {
+        SendMessageRaw(c.hwnd, EM_SETEVENTMASK, 0 as uintptr, ENM_CHANGE as intptr);
+    }
+    if (c.kind == KIND_LISTBOX || c.kind == KIND_NAVIGATION || c.kind == KIND_COMBOBOX) {
+        let j: int32 = 0;
+        while (j < c.items.Count()) {
+            let item: WStr = c.items.Get(j);
+            if (c.kind == KIND_LISTBOX || c.kind == KIND_NAVIGATION) {
+                SendMessageTextRaw(c.hwnd, LB_ADDSTRING, 0 as uintptr, item);
+            } else {
+                SendMessageTextRaw(c.hwnd, CB_ADDSTRING, 0 as uintptr, item);
+            }
+            j = j + 1;
+        }
+        if (c.selected_index >= 0) {
+            if (c.kind == KIND_LISTBOX || c.kind == KIND_NAVIGATION) {
+                SendMessageRaw(c.hwnd, LB_SETCURSEL, c.selected_index as uintptr, 0 as intptr);
+            } else {
+                SendMessageRaw(c.hwnd, CB_SETCURSEL, c.selected_index as uintptr, 0 as intptr);
+            }
+        }
+    }
+}
+
+intptr DefaultWndProc(handle<Window> hwnd, int32 msg, uintptr wp, intptr lp) {
+    switch msg {
+        case WM_COMMAND: {
+            let id: int32 = CommandId(wp);
+            let code: int32 = CommandCode(wp);
+            let handler: uintptr = user.LookupCommand(user.HandleValue(hwnd), id as uint32, code as uint32);
+            if (handler != NO_HANDLER) {
+                // 处理器可声明 (int32 sender, int32 notify) 读取事件上下文；
+                // 保持零参数处理器兼容：VM 会忽略函数槽之外的实参。
+                user.InvokeHandler(handler, id, code);
+            }
+            0
+        }
+        case WM_CTLCOLORSTATIC: {
+            user.PaintControlColor(wp, lp as uintptr)
+        }
+        case WM_CTLCOLOREDIT: {
+            user.PaintControlColor(wp, lp as uintptr)
+        }
+        case WM_CTLCOLORLISTBOX: {
+            user.PaintControlColor(wp, lp as uintptr)
+        }
+        case WM_CTLCOLORBTN: {
+            user.PaintControlColor(wp, lp as uintptr)
+        }
+        case WM_ERASEBKGND: {
+            user.EraseBackground(user.HandleValue(hwnd), wp);
+            1
+        }
+        case user.WM_DESTROY: {
+            user.PostQuitMessage(0);
+            0
+        }
+        default: user.DefWindowProcW(hwnd, msg as uint32, wp, lp)
+    }
+}
+
+// C# 的 Application 静态入口。
+[local] struct Application { }
+
+impl Application {
+    Result<(), WinError> Run(Form form) {
+        return form.Run();
+    }
+
+    Result<(), WinError> RunWith(Form form, uintptr wndproc) {
+        return form.RunWith(wndproc);
+    }
+}
+
+// C# 的 MessageBox 静态入口；返回值和 MessageBoxButtons 常量按 Win32 原值。
+[local] struct MessageBox { }
+
+impl MessageBox {
+    int32 Show(WStr text, WStr caption, int32 type) {
+        MessageBoxRaw(0, text, caption, type)
+    }
+}
+

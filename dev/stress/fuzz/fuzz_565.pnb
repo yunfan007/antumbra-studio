@@ -1,0 +1,19 @@
+namespace fuzz.1906;
+Result<(), WinError> Main() {
+return
+switch
+(
+/* block */
+
+ {
+::
+{
+List
+/ ]
+* 0x10 WinError "x" + )
+. struct return
+]
+<
+List } ? <= . 
+return Ok(());
+}

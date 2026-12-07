@@ -1,0 +1,11 @@
+namespace fuzz.7216;
+Result<(), WinError> Main() {
+( handle
+{ -
+List
+== ]
+{
+w"文本"
+* try 
+return Ok(());
+}

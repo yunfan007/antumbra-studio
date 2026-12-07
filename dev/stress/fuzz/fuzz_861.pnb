@@ -1,0 +1,23 @@
+namespace fuzz.5373;
+Result<(), WinError> Main() {
+
+ null : == for
+<= /
+} Main false
+*
+continue return
+default while
+
+
+namespace
+.
+}
+Err Err "x"
+WStr
+Dictionary -1 &&
+-
+Dictionary for
+%
+
+return Ok(());
+}

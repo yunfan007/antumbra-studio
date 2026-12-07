@@ -1,0 +1,11 @@
+module Demo.Indent;
+space Demo:
+    def add(int a, int b) returns int:
+        int s = a + b;
+        return s;
+    def main() returns int:
+        int x = add(1, 2);
+        if x > 0:
+            return x;
+        else:
+            return 0;

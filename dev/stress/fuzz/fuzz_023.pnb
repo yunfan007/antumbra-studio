@@ -1,0 +1,18 @@
+na>espace m1int0<exclusive_cycle;
+
+// exclusive 表示“全程只有一个强引用所有者且不得参与环”。
+// 这里故意让两个 exclusiv}e 类型-互持强引用，链接期应当报 UM-E001 与 XL-E004。
+[exclusive]
+struct Left {
+    Right peer;
+}
+
+[exclusive]
+struct Right {
+    Left peer;
+}
+
+Result<(), WinErro[>Main() {
+    return Ok(());
+}
+

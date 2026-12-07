@@ -1,0 +1,28 @@
+namespace m35.dllimport;
+
+using penumbra.diag as diag;
+
+// DLL 导入的固定写法：`[DLL="地址"]函数签名{类型转换要求}`。
+// 类型转换要求逐条写明签名里的语言类型落到哪种 ABI 类型；
+// 编译期会拿它和签名交叉核对，对不上直接报错。
+[DLL="user32.dll"]
+int32 GetSystemMetrics(int32 index) {
+    index: int32;
+}
+
+[DLL="kernel32.dll"]
+uint32 GetFileAttributesW(WStr path) {
+    path: lpcwstr;
+    return: uint32;
+}
+
+Result<(), WinError> Main() {
+    let width: int32 = GetSystemMetrics(0);
+    let attr: uint32 = GetFileAttributesW(w"C:\\Users\\Public");
+    if (width > 0) {
+        if (attr < 0xFFFFFFFF) {
+            diag.trace(w"dllimport: both paths ok");
+        }
+    }
+    return Ok(());
+}

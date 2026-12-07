@@ -1,0 +1,24 @@
+namespace fuzz.8833;
+Result<(), WinError> Main() {
+int
+int
+: ,
+1 true
+/* block */ impl /* block */ } 1
+)
+true
+else [ ( ;
+Main *
+false -1 ]
+
+
+[
++
+null
+case
+Err
+WStr finally
+bool
+
+return Ok(());
+}

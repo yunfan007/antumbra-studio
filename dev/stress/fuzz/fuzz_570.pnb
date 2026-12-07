@@ -1,0 +1,11 @@
+namespace fuzz.3371;
+Result<(), WinError> Main() {
+let
+: // comment let
+catch continue 
+
+=
+// comment
+
+return Ok(());
+}

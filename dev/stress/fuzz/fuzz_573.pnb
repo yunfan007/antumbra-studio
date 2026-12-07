@@ -1,0 +1,17 @@
+namespace fuzz.6320;
+Result<(), WinError> Main() {
+<=
+&& uint64
+Main finally >= [
++ while
+false fn .
+int struct continue default
+List
+int for
+for
+< WinError + > case // comment ;
+fn
+[ !
+
+return Ok(());
+}

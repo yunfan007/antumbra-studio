@@ -1,0 +1,60 @@
+// 8.3：try 作为函数体最后一条语句时，正常出口也必须落在本函数末尾收尾
+module T.TryTail;
+
+space T.TryTail {
+    kind Box {
+        pub int v = 0;
+
+        def Box(int n) {
+            self.v = n;
+        }
+    }
+
+    // try 是最后一条语句：走完 try 体后从本函数返回
+    def tail_try() returns void {
+        try {
+            Box b = new Box(4);
+            print($"{b.v}");
+        } catch FormatError e {
+            print("caught");
+        }
+    }
+
+    // 哨兵：上一个函数若少了收尾，就会顺着掉进来
+    def sentinel_after_try() returns void {
+        throw new FormatError("try 的正常出口掉进了下一个函数");
+    }
+
+    // try/finally 是最后一条语句
+    def tail_finally() returns void {
+        try {
+            print("body");
+        } catch FormatError e {
+            print("caught");
+        } finally {
+            print("fin");
+        }
+    }
+
+    def sentinel_after_finally() returns void {
+        throw new FormatError("try/finally 的正常出口掉进了下一个函数");
+    }
+
+    // 对照：try 之后还有语句
+    def with_tail_stmt() returns int {
+        int got = 0;
+        try {
+            got = 6;
+        } catch FormatError e {
+            got = -1;
+        }
+        return got;
+    }
+
+    def main() returns void {
+        tail_try();
+        tail_finally();
+        assert with_tail_stmt() == 6, "try 之后的语句照常执行";
+        print("try tail ok");
+    }
+}

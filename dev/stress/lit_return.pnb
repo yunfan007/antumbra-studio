@@ -1,0 +1,7 @@
+namespace t;
+Result<(), WinError> Main() {
+    return Ok(());
+}
+int32 Bad() {
+    return 9999999999;
+}

@@ -1,0 +1,21 @@
+namespace fuzz.746;
+Result<(), WinError> Main() {
+Result else
+
+ uint64
+// comment w"文本" >
+w"文本"
+// comment
+false / 0x10 % * % "x"
+let
+?
+, +
+else WinError % true
+while
+try 0 return
+}
+Err
+w"文本" while
+try ] 
+return Ok(());
+}

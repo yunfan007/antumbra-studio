@@ -1,0 +1,24 @@
+module T.Tie;
+space T.Tie {
+    interface IA {
+        def fa() returns int;
+    }
+    interface IB {
+        def fb() returns int;
+    }
+    kind C : IA, IB {
+        def C() {
+            // 空构造
+        }
+        def fa() returns int { return 1; }
+        def fb() returns int { return 2; }
+    }
+    def f(IA x) returns int { return 1; }
+    def f(IB x) returns int { return 2; }
+    def main() returns void {
+        C c = new C();
+        int r = f(c);
+        print(r);
+    }
+}
+

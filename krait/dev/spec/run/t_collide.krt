@@ -1,0 +1,86 @@
+// 字段定位回归：两个类型有同名字段时，读写必须各归各的。
+//
+// 曾经的错法是"字段名全局唯一才认、否则按名字后缀猜"：Rec 和 Admin 都有 hash，
+// 猜错就写到 Admin 的槽、从 Rec 的槽读，表现是"构造函数里赋了值，取出来是 null"。
+// 这条用例把静态类型定位、循环变量元素类型、方法返回值类型三条路径都钉住。
+module T.Collide;
+
+space T.Collide {
+    kind Rec {
+        pub str name;
+        pub str id;
+        pub str hash;
+        pub str made;
+        pub int money;
+        pub int mode;
+
+        def Rec(str n, str i, str h, str m, int c, int md) {
+            self.name = n;
+            self.id = i;
+            self.hash = h;
+            self.made = m;
+            self.money = c;
+            self.mode = md;
+        }
+
+        def banned() returns bool {
+            return self.mode != 0;
+        }
+    }
+
+    kind Admin {
+        pub str dir;
+        pub str hash;
+        pub str status;
+
+        def Admin(str d) {
+            self.dir = d;
+            self.hash = "admin-hash";
+            self.status = "ok";
+        }
+    }
+
+    kind Book {
+        pub list<Rec> recs;
+
+        def Book() {
+            self.recs = [];
+        }
+
+        def add(Rec r) returns void {
+            self.recs.add(r);
+        }
+
+        def first() returns Rec {
+            return self.recs[0];
+        }
+    }
+
+    def parseRec(str plain) returns Rec {
+        list<str> f = Str.split(plain, "\0");
+        assert f.count == 6, "六段";
+        Rec r = new Rec(f[0], f[1], f[2], f[3], 7, 0);
+        return r;
+    }
+
+    def main() returns void {
+        Admin a = new Admin("d");
+        assert a.hash == "admin-hash", "Admin.hash 被写串了";
+
+        Rec r = parseRec("张三\0" + "1\0" + "deadbeef\0" + "2026-01-01 00:00:00\0" + "0\0" + "0");
+        assert r.hash == "deadbeef", $"Rec.hash 取出来是 {r.hash}";
+        assert r.name == "张三", "Rec.name";
+        assert r.made == "2026-01-01 00:00:00", "Rec.made";
+        assert a.hash == "admin-hash", "构造 Rec 不该动 Admin.hash";
+
+        Book b = new Book();
+        b.add(r);
+        // 循环变量的类型要从 list<Rec> 的元素类型推出来，否则又只剩"猜名字"
+        for one in b.recs {
+            assert one.hash == "deadbeef", $"循环里的 hash 是 {one.hash}";
+        }
+        // 方法返回值类型 → 字段定位
+        assert b.first().hash == "deadbeef", "first().hash";
+        assert !b.first().banned(), "banned";
+    }
+}

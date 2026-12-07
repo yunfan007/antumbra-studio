@@ -1,0 +1,133 @@
+// 规范 9.7：异步必须过的六个用例，一条一个 @test。
+// 跑法：pwsh -NoProfile -File dev\run_async.ps1
+module T.Async97;
+
+space T.Async97 {
+    async def bump(Handle at) returns Task<void> {
+        Atomic.add(at, 1);
+    }
+
+    async def slow(int ms) returns Task<void> {
+        Task.sleep(ms);
+    }
+
+    async def boom() returns Task<int> {
+        throw new FormatError("boom");
+    }
+
+    async def fail_at(int i) returns Task<int> {
+        throw new FormatError("fail");
+    }
+
+    // 9.7-1：取消后 finally 先于 CancelError 执行
+    @test
+    async def a97_cancel_finally_first() returns Task<void> {
+        str log = "";
+        try {
+            with cancel(c) {
+                c.cancel();
+                try {
+                    await slow(1);
+                } finally {
+                    log = log + "F";
+                }
+            }
+        } catch CancelError e {
+            log = log + "C";
+        }
+        assert log == "FC", "finally 必须先于 CancelError";
+    }
+
+    // 9.7-2：await 中抛的异常不被 group 吞掉
+    @test
+    async def a97_await_error_not_swallowed() returns Task<void> {
+        str got = "";
+        try {
+            group {
+                await boom();
+                got = "swallowed";
+            }
+        } catch FormatError e {
+            got = "raised";
+        }
+        assert got == "raised", "group 不能吞掉 await 的异常";
+    }
+
+    // 9.7-3：父任务失败时子任务被取消，且不产生未处理拒绝
+    @test
+    async def a97_parent_fail_cancels_children() returns Task<void> {
+        Handle at = Atomic.new(0);
+        str got = "";
+        try {
+            group {
+                spawn bump(at);
+                spawn bump(at);
+                throw new FormatError("parent");
+            }
+        } catch FormatError e {
+            got = "caught";
+        }
+        assert got == "caught", "父任务失败要抛给块外";
+        assert Atomic.get(at) == 0, "父任务失败后子任务不能跑";
+    }
+
+    // 9.7-4：timeout 到期后块内句柄全部关闭（子任务被取消、不再执行）
+    @test
+    async def a97_timeout_closes_block() returns Task<void> {
+        Handle at = Atomic.new(0);
+        str got = "";
+        try {
+            with timeout(2ms) {
+                group {
+                    spawn bump(at);
+                    await slow(6);
+                }
+            }
+        } catch TimeoutError e {
+            got = "timeout";
+        }
+        assert got == "timeout", "超时要抛 TimeoutError";
+        assert Atomic.get(at) == 0, "超时后块内子任务要全部取消";
+    }
+
+    // 9.7-5：group 内 100 个子任务的异常聚合不丢计数（causes 8 + suppressed 91）
+    @test
+    async def a97_hundred_aggregation() returns Task<void> {
+        int causes = -1;
+        int suppressed = -1;
+        try {
+            group {
+                int i = 0;
+                while i < 100 {
+                    spawn fail_at(i);
+                    i = i + 1;
+                }
+            }
+        } catch FormatError e {
+            causes = e.causes.count;
+            suppressed = e.suppressed_count;
+        }
+        assert causes == 8, "causes 上限是 8";
+        assert suppressed == 91, "剩下 91 条进 suppressed_count";
+    }
+
+    // 9.7-6：嵌套 group 的取消顺序由内向外
+    @test
+    async def a97_nested_group_inner_first() returns Task<void> {
+        str log = "";
+        try {
+            group {
+                try {
+                    group {
+                        await boom();
+                    }
+                } finally {
+                    log = log + "i";
+                }
+            }
+        } catch FormatError e {
+            log = log + "o";
+        }
+        assert log == "io", "内层先收尾，外层后收尾";
+    }
+}

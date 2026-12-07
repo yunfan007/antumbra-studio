@@ -1,0 +1,28 @@
+// 21.5 门禁第五关的第三项：1 GB 文件读写基准（dev\bench.ps1 调它）。
+// 64 次写 + 64 次读，每次 16 MiB（BCL 的 Io.write_all / Io.read_all 是整块收发）。
+module Bench.Io;
+
+space Bench.Io {
+    def main() returns void {
+        str s = "x";
+        int i = 0;
+        while i < 24 {
+            s = s + s;
+            i = i + 1;
+        }
+        str p = Path.join(Env.get("TEMP"), "krait_bench_io.bin");
+        int k = 0;
+        while k < 64 {
+            Io.write_all(p, s);
+            k = k + 1;
+        }
+        k = 0;
+        int total = 0;
+        while k < 64 {
+            str t = Io.read_all(p);
+            total = total + t.count;
+            k = k + 1;
+        }
+        print($"io bytes {total}");
+    }
+}

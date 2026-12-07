@@ -1,0 +1,9 @@
+namespace fuzz.6681;
+Result<(), WinError> Main() {
+
+ Result
+catch
+"x"
+Result 
+return Ok(());
+}

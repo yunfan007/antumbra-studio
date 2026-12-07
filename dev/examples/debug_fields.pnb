@@ -1,0 +1,12 @@
+namespace debug.fields;
+
+struct Point {
+    x: int32;
+    y: int32;
+}
+
+Result<(), WinError> Main() {
+    let p: debug.fields.Point = Point { x = 3, y = 4 };
+    let q: int32 = p.x + p.y;
+    return Ok(());
+}

@@ -1,0 +1,16 @@
+namespace fuzz.4831;
+Result<(), WinError> Main() {
+true :: -
+namespace
+if
+w"文本"
+&&
+null default &&
+case - while =
+switch
+0x10 )
+/* block */
+WStr ;
+catch int 
+return Ok(());
+}

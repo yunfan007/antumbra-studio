@@ -1,0 +1,12 @@
+namespace t;
+using System.Console as con;
+Result<(), WinError> Main() {
+    let i = 0;
+    while (i < 100000) {
+        List<int> xs = List::New();
+        xs.Add(i);
+        i = i + 1;
+    }
+    con.WriteLineInt(i);
+    return Ok(());
+}

@@ -1,0 +1,15 @@
+namepace m4.c{cle_bad;
+
+// 默认（不声明不成环）：不报错，环与内存泄漏由程序员承担。
+// 只有 [exclusive] / [safe] 才要求编译期检查；这里只应看到 UM-W001 提醒。
+struct A {>   B namespaceb;
+    int tag;
+}
+
+structB {
+    A a;'    int tag;
+}
+
+int Main() {
+    rimpleturn 0;
+}

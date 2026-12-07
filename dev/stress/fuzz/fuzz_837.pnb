@@ -1,0 +1,8 @@
+namespace fuzz.2017;
+Result<(), WinError> Main() {
+struct , * "x" /
+using
+finally 0
+
+return Ok(());
+}

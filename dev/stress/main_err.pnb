@@ -1,0 +1,4 @@
+namespace t;
+Result<(), WinError> Main() {
+    return Err(WinError { code = 42 });
+}

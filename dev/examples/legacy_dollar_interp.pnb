@@ -1,0 +1,11 @@
+namespace legacy.interp;
+
+// 负例（规范 17.8）：美元插值已取消，只保留反引号模板串。
+// 期望：退出码 1，词法诊断 PN-L001，提示改用反引号写法。
+using penumbra.diag as diag;
+
+int Main() {
+    let n: int32 = 2;
+    diag.trace($"n={n}");
+    return 0;
+}

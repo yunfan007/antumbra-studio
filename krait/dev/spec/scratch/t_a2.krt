@@ -1,0 +1,6 @@
+module T.A2;
+space T.A2 {
+    def main() returns void {
+        deinit(self) { }
+    }
+}

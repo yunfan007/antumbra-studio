@@ -1,0 +1,54 @@
+namespace demo.ncom;
+
+using win.com as com;
+
+// 原生后端的 COM 覆盖：`com` 投影在 <base>.com.c 里实现真实 COM，
+// CLSID_Demo 与解释器注册的进程内测试对象是同一个（槽 3：BSTR 回声、BOOL 计数、
+// 整数求和，单参数时翻倍）。
+
+Result<int32, WinError> InvokeSum(uint32 a, uint32 b, uint32 c, uint32 d) {
+    com.CoInitializeEx()?;
+    let obj: handle<Unknown> = com.CoCreateInstance(com.CLSID_Demo, com.IID_Unknown)?;
+    let sum: uint32 = com.Invoke4(move obj, 3, a, b, c, d)?;
+    return Ok(sum as int32);
+}
+
+// 单个整数实参按“求和后翻倍”返回。
+Result<int32, WinError> InvokeDouble(uint32 v) {
+    com.CoInitializeEx()?;
+    let obj: handle<Unknown> = com.CoCreateInstance(com.CLSID_Demo, com.IID_Demo)?;
+    let r: uint32 = com.Invoke(move obj, 3, v)?;
+    return Ok(r as int32);
+}
+
+// BSTR 封送：回声。
+Result<WStr, WinError> Echo(WStr text) {
+    com.CoInitializeEx()?;
+    let obj: handle<Unknown> = com.CoCreateInstance(com.CLSID_Demo, com.IID_Unknown)?;
+    let echoed: WStr = com.InvokeWStr(move obj, 3, text)?;
+    return Ok(move echoed);
+}
+
+// VT_BOOL 封送。
+Result<bool, WinError> Flag(bool v) {
+    com.CoInitializeEx()?;
+    let obj: handle<Unknown> = com.CoCreateInstance(com.CLSID_Demo, com.IID_Unknown)?;
+    let r: bool = com.InvokeBool(move obj, 3, v)?;
+    return Ok(r);
+}
+
+// QueryInterface + RefCount：两次独立引用应看到计数 2。
+Result<int32, WinError> RefCounted() {
+    com.CoInitializeEx()?;
+    let a: handle<Unknown> = com.CoCreateInstance(com.CLSID_Demo, com.IID_Unknown)?;
+    let b: handle<Unknown> = com.QueryInterface(move a, com.IID_Demo)?;
+    let n: uint32 = com.RefCount(move b);
+    return Ok(n as int32);
+}
+
+// 错误路径：按 ProgID 创建一个不存在的对象，Err 里带 HRESULT。
+Result<int32, WinError> BadProgID() {
+    com.CoInitializeEx()?;
+    let obj: handle<Unknown> = com.CoCreateInstanceFromProgID(w"Penumbra.No.Such.Class")?;
+    return Ok(1);
+}

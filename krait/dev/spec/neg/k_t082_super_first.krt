@@ -1,0 +1,17 @@
+module T.SuperFirst;
+space T.SuperFirst {
+    kind A {
+        def A(int x) {
+            print(x);
+        }
+    }
+    kind B : A {
+        def B(int x) {
+            print(x);
+            super.init(x);
+        }
+    }
+    def main() returns void {
+        B b = new B(1);
+    }
+}

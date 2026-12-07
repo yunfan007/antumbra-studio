@@ -1,0 +1,4 @@
+def main() returns void {
+    str? s = null;
+    print(s.length);
+}

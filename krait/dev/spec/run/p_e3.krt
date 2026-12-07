@@ -1,0 +1,10 @@
+space D {
+    kind B : Error {
+        def B() { }
+        def message() returns str { return "b"; }
+    }
+    def main() returns void {
+        try { throw new B(); }
+        catch B e { print(e.message()); }
+    }
+}

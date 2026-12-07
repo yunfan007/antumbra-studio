@@ -1,0 +1,17 @@
+namespace tests.abiexport;
+
+int32 Add(int32 a, int32 b) {
+    a + b
+}
+
+float64 Mul(float64 a, float64 b) {
+    a * b
+}
+
+WStr Greet(WStr name) {
+    name
+}
+
+Result<(), WinError> Main() {
+    return Ok(());
+}

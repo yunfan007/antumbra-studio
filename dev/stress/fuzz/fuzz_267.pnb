@@ -1,0 +1,15 @@
+namespace fuzz.5488;
+Result<(), WinError> Main() {
+
+
+null Err {
+. )
+break
+<=
+>= Result
+0x10 true ; impl impl
+.
+w"文本"
+
+return Ok(());
+}

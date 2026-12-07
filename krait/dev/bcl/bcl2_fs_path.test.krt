@@ -1,0 +1,93 @@
+// BCL 第二批：Fs / Path 组。临时目录用 pid 区分，跑完自己清掉。
+module T.Bcl2Fs;
+
+space T.Bcl2Fs {
+    // 每个用例自己造一个干净的临时目录，别互相踩。
+    def sandbox(str tag) returns str {
+        str p = Path.join(Fs.temp_dir(), "krait-bcl2-" + Str.from_int(Os.pid()) + "-" + tag);
+        if Fs.exists(p) {
+            Fs.remove_dir_all(p);
+        }
+        Fs.mkdir_all(p);
+        return p;
+    }
+
+    @test
+    def bcl2_fs_query() returns void {
+        str dir = sandbox("q");
+        assert Fs.exists(dir), "刚建的目录要存在";
+        assert Fs.is_dir(dir), "目录 is_dir 为真";
+        assert !Fs.is_file(dir), "目录 is_file 为假";
+        assert !Fs.exists(Path.join(dir, "nope.txt")), "不存在的文件 exists 为假";
+        Fs.remove_dir_all(dir);
+    }
+
+    @test
+    def bcl2_fs_mkdir_remove() returns void {
+        str dir = sandbox("m");
+        str deep = Path.join(dir, "a\\b\\c");
+        Fs.mkdir_all(deep);
+        assert Fs.is_dir(deep), "mkdir_all 建多级";
+        str f = Path.join(dir, "x.txt");
+        Io.write_all(f, "hi");
+        assert Fs.is_file(f), "文件确实落盘";
+        Fs.remove(f);
+        assert !Fs.exists(f), "remove 删掉文件";
+        Fs.remove_dir_all(dir);
+        assert !Fs.exists(dir), "remove_dir_all 删掉整棵树";
+    }
+
+    @test
+    def bcl2_fs_copy_rename() returns void {
+        str dir = sandbox("c");
+        str a = Path.join(dir, "a.txt");
+        str b = Path.join(dir, "b.txt");
+        Io.write_all(a, "abc");
+        Fs.copy(a, b);
+        assert Fs.size(b) == 3, "copy 出来的内容一样长";
+        assert Fs.exists(a), "copy 不动源文件";
+        str c = Path.join(dir, "c.txt");
+        Fs.rename(b, c);
+        assert !Fs.exists(b), "rename 之后旧名没了";
+        assert Fs.exists(c), "rename 之后新名在";
+        Fs.remove_dir_all(dir);
+    }
+
+    @test
+    def bcl2_fs_meta() returns void {
+        str dir = sandbox("meta");
+        str f = Path.join(dir, "s.txt");
+        Io.write_all(f, "abcd");
+        assert Fs.size(f) == 4, "size 给字节数";
+        assert Io.size(f) == 4, "Io.size 同一口径";
+        assert Fs.modified(f) > 0, "modified 给毫秒时间戳";
+        assert Fs.temp_dir().count > 0, "temp_dir 非空";
+        assert Fs.cwd().count > 0, "cwd 非空";
+        Fs.remove_dir_all(dir);
+    }
+
+    @test
+    def bcl2_path_parts() returns void {
+        assert Path.dirname("C:/x/y.txt") == "C:/x", "dirname 去文件名";
+        assert Path.basename("C:/x/y.txt") == "y.txt", "basename 取文件名";
+        assert Path.ext("y.tar.gz") == "gz", "ext 只看最后一段";
+        assert Path.stem("y.tar.gz") == "y.tar", "stem 去掉最后一段扩展名";
+        assert Path.ext("noext") == "", "没有扩展名给空串";
+        assert Path.sep().count == 1, "分隔符是一个字符";
+    }
+
+    @test
+    def bcl2_path_abs() returns void {
+        assert Path.is_abs("C:/x"), "盘符开头算绝对";
+        assert !Path.is_abs("x/y"), "相对路径不算绝对";
+        assert Path.is_abs(Path.absolute("x/y")), "absolute 出来的必是绝对路径";
+        assert Str.contains(Path.absolute("x/y"), "x"), "absolute 保留相对部分";
+    }
+
+    @test
+    def bcl2_path_with_ext() returns void {
+        assert Path.with_ext("a.txt", "md") == "a.md", "换扩展名";
+        assert Path.with_ext("a.txt", ".md") == "a.md", "带点的写法也认";
+        assert Path.with_ext("a.txt", "") == "a", "给空串就去掉扩展名";
+    }
+}

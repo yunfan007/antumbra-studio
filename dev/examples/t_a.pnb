@@ -1,0 +1,4 @@
+namespace t.probe;
+Result<(), WinError> Main() {
+    return Ok(());
+}

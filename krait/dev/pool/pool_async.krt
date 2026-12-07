@@ -1,0 +1,22 @@
+// 9.5：线程池的验收入口。两个任务各算一段纯计算，参数/返回值都是可搬的值，
+// 没有全局、没有对象——这是线程池承诺能并行的那一类。
+// 跑法：kc run dev\pool\pool_async.krt --async-threads 2
+module Pool.Async;
+
+async def work(int n) returns Task<int> {
+    int s = 0
+    int i = 0
+    while i < n {
+        s = s + i
+        i = i + 1
+    }
+    return s
+}
+
+async def main() returns Task<void> {
+    Task<int> a = work(900000)
+    Task<int> b = work(900000)
+    int x = await a
+    int y = await b
+    print(x + y)
+}

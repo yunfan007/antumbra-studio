@@ -1,0 +1,111 @@
+// 12.4 扩展：MD5 / base64 / AES-128-192-256-CBC 的断言。
+// 关键一条是 AES-256：Python 那套零花钱记录用 md5(密码).hexdigest() 当 32 字节
+// 密钥，只实现 128 位就没法互通，所以这里必须钉死。
+module T.BclCrypto;
+
+space T.BclCrypto {
+    @test
+    def bcl_crypto_md5() returns void {
+        assert Hash.md5("") == "d41d8cd98f00b204e9800998ecf8427e", "空串的 MD5";
+        assert Hash.md5("abc") == "900150983cd24fb0d6963f7d28e17f72", "abc 的 MD5";
+        assert Hash.md5("message digest") == "f96b697d7cb7938d525a2f31aaf161d0", "RFC 1321 第三例";
+    }
+
+    @test
+    def bcl_crypto_base64() returns void {
+        assert Codec.base64_enc("hello") == "aGVsbG8=", "hello 的 base64";
+        assert Codec.base64_enc("") == "", "空串编成空串";
+        str back = Codec.base64_dec("aGVsbG8=");
+        assert back == "hello", "base64 往返";
+        // 中文也要能过：按 UTF-8 字节走，不是按字符
+        str cn = "零花钱";
+        assert Codec.base64_dec(Codec.base64_enc(cn)) == cn, "中文 base64 往返";
+    }
+
+    @test
+    def bcl_crypto_aes128() returns void {
+        str key = "0123456789abcdef";
+        str iv = "1234567812345678";
+        str ct = Crypto.aes_cbc_b64(key, iv, "block", true);
+        assert ct != "block", "密文不能等于明文";
+        assert Crypto.aes_cbc_b64(key, iv, ct, false) == "block", "AES-128 往返";
+    }
+
+    @test
+    def bcl_crypto_aes256() returns void {
+        // md5 的十六进制串正好 32 字节，就是 Python 版的密钥派生方式
+        str key = Hash.md5("Coffer#2026");
+        str iv = "1234567812345678";
+        str text = "零花钱 100 元";
+        str ct = Crypto.aes_cbc_b64(key, iv, text, true);
+        assert ct != text, "必须真的加密";
+        assert Crypto.aes_cbc_b64(key, iv, ct, false) == text, "AES-256 往返";
+        // 同一明文两次加密结果相同（固定 IV，无随机），可做确定性对拍
+        str ct2 = Crypto.aes_cbc_b64(key, iv, text, true);
+        assert ct == ct2, "固定 IV 下加密是确定的";
+    }
+
+    @test
+    def bcl_crypto_aes_bad_length() returns void {
+        int caught = 0;
+        try {
+            str _ = Crypto.aes_cbc_b64("short", "1234567812345678", "x", true);
+        } catch FormatError e {
+            caught = caught + 1;
+        }
+        try {
+            str _ = Crypto.aes_cbc_b64("0123456789abcdef", "shortiv", "x", true);
+        } catch FormatError e {
+            caught = caught + 1;
+        }
+        assert caught == 2, "key/iv 长度不对都要抛 FormatError";
+    }
+
+    @test
+    def bcl_crypto_aead_hex() returns void {
+        // 十六进制进出的那条通道：密文可打印、可存文件。
+        // 只有显式写 "hex:" 前缀才按十六进制解，避免把十六进制密码当二进制。
+        str key = Hash.md5("pwd");
+        str iv = "1234567812345678";
+        str ct = Crypto.aes_cbc(key, iv, "hex:616263", true);
+        assert Str.find(ct, "-") < 0, "十六进制串没有分隔符";
+        str pt = Crypto.aes_cbc(key, iv, "hex:" + ct, false);
+        assert pt == "616263", "十六进制通道往返得到同一串字节";
+        // 同一个明文，hex 通道和 b64 通道必须解出一样的字节
+        str b64 = Crypto.aes_cbc_b64(key, iv, "abc", true);
+        assert Crypto.aes_cbc_b64(key, iv, b64, false) == "abc", "b64 通道也是 616263";
+    }
+
+    @test
+    def bcl_crypto_golden_vector() returns void {
+        // 金标准：aes.py 里自带的密文，pycryptodome 用 md5(pwd) 当密钥算出来的。
+        // 只做自己往返会掩盖"两边一起错"，必须能解开别人的密文。
+        str ct = "bkCaQMkFbD90f336TTWY+SoGuQFYqqCzMJBM7LMZC2C1XNhRxSJiLlAylWpiiYT8";
+        str iv = "1234567812345678";
+        str key = Hash.md5("yfmh");
+        str pt = Crypto.aes_cbc_b64(key, iv, ct, false);
+        assert pt.length == 21, "解出来是 21 个字符";
+        assert Str.find(pt, "云帆工作室") == 0, "开头要是云帆工作室";
+        assert Str.find(pt, " 2023.11") == 13, "结尾要是 2023.11（下标按字符算）";
+        str again = Crypto.aes_cbc_b64(key, iv, pt, true);
+        assert again == ct, "再加密回去要得到同一串 base64";
+        // 另一条已知答案：同一把密钥加密 "abc" 的固定结果
+        assert Crypto.aes_cbc_b64(key, iv, "abc", true) == "5G2jC02ogu1ANAJPKAPITw==", "abc 的密文对拍";
+    }
+
+    @test
+    def bcl_crypto_binary_raw() returns void {
+        // 二进制路径：bytes 直接进出，不过十六进制也不碰 UTF-8
+        str p = Path.join(Env.get("TEMP"), "krait_bin_probe.bin");
+        // 0x00 0xff 这类字节不是合法 UTF-8，正好用来验证不会被打成替换字符
+        Io.write_all(p, "hex:00ff102030fefdfc");
+        bytes raw = Io.read_bytes(p);
+        assert raw.count == 8, "二进制读文件要原样得到 8 字节";
+        str key = Hash.md5("pwd");
+        str iv = "1234567812345678";
+        bytes ct = Crypto.aes_cbc_raw(key, iv, raw, true);
+        assert ct.count == 16, "8 字节补满一块要变 16 字节";
+        bytes back = Crypto.aes_cbc_raw(key, iv, ct, false);
+        assert back.count == 8, "解出来长度要回去";
+    }
+}

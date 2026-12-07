@@ -1,0 +1,15 @@
+namespace fuzz.8427;
+Result<(), WinError> Main() {
+: 1 finally
+using &&
+1
+using 
+
+let /* block */ Ok
+WStr
+
+ } Err finally uint64
+?
+switch ( struct && 
+return Ok(());
+}

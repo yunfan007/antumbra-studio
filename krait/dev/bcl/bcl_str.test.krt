@@ -1,0 +1,25 @@
+// 12.4：Str 五个函数的正常/边界断言。
+module T.BclStr;
+
+space T.BclStr {
+    @test
+    def bcl_str_normal() returns void {
+        list<str> xs = Str.split("a,b,c", ",");
+        assert xs.count == 3, "split 出三段";
+        assert Str.find("hello", "ll") == 2, "find 返回下标";
+        assert Str.replace("a-b-c", "-", "+") == "a+b+c", "replace 全替换";
+        assert Str.trim("  hi  ") == "hi", "trim 去掉两头空白";
+        assert Str.format("{}+{}={}", 1, 2, 3) == "1+2=3", "format 按顺序取";
+        assert Str.format("{1}-{0}", "b", "a") == "a-b", "format 支持下标";
+    }
+
+    @test
+    def bcl_str_boundary() returns void {
+        assert Str.split("", ",").count == 1, "空串切成一段空串";
+        assert Str.split("abc", "").count == 3, "空分隔符按字符切";
+        assert Str.find("abc", "z") == -1, "找不到给 -1，不抛";
+        assert Str.trim("") == "", "空串 trim 还是空";
+        assert Str.replace("aaa", "a", "") == "", "替换成空串";
+        assert Str.format("no placeholders") == "no placeholders", "没有占位符就原样";
+    }
+}

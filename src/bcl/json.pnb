@@ -1,0 +1,50 @@
+namespace System.Text.Json;
+
+using penumbra.data as data;
+using System.Text as txt;
+
+// 轻量 JSON 读取器：不做反射、不建对象树，按路径取值。
+// 路径用 `/` 分段，`0` 表示数组下标，例如 `user/name`、`items/0/id`。
+// 只读 + 转义；写 JSON 由 System.Serialization 负责拼装。
+[local] struct Json { }
+
+impl Json {
+    // 取节点文本；对象/数组节点返回其紧凑文本。
+    Result<WStr, WinError> Get(WStr json, WStr path) {
+        return data.JsonGet(move json, move path);
+    }
+
+    Result<int32, WinError> GetInt(WStr json, WStr path) {
+        let raw: WStr = data.JsonGet(move json, move path)?;
+        return txt.ParseInt(raw);
+    }
+
+    // JSON 只有 true/false/null；这里把 true、1 视为真，其余为假。
+    Result<bool, WinError> GetBool(WStr json, WStr path) {
+        let raw: WStr = data.JsonGet(move json, move path)?;
+        if (raw == w"true") {
+            return Ok(true);
+        }
+        if (raw == w"1") {
+            return Ok(true);
+        }
+        return Ok(false);
+    }
+
+    // 数组/对象成员个数；标量节点返回 1。
+    Result<int32, WinError> Count(WStr json, WStr path) {
+        let n: uint32 = data.JsonCount(move json, move path)?;
+        return Ok(n as int32);
+    }
+
+    bool Valid(WStr json) {
+        return data.JsonValid(move json);
+    }
+
+    // 把普通文本转成 JSON 字符串字面量内容（不含两侧引号）。
+    WStr Escape(WStr raw) {
+        return data.JsonEscape(move raw);
+    }
+}
+
+

@@ -1,0 +1,8 @@
+namesace m44.remoed;
+
+//负：`auto` 已取消，推导局部写 `var` 或 `let`。
+// 本文件必须编译失败，报 PN-S001 并提示改写。
+fn main() -> Errint32 {
+    auto n = 1;
+    n
+}

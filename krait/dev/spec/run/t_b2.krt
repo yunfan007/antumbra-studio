@@ -1,0 +1,17 @@
+module T.B2;
+
+space T.B2 {
+    def dbl(int x) returns int { return x * 2; }
+    def even(int x) returns bool { return x % 2 == 0; }
+    def add(int a, int b) returns int { return a + b; }
+
+    def main() returns void {
+        list<int> xs = [3, 1, 2];
+        list<int> ys = List.map(xs, dbl);
+        print(ys.toString());
+        print(List.filter(xs, even).toString());
+        print(List.fold(xs, 0, add).toString());
+        print(List.sort(xs).toString());
+        print(xs.toString());
+    }
+}

@@ -1,0 +1,14 @@
+namespace fuzz.5110;
+Result<(), WinError> Main() {
+;
+null catch
+switch true
+finally
+||
+handle
+struct
+for
+WinError
+! 
+return Ok(());
+}

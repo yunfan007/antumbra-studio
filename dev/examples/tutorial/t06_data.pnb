@@ -1,0 +1,40 @@
+namespace tutorial.t06;
+
+using penumbra.diag as diag;
+
+struct Point {
+    x: int32,
+    y: int32,
+}
+
+impl Point {
+    fn New(x: int32, y: int32) -> Point { Point { x = x, y = y } }
+
+    fn Dist2(self: Point) -> int32 {
+        self.x * self.x + self.y * self.y
+    }
+}
+
+enum Shape {
+    Circle(float r);
+    Rect(float w, float h);
+}
+
+fn area(s: Shape) -> float {
+    switch s {
+        case Shape::Circle(r): 3.1416 * r * r
+        case Shape::Rect(w, h): w * h
+        default: 0.0
+    }
+}
+
+fn Main() -> Result<(), WinError> {
+    let p: tutorial.t06.Point = Point::New(3, 4);
+    diag.trace(`点 (${p.x}, ${p.y}) 到原点距离的平方 ${p.Dist2()}`);
+
+    let c: tutorial.t06.Shape = Shape::Circle(2.0);
+    let r: tutorial.t06.Shape = Shape::Rect(3.0, 4.0);
+    diag.trace(`圆面积 ${area(c)}，矩形面积 ${area(r)}`);
+
+    return Ok(());
+}

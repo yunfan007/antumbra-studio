@@ -1,0 +1,18 @@
+// K-T070：被局部函数按引用捕获的变量，之后在外层不能再赋值
+module T.F070;
+
+space T.F070 {
+    def run() returns void {
+        int n = 0;
+        def tick() returns void {
+            n = n + 1;
+        }
+        tick();
+        n = 5;
+        print($"n={n}");
+    }
+
+    def main() returns void {
+        run();
+    }
+}

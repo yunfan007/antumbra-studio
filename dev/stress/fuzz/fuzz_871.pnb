@@ -1,0 +1,8 @@
+namespace fuzz.8378;
+Result<(), WinError> Main() {
+,
+using null 0x10 %
+else
+default { { || 
+return Ok(());
+}

@@ -1,0 +1,16 @@
+namespace fuzz.9414;
+Result<(), WinError> Main() {
+Result for . 
+
+[
+] Main
+&&
+Err
+
+ return /* block */
+try Result ,
+/
+== / true >
+
+return Ok(());
+}

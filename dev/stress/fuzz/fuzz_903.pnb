@@ -1,0 +1,12 @@
+namespace fuzz.5082;
+Result<(), WinError> Main() {
+- =
+break
+{ *
+-
+uint64 Ok WStr . while
+Main
+]
+> 
+return Ok(());
+}

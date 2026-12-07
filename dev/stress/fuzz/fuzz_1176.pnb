@@ -1,0 +1,19 @@
+namespace fuzz.1176;
+Result(<
+Dictionary
+==("x"-1Listint
+nullintreturnuint64+-1{Err
+// comment=!int+?Err=<=caseDictionaryuint64/* block */1let
+ifreturn]w"文本"WinError// commentlet*(!.try*fn"x"Result||*?// comment&&=intswitchimpl?==ResultList0*>switch-1switch{)returntrue
+break::namespaceMaincontinue==// commentfinallyOkErrbreak.!implOk,Ok*switchletcasedefault%impl>=false[let>=else+;)false1::/* block */Mainnull// comment*trybool+switch.catch0x10Main::bool}1// commentswitchErrswitchboolcasestruct}Err0,casewhilefalse"x"false
+let/* block */;let0x10[,returnelse(structWStrelseWStr||intfnimplResult-1forWStrMain(||Main}!Errlet<=/WinError||0x10fortruenullint
+,elseResultdefaultstruct!elsenull&&catch::-1fn{structhandle!<Err%implMainbool)>else,bool0x10!<List}while
+%OknullListMainfnboolDictionaryDictionary/* block */defaultDictionaryint%WinErrorif==,:::nullreturn==?="x"uint64fnnull==(==>continuefor
+
+usingWStr(;returncontinue/* block */-1WinErrorint(// comment<breakuint64-1%,/?w"文本"[&&}WStrfalseuint64>WStr=--catchbreakResultcatch<Err||-1(handleintuint64[?>=<%impl
+{<=break// comment.%
+-10Dictionarydefault=continueOkWStr<=0WinError&&
+true[1struct!usingErr
+.[-nullfalsestruct[Dictionarycontinue// commentfor-1)
+)Listfn+WinErrorOk!fn&&finally1null.
+switch

@@ -1,0 +1,58 @@
+// 4.4 用户泛型：kind 可以带形参，实例化写 Box<int>。
+// 运行期擦除：形参在 kind 体内按“待定”放行，具体类型由实例化处决定。
+module T.Generics;
+
+kind Box<T> {
+    T item;
+
+    def Box(T v) {
+        self.item = v;
+    }
+
+    def Get() returns T {
+        return self.item;
+    }
+}
+
+kind Pair<K, V> {
+    K first;
+    V second;
+
+    def Pair(K a, V b) {
+        self.first = a;
+        self.second = b;
+    }
+}
+
+kind Bag<T> {
+    list<T> items = [];
+
+    def Bag() { }
+
+    def Put(T x) returns void {
+        self.items.add(x);
+    }
+
+    def At(int i) returns T {
+        return self.items[i];
+    }
+
+    def Size() returns int {
+        return self.items.count;
+    }
+}
+
+def main() returns void {
+    Box<int> b = new Box(5);
+    print(b.Get());
+    Pair<str, int> p = new Pair("k", 7);
+    print(p.first);
+    print(p.second);
+    Bag<int> g = new Bag();
+    g.Put(11);
+    g.Put(22);
+    print(g.Size());
+    print(g.At(1));
+    Box<Box<int>> bb = new Box(b);
+    print(bb.Get().Get());
+}

@@ -1,0 +1,16 @@
+namespace fuzz.8600;
+Result<(), WinError> Main() {
+/* block */
+&&
++
+if
+=
+case if
+false =
+-1 null using /
+, handle
+w"文本" finally
+default
+
+return Ok(());
+}

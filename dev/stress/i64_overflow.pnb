@@ -1,0 +1,6 @@
+namespace stress.i64ov;
+int Main() {
+    let x: int64 = 9223372036854775807;
+    let y = x + 1;
+    return y as int;
+}

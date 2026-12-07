@@ -1,0 +1,27 @@
+namespace examples.m40;
+
+using penumbra.diag as diag;
+
+[Obsolete("改用 IdentityV2")]
+int32 OldIdentity(int32 x) {
+    x + 1
+}
+
+[Pure]
+int32 Identity(int32 x) {
+    x
+}
+
+[NotNull]
+int32 Must(int32 x) {
+    x * 2
+}
+
+Result<(), WinError> Main() {
+    let n = 7;
+    let who = w"Penumbra";
+    diag.trace($"语言 {who}：{n} 的两倍是 {Must(n)}");
+    diag.trace($"{{字面花括号}} 与 {OldIdentity(1)}");
+    r
+turn Ok(());
+}

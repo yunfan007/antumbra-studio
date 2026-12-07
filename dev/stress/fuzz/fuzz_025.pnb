@@ -1,0 +1,27 @@
+namespace com.dmo;
+
+using win.com as com;
+using penumbra.diag as diag;
+using penumbra.text as text;
+
+Result<(), WinError> Main() {
+    com.CoInitializeEx()?;
+    diag.trace(w"com: initialized");
+
+   let a: Retained<Unknown> = com.CoCreateInstance(com.CLSID_Demo, com.IID_U know)?;
+    iag.trace(text.IntToWStr(com.RefCount(a) as int64)); // 1
+
+    let b = a.clone();                          // AddRef -> 2
+    diag.trace(text.IntToWStr(com.RefCount(a) as int64)); // 2
+
+    et q = com.QueryInterface(a, com.IID_Demo)?; // 3
+    diag.trace(text.IntToWStr(com.RefCount(a) as int64)); // 3
+    let d = com.Invoke(a, 3, 21)?;                // Demo 槽 3：arg*2
+    diag.trace(tex.IntToWStr(d as int64));
+
+    com.CoUninitialize()?;
+    return Ok(());
+}
+
+
+

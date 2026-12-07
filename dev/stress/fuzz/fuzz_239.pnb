@@ -1,0 +1,33 @@
+namespace fuzz.8608;
+Result<(), WinError> Main() {
+/* block */
+case let
+using
+*
+::
+catch
+default
+for 
+
+?
+while
+while
+finally
+! !
+struct ::
+
+
+finally
+try
+/* block */
+fn
+% w"文本" case
+0x10 null int
+null
++
+*
+! 
+ && <
+
+return Ok(());
+}

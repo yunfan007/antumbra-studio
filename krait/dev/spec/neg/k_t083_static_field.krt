@@ -1,0 +1,12 @@
+space S {
+    static kind P {
+        pub int x = 0;
+        def s() returns int {
+            return 7;
+        }
+    }
+    def main() returns void {
+        print($"P.s()={P.s()}");
+        print($"P.x={P.x}");
+    }
+}

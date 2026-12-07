@@ -1,0 +1,21 @@
+namespace fuzz.8890;
+Result<(), WinError> Main() {
+*
+List
+Ok struct
+WinError
+&& null
+} -
+bool int Main
+- struct switch .
+
+ namespace >=
+
+
+Ok
+w"文本"
+%
+::
+< 
+return Ok(());
+}

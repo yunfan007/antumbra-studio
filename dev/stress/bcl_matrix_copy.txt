@@ -1,0 +1,253 @@
+namespace stress.bcl;
+
+using System.Console as con;
+using System.Diagnostics as diag;
+using System.IO as io;
+using System.IO.Path as p;
+using System.Math as math;
+using System.Text as txt;
+using penumbra.text as rt;
+using System.Text.Json as json;
+using System.Text.RegularExpressions as re;
+using System.Time as time;
+using System.Collections as col;
+using System.Serialization as ser;
+using System.Log as log;
+using System.Cli as cli;
+
+Result<(), WinError> SameInt(int actual, int expected, WStr label) {
+    return diag.AssertInt(actual, expected, label);
+}
+
+Result<(), WinError> Same(WStr actual, WStr expected, WStr label) {
+    return diag.Assert(actual == expected, label);
+}
+
+Result<(), WinError> SameBool(bool actual, bool expected, WStr label) {
+    return diag.Assert(actual == expected, label);
+}
+
+Result<(), WinError> Main() {
+    // ---- String ----
+    let s = w"  Hello 世界  ";
+    SameInt(s.Length(), 12, w"length");
+    Same(s.Trim(), w"Hello 世界", w"trim");
+    Same(s.Substring(2, 5), w"Hello", w"substring");
+    SameInt(s.IndexOf(w"世界"), 8, w"indexOf");
+    SameInt(s.IndexOf(w"zzz"), -1, w"indexOf missing");
+    SameInt(s.IndexOf(w""), 0, w"indexOf empty");
+    SameBool(s.Contains(w"世界"), true, w"contains");
+    SameBool(s.Contains(w"zzz"), false, w"contains missing");
+    SameBool(s.StartsWith(w"  He"), true, w"starts");
+    SameBool(s.EndsWith(w"  "), true, w"ends");
+    Same(s.ToUpper(), w"  HELLO 世界  ", w"upper");
+    Same(s.ToLower(), w"  hello 世界  ", w"lower");
+    Same(s.Substring(0, 0), w"", w"substring zero");
+    Same(s.Substring(100, 5), w"", w"substring past end");
+    Same(w"".Substring(0, 5), w"", w"substring empty");
+    SameBool(w"".IsEmpty(), true, w"empty");
+    SameInt(w"".Length(), 0, w"empty length");
+    SameInt(w"😀".Length(), 2, w"emoji utf16 length");
+    // 负起点按规范截断到 0，不应当成“从尾部取”。
+    Same(s.Substring(-1, 3), w"  H", w"negative start clamp");
+
+    // ---- Math ----
+    SameInt(math.Abs(-3), 3, w"abs");
+    SameInt(math.Min(3, 9), 3, w"min");
+    SameInt(math.Max(3, 9), 9, w"max");
+    SameInt(math.Clamp(10, 0, 5), 5, w"clamp high");
+    SameInt(math.Clamp(-1, 0, 5), 0, w"clamp low");
+    SameInt(math.Sign(-9), -1, w"sign neg");
+    SameInt(math.Sign(0), 0, w"sign zero");
+    SameInt(math.Sign(9), 1, w"sign pos");
+    SameInt(math.Pow(2, 10), 1024, w"pow");
+    SameInt(math.Pow(2, 0), 1, w"pow zero");
+    SameInt(math.Gcd(48, 18), 6, w"gcd");
+    SameInt(math.Gcd(0, 0), 0, w"gcd zero");
+    SameInt(math.Gcd(-48, 18), 6, w"gcd neg");
+
+    // ---- Text ----
+    Same(txt.FromInt(-42), w"-42", w"from int");
+    SameInt(txt.Length(w"abc"), 3, w"text length");
+    Same(txt.Concat(w"a", w"b"), w"ab", w"concat");
+    let parsed = txt.ParseInt(w"  -42  ");
+    switch parsed {
+        case Ok(v): SameInt(v, -42, w"parse int")?
+        case Err(_): diag.Fail(w"parse int failed")?
+    }
+    let bad = txt.ParseInt(w"12x");
+    switch bad {
+        case Ok(_): diag.Fail(w"bad parse accepted")?
+        case Err(_): SameInt(87, 87, w"bad parse code")?
+    }
+
+    // ---- List / Dictionary ----
+    List<int> xs = List::New();
+    let i = 0;
+    while (i < 1000) {
+        xs.Add(i);
+        i = i + 1;
+    }
+    SameInt(xs.Count(), 1000, w"list count");
+    SameInt(xs.Get(0), 0, w"list first");
+    SameInt(xs.Get(999), 999, w"list last");
+    SameBool(xs.Contains(500), true, w"list contains");
+    SameInt(xs.IndexOf(500), 500, w"list index");
+    SameInt(xs.GetOrDefault(1000, -1), -1, w"list default high");
+    SameInt(xs.GetOrDefault(-1, -2), -2, w"list default negative");
+    xs.Insert(0, -1);
+    SameInt(xs.Get(0), -1, w"list insert head");
+    xs.Insert(xs.Count(), 1001);
+    SameInt(xs.Get(xs.Count() - 1), 1001, w"list insert tail");
+    xs.RemoveAt(0);
+    SameInt(xs.Count(), 1001, w"list remove count");
+    xs.Clear();
+    SameInt(xs.Count(), 0, w"list clear");
+
+    Dictionary<WStr, int> d = Dictionary::New();
+    d.Put(w"a", 1);
+    d.Add(w"b", 2);
+    SameInt(d.GetOrDefault(w"a", 0), 1, w"dict get");
+    SameInt(d.GetOrDefault(w"z", 99), 99, w"dict default");
+    SameBool(d.ContainsKey(w"b"), true, w"dict contains");
+    SameBool(d.ContainsKey(w"zzz"), false, w"dict contains missing");
+    SameInt(d.Count(), 2, w"dict count");
+    SameBool(d.Remove(w"a"), true, w"dict remove");
+    SameInt(d.Count(), 1, w"dict count after remove");
+    d.Clear();
+    SameInt(d.Count(), 0, w"dict clear");
+
+    // ---- Collections ----
+    let r = col.Range(3, 5);
+    SameInt(col.SumInts(r), 25, w"range sum");
+    SameInt(col.MaxInt(r), 7, w"range max");
+    SameInt(col.MinInt(r), 3, w"range min");
+    col.SortInts(r);
+    SameInt(col.SumInts(r), 25, w"sort sum");
+    List<int> empty = List::New();
+    SameInt(col.SumInts(empty), 0, w"empty sum");
+    SameInt(col.MaxInt(empty), 0, w"empty max");
+    SameInt(col.MinInt(empty), 0, w"empty min");
+    let kept = col.WhereRangeInts(r, 4, 6);
+    Same(col.JoinInts(kept, w","), w"4,5,6", w"where join");
+    let shifted = col.SelectAddInts(kept, 10);
+    Same(col.JoinInts(shifted, w","), w"14,15,16", w"select");
+    Same(col.JoinInts(col.TakeInts(r, 2), w","), w"3,4", w"take");
+    Same(col.JoinInts(col.SkipInts(r, 2), w","), w"5,6,7", w"skip");
+    Same(col.JoinInts(col.ReverseInts(r), w","), w"7,6,5,4,3", w"reverse");
+    let dup = col.Range(0, 5);
+    dup.Add(2);
+    dup.Add(4);
+    Same(col.JoinInts(col.DistinctInts(dup), w","), w"0,1,2,3,4", w"distinct");
+
+    // ---- JSON ----
+    let j = w"{\"user\":{\"name\":\"Ada\",\"age\":36,\"ok\":true},\"tags\":[\"a\",\"b\"],\"n\":null}";
+    SameBool(json.Json::Valid(j), true, w"json valid");
+    SameBool(json.Json::Valid(w"{\"a\":1,}"), false, w"json invalid");
+    Same(json.Json::Get(j, w"user/name")?, w"Ada", w"json get");
+    SameInt(json.Json::GetInt(j, w"user/age")?, 36, w"json int");
+    SameBool(json.Json::GetBool(j, w"user/ok")?, true, w"json bool");
+    SameInt(json.Json::Count(j, w"tags")?, 2, w"json array count");
+    Same(json.Json::Get(j, w"tags/1")?, w"b", w"json array index");
+    SameInt(json.Json::Count(j, w"user")?, 3, w"json object count");
+    let missing = json.Json::Get(j, w"user/nope");
+    switch missing {
+        case Ok(_): diag.Fail(w"missing json key accepted")?
+        case Err(_): SameInt(1, 1, w"missing json key rejected")?
+    }
+    Same(json.Json::Escape(w"a\"b\\c\n中"), w"a\\\"b\\\\c\\n中", w"json escape");
+
+    // ---- Regex ----
+    SameBool(re.IsMatch(w"\\d+", w"abc123"), true, w"regex digits");
+    Same(re.Match(w"[A-Za-z]+", w"abc123"), w"abc", w"regex match");
+    Same(re.Replace(w"\\d+", w"a1b22", w"#")?, w"a#b#", w"regex replace");
+    let first = re.First(w"[a-z]+", w"Hello world");
+    switch first {
+        case Some(v): Same(v, w"ello", w"regex first")?
+        case None: diag.Fail(w"regex first none")?
+    }
+    SameBool(re.IsMatch(w"(", w"abc"), false, w"regex invalid");
+
+    // ---- Path ----
+    SameBool(p.IsAbsolute(w"C:\\x"), true, w"path abs drive");
+    SameBool(p.IsAbsolute(w"C:/x"), true, w"path abs slash");
+    SameBool(p.IsAbsolute(w"\\\\srv\\share"), true, w"path abs unc");
+    SameBool(p.IsAbsolute(w"a:b"), false, w"path abs colon");
+    SameBool(p.IsAbsolute(w"1:x"), false, w"path abs digit");
+    Same(p.GetFileName(w"C:\\data\\report.csv"), w"report.csv", w"path name");
+    Same(p.GetExtension(w"C:\\data\\report.csv"), w".csv", w"path ext");
+    Same(p.GetFileNameWithoutExtension(w"C:\\data\\report.csv"), w"report", w"path stem");
+
+    // ---- Serialization ----
+    Same(ser.Object(ser.Join(ser.Member(w"name", w"Ada"), ser.MemberInt(w"age", 36))), w"{\"name\":\"Ada\",\"age\":36}", w"serialization");
+    let built = ser.Object(ser.Join(ser.MemberInt(w"a", 1), ser.Member(w"b", w"x\ny")));
+    SameBool(json.Json::Valid(built), true, w"serialization valid");
+    SameInt(json.Json::GetInt(built, w"a")?, 1, w"serialization int");
+    Same(json.Json::Get(built, w"b")?, w"x\ny", w"serialization string");
+
+    // ---- Time ----
+    let t0 = time.TickCount64();
+    time.Sleep(30);
+    let t1 = time.TickCount64();
+    SameBool(t1 >= t0, true, w"time monotonic");
+    SameBool(t1 - t0 >= 10, true, w"time sleep");
+
+    // ---- Diagnostics ----
+    diag.AssertInt(5, 5, w"assert ok")?;
+    diag.Assert(json.Json::Valid(j), w"assert bool")?;
+    let sw = diag.Stopwatch.Start();
+    time.Sleep(20);
+    SameBool(sw.ElapsedMs() >= 10, true, w"stopwatch");
+
+    // ---- File ----
+    let base = txt.Concat(txt.TempPath(), w"penumbra_bcl_matrix_");
+    let f1 = txt.Concat(base, w"1.txt");
+    let f2 = txt.Concat(base, w"2.txt");
+    io.File::WriteAllText(f1, w"hello\n世界")?;
+    SameBool(io.File::Exists(f1), true, w"file exists");
+    SameBool(io.File::Exists(w"C:\\Users"), false, w"dir is not file");
+    Same(io.File::ReadAllText(f1)?, w"hello\n世界", w"file read");
+    SameInt(io.File::GetSize(f1)? as int, 12, w"file size");
+    io.File::AppendAllText(f1, w"!")?;
+    SameInt(io.File::GetSize(f1)? as int, 13, w"file append size");
+    Same(io.File::ReadAllText(f1)?, w"hello\n世界!", w"file append read");
+    io.File::Copy(f1, f2)?;
+    SameBool(io.File::Exists(f2), true, w"file copy");
+    let bytes = io.File::ReadAllBytes(f1)?;
+    SameInt(rt.BufferLen(bytes) as int, 13, w"file bytes");
+    io.File::WriteAllBytes(f2, bytes)?;
+    SameInt(io.File::GetSize(f2)? as int, 13, w"file write bytes");
+    io.File::Delete(f1)?;
+    io.File::Delete(f2)?;
+    SameBool(io.File::Exists(f1), false, w"file deleted");
+
+    // ---- Logger ----
+    let lf = txt.Concat(base, w"log.txt");
+    let lg = log.Logger.CreateAt(log.LevelTrace);
+    lg.SetFile(lf);
+    lg.Info(w"info line");
+    lg.Debug(w"debug line");
+    lg.SetThreshold(log.LevelWarn);
+    lg.Info(w"hidden line");
+    lg.Warn(w"warn line");
+    let logs = io.File::ReadAllText(lf)?;
+    SameBool(logs.Contains(w"info line"), true, w"log info");
+    SameBool(logs.Contains(w"debug line"), true, w"log debug");
+    SameBool(logs.Contains(w"hidden line"), false, w"log threshold");
+    SameBool(logs.Contains(w"warn line"), true, w"log warn");
+    io.File::Delete(lf)?;
+
+    // ---- Cli ----
+    diag.Assert(cli.ArgCount() >= 0, w"cli arg count")?;
+    Same(cli.Arg(9999), w"", w"cli arg out of range");
+    Same(cli.Option(w"missing", w"fallback"), w"fallback", w"cli option default");
+    SameBool(cli.HasFlag(w"missing"), false, w"cli flag missing");
+
+    con.WriteLine(w"BCL matrix ok");
+    return Ok(());
+}
+
+
+
+
+

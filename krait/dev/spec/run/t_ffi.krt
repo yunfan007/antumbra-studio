@@ -1,0 +1,16 @@
+module T.Ffi;
+extern "c" space Kernel32 {
+    def GetTickCount() returns uint32;
+    def GetCurrentProcessId() returns uint32;
+    def Sleep(uint32 ms) returns void;
+}
+space T.Ffi {
+    def main() returns void {
+        uint32 t = Kernel32.GetTickCount();
+        print((t > 0).toString());
+        uint32 pid = Kernel32.GetCurrentProcessId();
+        print((pid > 0).toString());
+        Kernel32.Sleep(1);
+        print("slept");
+    }
+}

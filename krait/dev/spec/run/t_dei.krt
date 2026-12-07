@@ -1,0 +1,18 @@
+module T.Dei;
+
+space T.Dei {
+    kind Res {
+        pub str name = "";
+        def Res(str n) {
+            self.name = n;
+        }
+        deinit(self) {
+            print($"bye {self.name}");
+        }
+    }
+
+    def main() returns void {
+        Res r = new Res("x");
+        print($"hi {r.name}");
+    }
+}

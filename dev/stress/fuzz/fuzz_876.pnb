@@ -1,0 +1,17 @@
+namespace fuzz.7745;
+Result<(), WinError> Main() {
+for 1 true return
+null namespace
+{
+> 
+ else
+0
+,
+{ :: // comment "x"
+: 0
+// comment <=
+/
+uint64 false
+
+return Ok(());
+}

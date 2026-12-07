@@ -1,0 +1,9 @@
+{
+  "name": "bad_mod",
+  "src": "bad_mod",
+  "outDir": "out",
+  "abi": "c",
+  "opt": 0,
+  "deps": [],
+  "testEntry": ""
+}

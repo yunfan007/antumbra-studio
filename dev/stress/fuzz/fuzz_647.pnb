@@ -1,0 +1,27 @@
+namespace fuzz.2233;
+Result<(), WinError> Main() {
+. fn
+namespace
++
+true
+;
+] 1 ; || bool
+Ok
+impl . /* block */ >
+WinError
+% % ;
+. +
+false -
+%
+
+ List
+catch
+default 0
+w"文本" default
+using
+)
+catch
+==
+w"文本" 
+return Ok(());
+}

@@ -1,0 +1,28 @@
+namespace fuzz.643;
+Result<(), WinError> Main() {
+using let bool
+<
+>
+? % -
+> * <=
+if default
+handle struct Result
+( *
+Ok
+;
+?
+continue
+w"文本"
+=
+finally -
+[
+bool
+int 0
+=
+return
+bool { finally
+1 "x"
+continue
+
+return Ok(());
+}

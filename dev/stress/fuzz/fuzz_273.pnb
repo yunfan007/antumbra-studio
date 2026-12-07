@@ -1,0 +1,13 @@
+namespace fuzz.418;
+Result<(), WinError> Main() {
+>= 1
+using List
+==
+w"文本"
+catch
+continue
+case // comment
+0x10 using / ]
+
+return Ok(());
+}

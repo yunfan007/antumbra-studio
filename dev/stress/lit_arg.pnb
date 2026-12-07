@@ -1,0 +1,6 @@
+namespace t;
+void F(int32 x) { }
+Result<(), WinError> Main() {
+    F(9999999999);
+    return Ok(());
+}

@@ -1,0 +1,17 @@
+namespace fuzz.6234;
+Result<(), WinError> Main() {
+=
+:: break -1
+(
+*
+<= } if
+bool
+
+
+>
+handle Err namespace
+Ok
+/ }
+: 
+return Ok(());
+}

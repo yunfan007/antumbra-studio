@@ -1,0 +1,20 @@
+namespace fuzz.873;
+Result<(), WinError> Main() {
+( try WStr ( 0 /* block */ uint64
+w"文本" Dictionary
+let
+{
+WinError <=
+for Dictionary .
+w"文本"
++
+= using
+WStr
+try 
+ handle
+]
+==
++ List 1
+
+return Ok(());
+}

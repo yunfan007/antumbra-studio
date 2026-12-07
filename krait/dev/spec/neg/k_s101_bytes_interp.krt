@@ -1,0 +1,9 @@
+// 2.3：字节串没有插值语义，$b"..." 必须报 K-S101
+module T.NegBytesInterp;
+
+space T.NegBytesInterp {
+    def main() returns void {
+        int n = 1;
+        bytes b = $b"v={n}";
+    }
+}

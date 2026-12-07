@@ -1,0 +1,12 @@
+namespace fuzz.3808;
+Result<(), WinError> Main() {
+try
+:: return using == let
+try bool &&
+// comment -1 Err
+-1
+using ! ) "x"
+? 0x10 catch case ] WStr
+] fn 
+return Ok(());
+}

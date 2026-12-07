@@ -1,0 +1,22 @@
+namespace stress.json_invalid;
+
+using System.Console as con;
+using System.Text.Json as json;
+
+void Show(WStr label, WStr doc) {
+    con.WriteLine(label);
+    con.WriteLineBool(json.Json::Valid(doc));
+}
+
+Result<(), WinError> Main() {
+    Show(w"plus", w"+1");
+    Show(w"leading-zero", w"01");
+    Show(w"dot-only", w".");
+    Show(w"trailing-comma-array", w"[1,]");
+    Show(w"trailing-comma-object", w"{\"a\":1,}");
+    Show(w"raw-newline", w"\"a\nb\"");
+    Show(w"bad-escape", w"\"\\x\"");
+    Show(w"unclosed-array", w"[1,2");
+    Show(w"extra", w"1 2");
+    return Ok(());
+}

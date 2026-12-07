@@ -1,0 +1,12 @@
+// 5.2：可变参数必须是参数表里的最后一个
+module T.BadVariadic;
+
+space T.BadVariadic {
+    def total(int... xs, int extra) returns int {
+        return extra;
+    }
+
+    def main() returns void {
+        print($"{total(1, 2)}");
+    }
+}

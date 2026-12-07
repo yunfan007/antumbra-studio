@@ -1,0 +1,9 @@
+module Proj.Demo;
+
+// 入口文件：twice 定义在 a.krt 里，同一个 space。以前跨文件写短名会报
+// 「未定义的名字」，现在整个工程先收齐声明再查体，直接就能用。
+space Proj.Demo {
+    def main() returns void {
+        print($"twice(3)={twice(3)} proj ok");
+    }
+}

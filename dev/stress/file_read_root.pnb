@@ -1,0 +1,10 @@
+namespace t;
+using System.Console as con;
+using System.IO as io;
+Result<(), WinError> Main() {
+    switch io.File::ReadAllText(w"README.md") {
+        case Ok(s): con.WriteLineInt(s.Length())
+        case Err(e): con.WriteLineInt(0 - (e.code as int))
+    }
+    return Ok(());
+}

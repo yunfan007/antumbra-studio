@@ -1,0 +1,29 @@
+module G.Verdict;
+
+space G.Verdict {
+    kind Node {
+        int v = 0;
+        Node? next = null;
+
+        def Node(int v) {
+            self.v = v;
+        }
+
+        deinit(self) {
+            print("drop " + self.v.toString());
+        }
+    }
+
+    // 造一个 1 → 2 的链：Node 的字段指回 Node，是 CYCLE 类型，分配走 new.escrow
+    def make() returns void {
+        Node a = new Node(1);
+        Node b = new Node(2);
+        a.next = b;
+        print("made");
+    }
+
+    def main() returns void {
+        make();
+        print("done");
+    }
+}

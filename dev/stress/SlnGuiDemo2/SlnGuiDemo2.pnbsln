@@ -1,0 +1,5 @@
+# Penumbra solution file
+
+[solution]
+name = "SlnGuiDemo2"
+projects = ["App/App.pnbproj", "Lib/Lib.pnbproj"]

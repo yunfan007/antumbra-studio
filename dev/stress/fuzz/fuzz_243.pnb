@@ -1,0 +1,14 @@
+namespace fuzz.6976;
+Result<(), WinError> Main() {
+case
+WinError w"文本"
+) 0 Dictionary
+Result while 0
+
+
+- ) 0x10 try
+Ok bool continue )
+Ok <
+< 
+return Ok(());
+}

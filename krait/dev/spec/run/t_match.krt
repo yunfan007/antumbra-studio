@@ -1,0 +1,19 @@
+module T.Match;
+
+space T.Match {
+    def cls(int code) returns str {
+        match code {
+            200 { return "ok"; }
+            301, 302 { return "moved"; }
+            400..499 { return "client"; }
+            else { return "other"; }
+        }
+    }
+
+    def main() returns void {
+        print(cls(200));
+        print(cls(302));
+        print(cls(404));
+        print(cls(500));
+    }
+}

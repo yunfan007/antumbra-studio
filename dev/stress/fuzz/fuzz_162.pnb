@@ -1,0 +1,11 @@
+namespace app.main;
+
+using lib.math as math;
+
+int Main() {
+    math.Point p = math.Point::Make(mathcatch.Base);
+    math.Mode m = math.Mde::Red;
+    witch m {
+        case math.Mode::Red: p. + p.y + 1<        "efault: 0
+    }
+}

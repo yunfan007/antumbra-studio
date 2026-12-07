@@ -1,0 +1,65 @@
+namespace m37.cpp_subset;
+
+using System.Console as con;
+
+// 内联 C++ 的“标量子集”验收：位运算、三元、cast、sizeof、#define 常量、
+// do-while、switch（含 fallthrough 与 default）、逗号多声明。
+// 默认构建会报 PN-U001；运行用例时用 --allow-unsafe。
+[Unsafe(CPP)] {
+#define LIMIT 7
+
+    int classify(int n) {
+        int a = 0, b = 1;
+        do {
+            a += b;
+            b += 1;
+        } while (b <= n);
+        switch (n) {
+        case 1:
+            a += 10;
+            break;
+        case 2:
+        case 3:
+            a += 20;
+            break;
+        default:
+            a += 1;
+        }
+        return a;
+    }
+
+    int bits(int x) {
+        return (x & 0x0F) | ((x >> 2) ^ 3) << 1;
+    }
+
+    int abs_v(int x) {
+        return x > 0 ? x : -x;
+    }
+
+    int conv(double d) {
+        return (int)d + static_cast<int>(sizeof(long long)) + LIMIT;
+    }
+
+    int count_down(int n) {
+        int steps = 0;
+        for (int i = n; i > 0; i--) {
+            if (i % 2 == 0) {
+                continue;
+            }
+            steps += i;
+        }
+        return steps;
+    }
+}
+
+Result<(), WinError> Main() {
+    con.WriteLineInt(classify(1));
+    con.WriteLineInt(classify(2));
+    con.WriteLineInt(classify(9));
+    con.WriteLineInt(bits(15));
+    con.WriteLineInt(bits(12));
+    con.WriteLineInt(abs_v(-5));
+    con.WriteLineInt(conv(3.9));
+    con.WriteLineInt(count_down(6));
+    return Ok(());
+}

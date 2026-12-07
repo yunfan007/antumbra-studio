@@ -1,0 +1,19 @@
+namespace fuzz.8947;
+Result<(), WinError> Main() {
+bool /* block */ switch
+w"文本"
+
+ , /
+while for
+false ) impl
+< handle 
+ -1 0 WinError for
+while !
+&&
+{ w"文本"
+=
+handle
+; == ! for Main Result
+( 
+return Ok(());
+}

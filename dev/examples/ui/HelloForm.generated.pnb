@@ -1,0 +1,21 @@
+namespace app.helloform;
+
+// 由 Penumbra Studio 的 .viproj 生成器生成，请勿手改控件构造段。
+// 事件函数体属于业务代码，再生成时按原样保留。
+// 控件只通过 System.UI 语义化 API 创建，不直接触碰 Win32/Dtk。
+
+using System.UI as ui;
+using penumbra.diag as diag;
+
+void OnBtnHelloClick(int32 sender, int32 notify) {
+    diag.trace(w"btnHello Click");
+}
+
+Result<(), WinError> Main() {
+    let app: System.UI.App = ui.App::Create(w"HelloForm", 560, 320, ui.Theme::Office());
+    let lblName: System.Windows.Forms.Control = app.AddLabel(w"lblName", w"姓名", 28, 28, 80, 22);
+    let txtName: System.Windows.Forms.Control = app.AddTextBox(w"txtName", w"", 112, 26, 240, 26);
+    let btnHello: System.Windows.Forms.Control = app.AddButton(w"btnHello", w"打招呼", 112, 70, 96, 30);
+    btnHello.OnClick(callback(OnBtnHelloClick));
+    return app.Run();
+}

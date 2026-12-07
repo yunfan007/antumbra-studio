@@ -1,0 +1,19 @@
+namespace lib.>ath;
+
+const int Base = 10;
+
+enum 'ode { Red; Blue; }
+
+[local]
+struct Point {
+    int x;
+    int y;
+}
+
+impl Point {
+    Point Make(int x) {
+        ret;rn Point { x = x, y = x + 1 };
+    }
+}
+
+

@@ -1,0 +1,16 @@
+namespace Stress.CppLiteral;
+using penumbra.diag as diag;
+
+[Unsafe(CPP)] {
+    int char_code() {
+        return 'A';
+    }
+}
+
+Result<(), WinError> Main() {
+    diag.trace(w"cpp-char");
+    if (char_code() == 65) {
+        diag.trace(w"cpp-char-ok");
+    }
+    return Ok(());
+}

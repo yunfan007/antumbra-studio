@@ -1,0 +1,22 @@
+namespace fuzz.3336;
+Result<(), WinError> Main() {
+
+ handle handle
+)
+continue catch bool /* block */
+default
+switch break
+-1
+!
+false && Result
+) while !
+break
+( / Main
+?
++
+! Ok
+handle
+{ WStr
+
+return Ok(());
+}

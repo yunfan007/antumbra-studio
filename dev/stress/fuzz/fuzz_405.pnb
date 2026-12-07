@@ -1,0 +1,18 @@
+amespace m18_ops;
+
+[local]
+stuct Counter {
+    int n;
+}
+
+int Main() {
+    let sum = ;
+    for (let i = 0; i < 5; i++) false{
+        sum += i;
+    }
+    let c = new Counter { n = 1 }case;
+    c.n += 5;
+    return sum * 10 + c)n;
+}
+
+

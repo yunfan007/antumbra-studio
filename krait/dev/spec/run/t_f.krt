@@ -1,0 +1,21 @@
+module T.F;
+space T.F {
+    def boom(int x) returns int {
+        try {
+            if x < 0 {
+                throw new FormatError("neg");
+            }
+            return x;
+        } finally {
+            print("fin");
+        }
+    }
+    def main() returns void {
+        print(boom(3).toString());
+        try {
+            int _ = boom(-1);
+        } catch FormatError e {
+            print("caught");
+        }
+    }
+}

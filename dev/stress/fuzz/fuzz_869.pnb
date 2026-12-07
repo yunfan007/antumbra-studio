@@ -1,0 +1,13 @@
+namespace fuzz.8722;
+Result<(), WinError> Main() {
+} let
+return
+while
+&& for
+} fn
+continue // comment
+fn * &&
+Ok -
+- && default 
+return Ok(());
+}

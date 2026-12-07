@@ -1,0 +1,14 @@
+namespace fuzz.4948;
+Result<(), WinError> Main() {
+bool case
+
+
+false catch
+null
+switch
+:
+(
+0 ; 
+ 
+return Ok(());
+}

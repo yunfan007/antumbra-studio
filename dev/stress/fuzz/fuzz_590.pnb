@@ -1,0 +1,20 @@
+namespace fuzz.5715;
+Result<(), WinError> Main() {
+
+ uint64 let
+?
+try Dictionary
+:: !
+true
+Ok
+== namespace
+%
+/* block */
+break fn
+List ] 1 / (
+% 1
+Ok
+=
+
+return Ok(());
+}

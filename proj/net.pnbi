@@ -1,0 +1,15 @@
+// 高层网络投影：HTTP 客户端只暴露 GetString；WinHTTP 的会话/连接/请求
+// 细节留在 native 后端，由 WinHttpOpen/Connect/OpenRequest/ReadData 真实发起。
+
+abi "penumbra.net" sdk "10.0.19041" {
+
+  raw fn HttpGetString(url: ptr<WStr>) -> uintptr
+      cc(stdcall) import "HttpGetString";
+
+  map fn HttpGetString(url: ptr<WStr>) -> Result<WStr, WinError>
+      = raw {
+          invalid: uintptr(0);
+          error: last_error;
+      }
+      contract "CT-NET-0001";
+}

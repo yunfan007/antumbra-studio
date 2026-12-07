@@ -1,0 +1,16 @@
+namespace tests.shortcircuit;
+
+using System.Console as con;
+
+fn Touch(tag: int32) -> bool {
+    con.WriteLine(w"touch");
+    true
+}
+
+fn Main() -> Result<(), WinError> {
+    let a = false && Touch(1);
+    let b = true || Touch(2);
+    let c = true && Touch(3);
+    con.WriteLine(w"a=false b=true c=true");
+    Ok(())
+}

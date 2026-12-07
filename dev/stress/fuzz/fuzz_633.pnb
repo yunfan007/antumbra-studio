@@ -1,0 +1,8 @@
+namespace fuzz.5176;
+Result<(), WinError> Main() {
+, Result
+0
+w"文本"
+return WinError 
+return Ok(());
+}

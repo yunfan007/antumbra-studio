@@ -1,0 +1,82 @@
+// BCL 第二批：Time 补全 + Codec + 新散列。
+module T.Bcl2Time;
+
+space T.Bcl2Time {
+    @test
+    def bcl2_time_epoch() returns void {
+        int e = Time.epoch();
+        assert e > 1700000000, "epoch 是秒不是毫秒";
+        assert Time.from_epoch(1000) == 1000000, "from_epoch 换成毫秒";
+        assert Time.from_epoch(0) == 0, "纪元零点是 0";
+    }
+
+    @test
+    def bcl2_time_math() returns void {
+        int t = Time.from_epoch(1000);
+        assert Time.add_seconds(t, 60) == t + 60000, "加 60 秒是加 60000 毫秒";
+        assert Time.add_seconds(t, -1) == t - 1000, "减秒也认";
+        assert Time.diff_seconds(t + 60000, t) == 60, "差给秒";
+        assert Time.diff_seconds(t, t + 60000) == -60, "反着差是负的";
+    }
+
+    @test
+    def bcl2_time_parts() returns void {
+        // 用本地时间解析再拆，免得时区偏移把日期推走
+        int t = Time.parse("2026-12-07 00:00:00", "%Y-%m-%d %H:%M:%S");
+        dict<str, int> p = Time.parts(t);
+        assert p["year"] == 2026, "年份";
+        assert p["month"] == 12, "月份";
+        assert p["day"] == 7, "日期";
+        assert p["hour"] == 0, "小时";
+        assert p["weekday"] == 1, "2026-12-07 是周一，ISO 记 1";
+    }
+
+    @test
+    def bcl2_codec_hex() returns void {
+        assert Codec.hex_enc("abc") == "616263", "hex_enc 小写两位一字节";
+        assert Codec.hex_enc("") == "", "空串编成空串";
+        assert Bytes.len(Codec.hex_dec("616263")) == 3, "hex_dec 解回三字节";
+        bool caught = false;
+        try {
+            bytes b = Codec.hex_dec("zz");
+        } catch FormatError e {
+            caught = true;
+        }
+        assert caught, "非十六进制要报错";
+    }
+
+    @test
+    def bcl2_codec_url() returns void {
+        assert Codec.url_enc("a b") == "a%20b", "空格编成 %20";
+        assert Codec.url_enc("a-b_.") == "a-b_.", "不用编的字符原样";
+        assert Codec.url_dec("a%20b") == "a b", "解回空格";
+        assert Codec.url_dec("%E4%B8%AD") == "中", "多字节按 UTF-8 拼";
+        bool caught = false;
+        try {
+            str bad = Codec.url_dec("%zz");
+        } catch FormatError e {
+            caught = true;
+        }
+        assert caught, "坏的百分号转义要报错";
+    }
+
+    @test
+    def bcl2_hash_new() returns void {
+        assert Hash.sha1("abc") == "a9993e364706816aba3e25717850c26c9cd0d89d", "sha1 标准向量";
+        assert Hash.crc32("abc") == 891568578, "crc32 标准向量 0x352441C2";
+        assert Hash.sha1("") == "da39a3ee5e6b4b0d3255bfef95601890afd80709", "空串 sha1";
+    }
+
+    @test
+    def bcl2_crypto_rand() returns void {
+        assert Bytes.len(Crypto.random_bytes(16)) == 16, "要 16 字节给 16 字节";
+        assert Bytes.len(Crypto.random_bytes(0)) == 0, "0 字节给空";
+        bool caught = false;
+        try {
+            bytes b = Crypto.random_bytes(-1);
+        } catch FormatError e {
+            caught = true;
+        }
+        assert caught, "负字节数要报错";
+    }
+}

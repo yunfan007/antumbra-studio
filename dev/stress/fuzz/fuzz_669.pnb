@@ -1,0 +1,13 @@
+namespace fuzz.1612;
+Result<(), WinError> Main() {
+null
+* ) break
+List
+]
+int
+= )
+? Err
+Ok .
+: switch 
+return Ok(());
+}

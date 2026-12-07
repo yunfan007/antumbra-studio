@@ -1,0 +1,22 @@
+namespace fuzz.7143;
+Result<(), WinError> Main() {
+Ok
+
+ "x"
+let
+;
+
+
+! { = break null >=
+[
+List
+[
+==
+
+ -1
+continue case
+|| handle ? 
+ Main WStr ?
+default 
+return Ok(());
+}

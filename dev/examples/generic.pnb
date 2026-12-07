@@ -1,0 +1,83 @@
+namespace demo.generic;
+
+using System.Console as con;
+
+// 泛型函数：类型参数从实参推断，单态化成普通函数（Max$int32 / Max$int）。
+fn Max<T>(a: T, b: T) -> T {
+    if (a > b) {
+        return a;
+    }
+    return b;
+}
+
+// 泛型结构体：类型实参从目标类型取得（`Box<int32> v = new Box { … }`）。
+struct Box<T> {
+    value: T;
+    tag: int32;
+}
+
+// 泛型函数 + 泛型结构体配合：返回值里的类型变量同样参与推断。
+fn Wrap<T>(v: T) -> Box<T> {
+    Box<T> b = new Box {
+        value: v,
+        tag: 7
+    };
+    return b;
+}
+
+// 类型参数可以嵌套在容器里；先绑定外层，再逐层校验。
+fn FirstOf<T>(xs: List<T>, fallback: T) -> T {
+    if (xs.Count() == 0) {
+        return fallback;
+    }
+    return xs.Get(0);
+}
+
+// 泛型实参是另一个泛型实例：`Pair<Box<int32>>`。
+struct Pair<T> {
+    left: T;
+    right: T;
+}
+
+int32 Main() {
+    // 1. 标量实例：两个调用点分别绑成 int32 与 int。
+    con.WriteLineInt(Max(3, 9));
+    let big: int = 40000;
+    con.WriteLineInt(Max(big, 42) as int32);
+
+    // 2. 泛型结构体：字段类型随实参替换，字段读取得到具体类型。
+    Box<int32> b = new Box {
+        value: 41,
+        tag: 1
+    };
+    con.WriteLineInt(b.value + b.tag);
+
+    Box<WStr> bw = new Box {
+        value: w"boxed",
+        tag: 2
+    };
+    con.WriteLine(bw.value);
+    con.WriteLineInt(bw.tag);
+
+    // 3. 泛型函数返回泛型结构体。
+    Box<int> w2 = Wrap(big);
+    con.WriteLineInt(w2.value as int32);
+
+    // 4. 嵌套类型实参：List<int32> 作为 T 实参。
+    List<int32> xs = List::New();
+    xs.Add(11);
+    xs.Add(22);
+    con.WriteLineInt(FirstOf(xs, 0));
+
+    // 5. 同一模板的两个实例互不影响。
+    con.WriteLineInt(Max(1, 2));
+    con.WriteLineInt(Max(big, 30000) as int32);
+
+    // 6. 类型实参本身是泛型实例。
+    Pair<Box<int32>> pr = new Pair {
+        left: b,
+        right: new Box { value: 5, tag: 3 }
+    };
+    con.WriteLineInt(pr.right.value + pr.left.value);
+    return 0;
+}

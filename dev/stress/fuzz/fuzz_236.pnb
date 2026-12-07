@@ -1,0 +1,15 @@
+namespace fuzz.1317;
+Result<(), WinError> Main() {
+List :
+&& <
+Result
+w"文本" Dictionary Result /* block */
+namespace
+catch 
+ ?
+*
+1
+, try
+
+return Ok(());
+}

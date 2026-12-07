@@ -1,0 +1,29 @@
+namespace fuzz.5334;
+Result<(), WinError> Main() {
+catch
+! w"文本"
+catch
+// comment ( case
+try true
+namespace using )
+{ ::
+==
+w"文本"
+while for
+Main
+return int case : 
+ 
+ : 0x10
+catch 
+
+(
+int
+[
+false
+-1
+:
+false struct
+fn Main using
+
+return Ok(());
+}

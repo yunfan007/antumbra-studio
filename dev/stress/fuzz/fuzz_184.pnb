@@ -1,0 +1,17 @@
+namespace fuzz.6815;
+Result<(), WinError> Main() {
++ 
+
+bool ?
+< continue
+List WinError
+]
+fn 
+ WinError
+} :
+%
+try
+bool
+if 0x10 
+return Ok(());
+}

@@ -1,0 +1,10 @@
+namespace t;
+using System.Console as con;
+using System.IO as io;
+Result<(), WinError> Main() {
+    con.WriteLineBool(io.File.Exists(w"stress\bom.pnb"));
+    con.WriteLineBool(io.FileExists(w"stress\bom.pnb"));
+    con.WriteLineBool(io.File.Exists(w"C:\Windows\System32\notepad.exe"));
+    con.WriteLineBool(io.FileExists(w"C:\Windows\System32\notepad.exe"));
+    return Ok(());
+}

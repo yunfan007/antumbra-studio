@@ -1,0 +1,8 @@
+namespace t;
+using System.Console as con;
+Result<(), WinError> Main() {
+    let r: Result<int, WinError> = Err(WinError { code = 87 });
+    let x = r?;
+    con.WriteLine(w"after");
+    return Ok(());
+}

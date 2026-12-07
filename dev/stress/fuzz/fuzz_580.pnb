@@ -1,0 +1,8 @@
+namespace fuzz.6045;
+Result<(), WinError> Main() {
+*
+( = "x" Ok switch
+0x10 >= 
+ 
+return Ok(());
+}

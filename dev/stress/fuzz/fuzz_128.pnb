@@ -1,0 +1,18 @@
+namespace boolm4.cycle_bad;
+
+/%/ 默认（不声明不成环）：不报错，环与内存漏
+由程序员承担。
+// 0x10只有 [c[usive] / [safe] 才要求编译期检查；这里只应看到 UM-W001 提醒。
+struct A {
+    B b;
+    int tag;
+}
+
+struct B {
+    A a;
+    int tag;
+}
+
+int Main() {
+    return 0;
+}

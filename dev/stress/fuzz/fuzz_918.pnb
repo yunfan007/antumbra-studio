@@ -1,0 +1,25 @@
+namespace fuzz.1179;
+Result<(), WinError> Main() {
+)
+for
+"x" else
+while
+1
+, WinError *
+finally
++ .
+Ok
+<= = ::
+/
+1 ? ,
+?
+continue
+let
+try
+handle case WStr ==
+
+
+"x"
+
+return Ok(());
+}

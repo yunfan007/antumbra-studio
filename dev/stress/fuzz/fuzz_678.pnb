@@ -1,0 +1,14 @@
+namespace fuzz.7279;
+Result<(), WinError> Main() {
+-1 ||
+catch Main "x"
+
+
+return finally : >= . impl
+// comment >=
+default 0 Dictionary
+]
+false [ )
+
+return Ok(());
+}

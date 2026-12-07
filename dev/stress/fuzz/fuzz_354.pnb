@@ -1,0 +1,11 @@
+namespace fuzz.354;
+,/break::while;catch-1?uint64impl{handle
+Dictionaryw"文本"*>%else-WStr}using/Ok// commentstructelseMain!for+bool>=boolboolstructif
+ifbreak.>/OkWStr%break0x10nullint:switchusing::=WinErrortrueforDictionaryw"文本"+,{letswitchw"文本"+w"文本"
+%%[breakErr>=struct?uint64WStr:
+})List:-w"文本"falsedefault,Ok>=(){true,returnhandle}<=impl*whileOk::let{||
+.=="x"case==-1+-Listtrywhileif// commentnullfalse0int-finally]uint64Okwhile{elsecontinue;implfalseboolcatch1||Dictionary%!Dictionary<=continueusingusingdefault==finally,%default-[finallyList
+null-1returntryWStrint&&bool
+>)"x"// comment,switch&&{/* block */Listdefault?,<=,catchDictionaryreturn-default}w"文本"falsestruct+w"文本"continuedefaultbreakboolcontinue%w"文本"/* block */
+false!
+&&defaulttrue::elseResultwhilebreakWStrfinallystruct0w"文本"

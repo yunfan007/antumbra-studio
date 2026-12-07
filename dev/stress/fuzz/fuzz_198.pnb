@@ -1,0 +1,15 @@
+namespace fuzz.8795;
+Result<(), WinError> Main() {
+break null
+false let
+"x"
+- w"文本"
+break
+continue 1 Err
+"x"
+
+
+namespace finally try
+
+return Ok(());
+}

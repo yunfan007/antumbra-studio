@@ -1,0 +1,5 @@
+module G.K;
+space G.K {
+    kind Box gc = arc-gc { int v = 0; }
+    def main() returns void { Box b = new Box(); print("ok"); }
+}

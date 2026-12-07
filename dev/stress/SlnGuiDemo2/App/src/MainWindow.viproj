@@ -1,0 +1,8 @@
+viproj 1
+theme="Office"
+form title="Penumbra WinForm"
+form width=640
+form height=420
+node 1001 label name="lblHint" text="点下面的按钮试试" bounds=24,24,240,22
+node 1002 button name="btnGreet" text="打招呼" bounds=24,60,96,30
+event 1002 Click="OnGreet"

@@ -1,0 +1,27 @@
+namespace fuzz.2790;
+Result<(), WinError> Main() {
+namespace
+Dictionary }
+( using continue
+
+ case
+bool Ok
+. handle
+Ok <= using 
+
+null
+||
+true ,
+true
+continue
+else
+while
+catch
+w"文本"
+"x" int
+>
+>= ? || bool finally Main 
+
+
+return Ok(());
+}

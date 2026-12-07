@@ -1,0 +1,12 @@
+namespace fuzz.5283;
+Result<(), WinError> Main() {
+)
+, 1 break
+
+ null // comment uint64
+handle
+WinError
+int
+
+return Ok(());
+}

@@ -1,0 +1,16 @@
+module T.C;
+
+space T.C {
+    def main() returns void {
+        // 下标/长度都是字符语义；`hex:` 前缀显式声明"这串是二进制"，
+        // 不写就按 UTF-8 字节走，别指望运行时替你猜。
+        str key = "hex:000102030405060708090a0b0c0d0e0f";
+        str iv = key;
+        str secret = "hex:6b726169742d62636c";
+        str enc = Crypto.aes_cbc(key, iv, secret, true);
+        print(enc);
+        str dec = Crypto.aes_cbc(key, iv, "hex:" + enc, false);
+        print(dec);
+        print(dec == "6b726169742d62636c" ? "same" : "diff");
+    }
+}

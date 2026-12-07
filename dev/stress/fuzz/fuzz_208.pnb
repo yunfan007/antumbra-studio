@@ -1,0 +1,24 @@
+namespace fuzz.5657;
+Result<(), WinError> Main() {
+* { ; fn namespace
+impl
+
+ WStr List let Result switch
+fn true using
+[
+"x" =
+let
+
+
+case true
+let bool ]
+int
+bool
+WinError % continue
++
+:: %
+if // comment }
+false
+
+return Ok(());
+}

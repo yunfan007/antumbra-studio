@@ -1,0 +1,10 @@
+namespace fuzz.811;
+Result<(), WinError> Main() {
+Ok
+true
+{
+w"文本" 
+ >
+-1 switch 
+return Ok(());
+}

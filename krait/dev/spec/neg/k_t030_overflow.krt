@@ -1,0 +1,3 @@
+def main() returns void {
+    int8 x = 200;
+}

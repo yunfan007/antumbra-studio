@@ -1,0 +1,6 @@
+[project]
+name = "x"
+entry = "src/a.pnb"
+weird = 1
+[paths]
+sources = ["src"]

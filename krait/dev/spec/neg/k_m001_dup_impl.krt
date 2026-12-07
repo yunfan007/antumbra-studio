@@ -1,0 +1,15 @@
+module T.NegM001;
+
+// 负例：同一个 space 里两份同名同签名的实现，留哪一份都是错的——报 K-M001
+// （一份声明 + 一份实现是正常的，6.4 的接口与 abstract 就是这么写的，不报）
+space T.NegM001 {
+    def twice(int x) returns int {
+        return x * 2;
+    }
+    def twice(int x) returns int {
+        return x + x;
+    }
+    def main() returns void {
+        print(twice(2).toString());
+    }
+}

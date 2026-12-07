@@ -1,0 +1,7 @@
+def main() returns void {
+    outer: for x in [1, 2] {
+        inner: for y in [1, 2] {
+            break outer;
+        }
+    }
+}

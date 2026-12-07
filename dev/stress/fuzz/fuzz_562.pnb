@@ -1,0 +1,13 @@
+namespace fuzz.9252;
+Result<(), WinError> Main() {
+Result
+-
+% >= impl
+while using
+uint64 break
+:
+=
+handle break WinError
+if 
+return Ok(());
+}

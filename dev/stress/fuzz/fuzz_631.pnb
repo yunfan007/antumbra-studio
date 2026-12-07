@@ -1,0 +1,12 @@
+namespace fuzz.2838;
+Result<(), WinError> Main() {
+w"文本" Err
+Main
+fn 1
+Main bool
+-
+fn
+fn
+== 
+return Ok(());
+}

@@ -1,0 +1,19 @@
+namespace fuzz.6377;
+Result<(), WinError> Main() {
+using break
+try // comment Result ? WinError else let ? !
+Dictionary { switch
+if
+:
+finally return int
+/* block */ % catch
+= %
+int
+< Err
+break
+case
+namespace finally >=
+- (
+catch 
+return Ok(());
+}

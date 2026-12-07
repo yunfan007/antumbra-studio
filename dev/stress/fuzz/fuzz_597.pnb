@@ -1,0 +1,15 @@
+namespace fuzz.890;
+Result<(), WinError> Main() {
+Result // comment
+"x" 
+
+=
+for
+{
+continue Result w"文本"
+
+
+// comment false true
+Ok 
+return Ok(());
+}

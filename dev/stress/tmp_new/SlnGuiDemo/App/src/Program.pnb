@@ -1,0 +1,10 @@
+namespace app;
+
+using app.mainwindow as win;
+using Lib as lib;
+using System.Console as con;
+
+fn Main() -> Result<(), WinError> {
+    con.WriteLineInt(lib.Add(40, 2));
+    return win.Main();
+}

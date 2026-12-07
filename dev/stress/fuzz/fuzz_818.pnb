@@ -1,0 +1,11 @@
+namespace fuzz.4971;
+Result<(), WinError> Main() {
+>=
+
+
+)
+default [ return
+"x" 0 true
+/* block */ 
+return Ok(());
+}

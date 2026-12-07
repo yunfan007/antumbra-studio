@@ -1,0 +1,17 @@
+namespace fuzz.6070;
+Result<(), WinError> Main() {
+/ default /* block */
+/ else
+0 0x10 else ) if
+w"文本"
+switch
+<= 
+
+(
+case while
+false -
+uint64
+case
+
+return Ok(());
+}

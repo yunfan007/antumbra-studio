@@ -1,0 +1,92 @@
+// 7.2：break / continue 可以带标签，标签写在循环前；标签只允许一层（嵌套标签 K-S070）
+module T.LabeledLoop;
+
+space T.LabeledLoop {
+    // 标签打在 for-classic 上，从内层直接跳出两层
+    @test
+    def break_outer_for() returns void {
+        int hits = 0;
+        outer: for int i = 0; i < 4; i++ {
+            for int j = 0; j < 4; j++ {
+                hits = hits + 1;
+                if j == 1 {
+                    break outer;
+                }
+            }
+        }
+        assert hits == 2, "break outer 要直接跳出两层，只该数到 2 次";
+    }
+
+    // continue 到外层 for-classic：跳到外层的步进，不是内层
+    @test
+    def continue_outer_for() returns void {
+        int n = 0;
+        outer: for int i = 0; i < 3; i++ {
+            for int j = 0; j < 3; j++ {
+                if j == 1 {
+                    continue outer;
+                }
+                n = n + 1;
+            }
+        }
+        assert n == 3, "continue outer 每轮外层只数一次";
+    }
+
+    // 标签打在 while 上（while 也要认标签，不能默默忽略）
+    @test
+    def label_on_while() returns void {
+        int i = 0;
+        int total = 0;
+        top: while i < 5 {
+            i = i + 1;
+            if i == 3 {
+                continue top;
+            }
+            if i == 4 {
+                break top;
+            }
+            total = total + 1;
+        }
+        assert total == 2, "while 的标签要生效：i=1、2 各数一次，i=3 被 continue 掉，i=4 直接跳出";
+    }
+
+    // 标签打在迭代式 for 上
+    @test
+    def label_on_for_in() returns void {
+        int n = 0;
+        list<int> xs = [1, 2, 3];
+        each: for x in xs {
+            for int j = 0; j < 2; j++ {
+                if x == 2 {
+                    continue each;
+                }
+                n = n + 1;
+            }
+        }
+        assert n == 4, "for x in xs 的标签要生效：碰到 2 整轮跳过";
+    }
+
+    // 不带标签时仍然只跳最近一层
+    @test
+    def unlabeled_is_inner() returns void {
+        int n = 0;
+        for int i = 0; i < 2; i++ {
+            for int j = 0; j < 3; j++ {
+                if j == 1 {
+                    break;
+                }
+                n = n + 1;
+            }
+        }
+        assert n == 2, "无标签 break 只跳内层";
+    }
+
+    def main() returns void {
+        break_outer_for();
+        continue_outer_for();
+        label_on_while();
+        label_on_for_in();
+        unlabeled_is_inner();
+        print("labeled loop ok");
+    }
+}

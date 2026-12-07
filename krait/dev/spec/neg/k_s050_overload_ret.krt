@@ -1,0 +1,5 @@
+def f(int x) returns int {
+    return x;
+}
+def f(int x) returns void {
+}

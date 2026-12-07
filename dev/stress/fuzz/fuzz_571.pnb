@@ -1,0 +1,24 @@
+namespace fuzz.7467;
+Result<(), WinError> Main() {
+int
+uint64
+List
+break !
+WinError List * WinError
+,
+catch %
+, using return List WinError switch
+bool
+w"文本" else
+%
+switch }
+false 
+
+!
+% WinError
+> < switch true
+Main
+==
+let 
+return Ok(());
+}

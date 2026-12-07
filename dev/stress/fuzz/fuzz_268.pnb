@@ -1,0 +1,13 @@
+namespace fuzz.7615;
+Result<(), WinError> Main() {
+return // comment
+handle , :
+// comment = * )
+WinError , WStr finally
+Ok
+while
+false
+,
+for 
+return Ok(());
+}

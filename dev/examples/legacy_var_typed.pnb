@@ -1,0 +1,8 @@
+namespace legacy.vartyped;
+
+// 负例（规范 17.2）：var 是唯一允许省略类型的局部声明，反过来不许带类型标注。
+// 期望：退出码 1，提示里说明改写成 let 或去掉类型。
+Result<(), WinError> Main() {
+    var n: int32 = 1;
+    return Ok(());
+}

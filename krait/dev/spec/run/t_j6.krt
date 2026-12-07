@@ -1,0 +1,12 @@
+module T.J6;
+space T.J6 {
+    def main() returns void {
+        str x = Path.join("a", "b");
+        str y = Path.join("a", "b");
+        print($"{x == y}");
+        bool ok = x == y;
+        print($"{ok}");
+        assert ok, "via bool";
+        print("via bool ok");
+    }
+}

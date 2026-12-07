@@ -1,0 +1,9 @@
+module T.J7;
+space T.J7 {
+    def main() returns void {
+        str x = Path.join("a", "b");
+        str y = Path.join("a", "b");
+        assert x == y, "first";
+        print("first ok");
+    }
+}

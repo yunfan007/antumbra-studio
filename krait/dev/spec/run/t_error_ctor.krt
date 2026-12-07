@@ -1,0 +1,34 @@
+// 8.2：六个内建错误 + 自定义错误的构造与 message()
+module T.ErrorCtor;
+
+space T.ErrorCtor {
+    kind MyError : Error {
+        str detail;
+
+        def MyError(str d) {
+            self.detail = d;
+        }
+
+        def message() returns str {
+            return "my:" + self.detail;
+        }
+    }
+
+    def main() returns void {
+        assert new FormatError("f").message() == "f";
+        assert new TimeoutError("t").message() == "t";
+        assert new CancelError("c").message() == "c";
+        assert new NullAssertError("n").message() == "n";
+        assert new AssertError("a").message() == "a";
+        OSError os = new OSError(2, "/tmp/x");
+        assert os.code == 2;
+        assert os.path == "/tmp/x";
+        assert os.message() == "/tmp/x";
+        try {
+            throw new MyError("boom");
+        } catch MyError m {
+            assert m.message() == "my:boom";
+        }
+        print("ok");
+    }
+}

@@ -1,0 +1,25 @@
+namespace fuzz.1849;
+Result<(), WinError> Main() {
+1
+WStr ] uint64 1
+uint64 /
+struct <
+Main
+WStr int
+<=
+;
+Main null
+WinError >
+Err
+&&
+continue
+false
+1
+/* block */ case
+Ok + 0
+
+ break "x"
+List
+
+return Ok(());
+}

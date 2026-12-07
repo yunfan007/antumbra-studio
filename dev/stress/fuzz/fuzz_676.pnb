@@ -1,0 +1,15 @@
+namespace fuzz.7900;
+Result<(), WinError> Main() {
+|| >=
+impl catch
+"x" >= ?
+w"文本"
+WStr
+.
+int
+handle
+<=
+catch
+
+return Ok(());
+}

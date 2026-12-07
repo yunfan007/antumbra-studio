@@ -1,0 +1,12 @@
+namespace app.main;
+
+using lib.math as math;
+
+int32 Main() {
+    math.Point p = math.Point::Make(math.Base);
+    math.Mode m = math.Mode::Red;
+    switch m {
+        case math.Mode::Red: p.x + p.y + 1
+        default: 0
+    }
+}

@@ -1,0 +1,9 @@
+namespace fuzz.7889;
+Result<(), WinError> Main() {
+let ( *
+*
+) Err int
+|| )
+
+return Ok(());
+}

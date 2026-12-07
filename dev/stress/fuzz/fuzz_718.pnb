@@ -1,0 +1,17 @@
+namespace fuzz.9069;
+Result<(), WinError> Main() {
+int
+, // comment
+int
+true null
+List {
+! /* block */ 
+
+: WinError List
+namespace
+) WStr / case ?
+>
+namespace /* block */ == ,
+Dictionary / <= 
+return Ok(());
+}

@@ -1,0 +1,34 @@
+// 7.2：list 的元组解构按元素下标取；dict 解构拿键值对
+module T.ForDestructure;
+
+space T.ForDestructure {
+    def main() returns void {
+        list<int> xs = [10, 20, 30];
+        int sum = 0;
+        str pairs = "";
+        for (i, e) in xs {
+            assert i >= 0 && i < 3, "下标要落在范围内";
+            sum += e;
+            pairs += $"{i}:{e};";
+        }
+        assert sum == 60, $"下标解构要能拿到元素，累加得 {sum}";
+        assert pairs == "0:10;1:20;2:30;", $"下标与元素要一一对应，得到 {pairs}";
+
+        dict<str, int> m = {"a": 1, "b": 2};
+        int total = 0;
+        for (k, v) in m {
+            total += v;
+            assert k == "a" || k == "b", "键仍按插入顺序给";
+        }
+        assert total == 3, $"dict 解构拿的是键值对，累加得 {total}";
+
+        // 单名字迭代 dict 仍拿键
+        str keys = "";
+        for k in m {
+            keys += k;
+        }
+        assert keys == "ab", $"单名字迭代 dict 得到键，得到 {keys}";
+
+        print("for destructure ok");
+    }
+}

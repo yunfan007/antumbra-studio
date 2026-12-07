@@ -1,0 +1,13 @@
+namespace fuzz.4994;
+Result<(), WinError> Main() {
+} ] return
+else Err
+impl
+(
+impl
+- false
+true
+} case for
+
+return Ok(());
+}

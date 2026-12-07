@@ -1,0 +1,7 @@
+namespace demo.rejectauto;
+
+// 规范 17.8 零兼容清单：auto 已取消，错误信息必须给出新写法（let 带类型 / var 推导）。
+int32 Main() {
+    auto n = 1;
+    return n;
+}

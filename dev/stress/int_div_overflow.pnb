@@ -1,0 +1,7 @@
+namespace t;
+using System.Console as con;
+Result<(), WinError> Main() {
+    let m = -9223372036854775807 - 1;
+    con.WriteLineInt(m / -1);
+    return Ok(());
+}

@@ -1,0 +1,90 @@
+namespace stress.edges;
+
+using System.Console as con;
+using System.Diagnostics as diag;
+using System.IO as io;
+using System.IO.Path as p;
+using System.Math as math;
+using System.Text as txt;
+using penumbra.text as rt;
+using System.Text.Json as json;
+using System.Text.RegularExpressions as re;
+using System.Time as time;
+using System.Collections as col;
+
+Result<(), WinError> SameInt(int actual, int expected, WStr label) {
+    return diag.AssertInt(actual, expected, label);
+}
+
+Result<(), WinError> Same(WStr actual, WStr expected, WStr label) {
+    return diag.Assert(actual == expected, label);
+}
+
+Result<(), WinError> SameBool(bool actual, bool expected, WStr label) {
+    return diag.Assert(actual == expected, label);
+}
+
+Result<(), WinError> Main() {
+    // String 边界
+    SameBool(w"".StartsWith(w""), true, w"empty starts empty");
+    SameBool(w"".EndsWith(w""), true, w"empty ends empty");
+    SameBool(w"abc".StartsWith(w"abcd"), false, w"long prefix");
+    SameBool(w"abc".EndsWith(w"abcd"), false, w"long suffix");
+    SameInt(w"abc".IndexOf(w"bc"), 1, w"index middle");
+    SameInt(w"abc".IndexOf(w"abcabc"), -1, w"index longer");
+    Same(w"abc".Substring(3, 1), w"", w"substring at end");
+    Same(w"abc".Substring(4, 1), w"", w"substring past end");
+    Same(w"abc".Substring(0, -1), w"abc", w"negative length");
+    Same(w"abc".Substring(-2, 99), w"abc", w"negative start full");
+    SameInt(w"Straße".ToUpper().Length(), 7, w"upper sharp s");
+    Same(w"İ".ToLower(), w"i̇", w"lower dotted i");
+
+    // Math 边界
+    SameInt(math.Abs(-9223372036854775807 - 1), -9223372036854775807 - 1, w"abs int min");
+    SameInt(math.Gcd(0, 0), 0, w"gcd zero both");
+    SameInt(math.Gcd(0, 9), 9, w"gcd zero a");
+    SameInt(math.Gcd(9, 0), 9, w"gcd zero b");
+    SameInt(math.Gcd(-9, -6), 3, w"gcd negative both");
+    SameInt(math.Pow(2, 63), -9223372036854775807 - 1, w"pow overflow");
+    SameInt(math.Pow(2, -1), 1, w"pow negative");
+
+    // JSON 标量
+    let doc = w"{\"a\":1,\"b\":[10,20],\"c\":\"x\",\"d\":null,\"e\":true}";
+    SameBool(json.Json::Valid(doc), true, w"json valid");
+    SameInt(json.Json::Count(doc, w"")?, 5, w"json count");
+    SameBool(json.Json::Valid(w"[]"), true, w"json empty array");
+    SameBool(json.Json::Valid(w"{}"), true, w"json empty object");
+    SameBool(json.Json::Valid(w"\"x\""), true, w"json scalar string");
+    SameBool(json.Json::Valid(w"{} {}"), false, w"json trailing");
+
+    // Regex 边界
+    SameBool(re.IsMatch(w"", w"abc"), true, w"regex empty");
+    SameBool(re.IsMatch(w"^abc$", w"abc"), true, w"regex anchors");
+    SameBool(re.IsMatch(w"^abc$", w"xabc"), false, w"regex anchor mismatch");
+    SameBool(re.IsMatch(w"a+b", w"aaab"), true, w"regex plus");
+    SameBool(re.IsMatch(w"[", w"abc"), false, w"regex invalid class");
+    SameBool(re.IsMatch(w"(abc", w"abc"), false, w"regex invalid group");
+
+    // Path 边界
+    Same(p.GetFileName(w"a/b/"), w"", w"filename trailing slash");
+    Same(p.GetExtension(w"a/b."), w".", w"extension dot");
+    Same(p.GetExtension(w"a/b"), w"", w"extension none");
+    Same(p.GetDirectoryName(w"a"), w"", w"dir no slash");
+    Same(p.Combine(w"a", w"/b"), w"\\b", w"combine rooted second");
+    SameBool(p.IsAbsolute(w"\\server\share"), true, w"unc path");
+    SameBool(p.IsAbsolute(w"\\x"), true, w"root relative path");
+    SameBool(p.IsAbsolute(w"C:foo"), false, w"drive relative");
+
+    // Time
+    SameBool(time.NowMs() > 0, true, w"now ms");
+    SameBool(time.TickCount64() > 0, true, w"tick");
+    time.Sleep(0);
+
+    con.WriteLine(w"edge matrix ok");
+    return Ok(());
+}
+
+
+
+
+

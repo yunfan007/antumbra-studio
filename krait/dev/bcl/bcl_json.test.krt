@@ -1,0 +1,41 @@
+// 12.4：Json.parse / stringify 的正常与异常断言。
+module T.BclJson;
+
+space T.BclJson {
+    @test
+    def bcl_json_normal() returns void {
+        dict<str, int> d = {"a": 1, "b": 2};
+        str text = Json.stringify(d);
+        assert Str.find(text, "\"a\"") >= 0, "stringify 的键带引号";
+        dict<str, int> back = Json.parse(text);
+        assert Map.get(back, "a") == 1, "往返之后 a 还是 1";
+        assert Map.get(back, "b") == 2, "往返之后 b 还是 2";
+        list<int> xs = Json.parse("[1, 2, 3]");
+        assert xs.count == 3, "数组解析成 list";
+        int one = Json.parse("1");
+        assert one == 1, "裸数字也能解析";
+        bool yes = Json.parse("true");
+        assert yes, "true 解析成 bool";
+    }
+
+    @test
+    def bcl_json_error() returns void {
+        int caught = 0;
+        try {
+            dict<str, int> _ = Json.parse("{");
+        } catch FormatError e {
+            caught = caught + 1;
+        }
+        try {
+            list<int> _ = Json.parse("[1,]");
+        } catch FormatError e {
+            caught = caught + 1;
+        }
+        try {
+            bool _ = Json.parse("nul");
+        } catch FormatError e {
+            caught = caught + 1;
+        }
+        assert caught == 3, "三种坏 JSON 都要抛 FormatError";
+    }
+}

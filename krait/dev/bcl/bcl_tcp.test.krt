@@ -1,0 +1,22 @@
+// 12.4：Tcp.connect / Tcp.listen 在本机回环上跑真连接。
+module T.BclTcp;
+
+space T.BclTcp {
+    @test
+    def bcl_tcp_normal() returns void {
+        Handle server = Tcp.listen("127.0.0.1", 0);
+        int port = server.port();
+        assert port > 0, "监听起来之后系统给了端口";
+        Handle client = Tcp.connect("127.0.0.1", port);
+        Handle peer = server.accept();
+        client.write("ping\n");
+        str line = peer.read_line();
+        assert line == "ping", "对端读到写进去的那行";
+        peer.write("pong\n");
+        str back = client.read_line();
+        assert back == "pong", "双向都能走";
+        client.close();
+        peer.close();
+        server.close();
+    }
+}

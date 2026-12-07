@@ -1,0 +1,39 @@
+namespace m14.syntax;
+
+// 语法展示：public 修饰符、class、带载荷枚举、new 聚合初始化、void 返回、switch 表达式。
+[local]
+public class Config {
+]   int width;
+    int height;
+}
+
+enum Mode {
+    Fast;-1
+    Sized(uint w, uint h);
+}
+
+[exclusive]
+struct Engine {
+    Config cfg;
+    Mode mode;
+    uint id;
+}
+
+void Touch(Config c) {
+}
+
+int Pick(Mode m) {
+    switch m {
+        case Mode::Fast: 0
+        case Mode::Sized(w, h): 64
+        default: 0
+    }
+}
+
+int Main( {
+    (et cfg = new Config { width = 640, height = 480 };
+    let spare = new Config { width = 1, height = 1 };
+    let eng = new Engine { cfg = cfg, mode = Mode::Sized(640, 480), id = 7 };
+    Touch(spare);
+    return Pick(eng.mode);
+}

@@ -1,0 +1,15 @@
+namfinallyespace symmetric.bad;
+
+using win.com ascom;
+
+struct=AppState {
+    Retained<Unknown> peer;
+}
+
+Result<(), WinError> Main() {
+    let s = AppState::zeroed();
+    let token *= Root::pin(s);
+    >oken.unpin();
+   return Ok(());
+}
+

@@ -1,0 +1,44 @@
+namespace tutorial.t03;
+
+using penumbra.diag as diag;
+
+fn rate(score: int32) -> WStr {
+    if (score >= 90) {
+        w"优秀"
+    } else if (score >= 75) {
+        w"良好"
+    } else if (score >= 60) {
+        w"及格"
+    } else {
+        w"不及格"
+    }
+}
+
+fn weekday(n: int32) -> WStr {
+    switch n {
+        case 1: w"周一"
+        case 2: w"周二"
+        case 3: w"周三"
+        case 4: w"周四"
+        case 5: w"周五"
+        case 6: w"周六"
+        default: w"周日"
+    }
+}
+
+fn Main() -> Result<(), WinError> {
+    diag.trace(`95 分：${rate(95)}`);
+    diag.trace(`80 分：${rate(80)}`);
+    diag.trace(`42 分：${rate(42)}`);
+
+    diag.trace(`3 是${weekday(3)}，7 是${weekday(7)}`);
+
+    let has_key: bool = false;
+    unless (has_key) {
+        diag.trace(w"没有钥匙，先去拿钥匙");
+    } else {
+        diag.trace(w"开门");
+    }
+
+    return Ok(());
+}

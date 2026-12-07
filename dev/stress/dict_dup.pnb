@@ -1,0 +1,15 @@
+namespace t;
+using System.Console as con;
+Result<(), WinError> Main() {
+    Dictionary<WStr, int> d = Dictionary::New();
+    d.Put(w"a", 1);
+    d.Put(w"a", 2);
+    con.WriteLineInt(d.GetOrDefault(w"a", -1));
+    let i = 0;
+    while (i < 20000) {
+        d.Put(w"k", 0);
+        i = i + 1;
+    }
+    con.WriteLineInt(d.Count());
+    return Ok(());
+}

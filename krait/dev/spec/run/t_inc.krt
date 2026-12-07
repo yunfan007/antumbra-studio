@@ -1,0 +1,9 @@
+module T.Inc;
+
+space T.Inc {
+    def main() returns void {
+        int hits = 0;
+        hits++;
+        print(hits.toString());
+    }
+}

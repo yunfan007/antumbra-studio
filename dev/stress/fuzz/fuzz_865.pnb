@@ -1,0 +1,15 @@
+namespace fuzz.5696;
+Result<(), WinError> Main() {
+( :
+for ( default finally ::
+fn
+:
+if fn handle handle
+fn WStr %
+else 
+
+finally
+struct
+
+return Ok(());
+}

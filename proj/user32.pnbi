@@ -1,0 +1,368 @@
+// user32 投影。回调签名与线程归属按规范 7.5 声明：
+// 窗口过程可能发生在任意线程，上下文是借用，回调边界包 guard。
+//
+// 参数类型全部使用 SDK typedef（alias），与 kernel32.pnbi 同一套命名规则。
+
+abi "user32" sdk "10.0.19041" {
+
+  handle Icon : opaque { release: none; pseudo: 0; }
+
+  handle Cursor : opaque { release: none; pseudo: 0; }
+
+  handle Brush : opaque { release: none; pseudo: 0; }
+
+  handle Menu : opaque { release: none; pseudo: 0; }
+
+  handle Window : opaque {
+      release: DestroyWindow;
+      null: 0;
+      idempotent: false;
+  }
+
+  // ---- SDK 标量/指针 typedef --------------------------------------------
+  alias BOOL = int32;
+  alias ATOM = uint16;
+  alias DWORD = uint32;
+  alias UINT = DWORD;
+  alias LONG = int32;
+  alias WPARAM = uintptr;
+  alias LPARAM = intptr;
+  alias LRESULT = intptr;
+  alias MESSAGE_RESULT = int32;
+  alias QUIT_CODE = int32;
+  alias WINDOW_STYLE = DWORD;
+  alias WINDOW_EX_STYLE = DWORD;
+  alias WINDOW_MESSAGE = UINT;
+  alias LPCWSTR = WStr;
+  alias WNDPROC = opaque fn;
+  alias HANDLE_RAW = uintptr;
+
+  // ---- SDK 资源 typedef -------------------------------------------------
+  alias HWND = handle<Window>;
+  alias HMENU = handle<Menu>;
+  alias HINSTANCE = handle<Module>;
+  alias HICON = handle<Icon>;
+  alias HCURSOR = handle<Cursor>;
+  alias HBRUSH = handle<Brush>;
+
+  struct WNDCLASSEX layout(msvc, pack=8) {
+      cbSize: UINT;
+      style: WINDOW_STYLE;
+      lpfnWndProc: WNDPROC;
+      cbClsExtra: int32;
+      cbWndExtra: int32;
+      hInstance: HINSTANCE;
+      hIcon: HICON;
+      hCursor: HCURSOR;
+      hbrBackground: HBRUSH;
+      lpszMenuName: ptr<LPCWSTR>;
+      lpszClassName: ptr<LPCWSTR>;
+      hIconSm: HICON;
+  }
+
+  struct MSG layout(msvc, pack=8) {
+      hwnd: HWND;
+      message: WINDOW_MESSAGE;
+      wParam: WPARAM;
+      lParam: LPARAM;
+      time: DWORD;
+      pt_x: LONG;
+      pt_y: LONG;
+  }
+
+  struct PAINTSTRUCT layout(msvc, pack=8) {
+      hdc: opaque ptr;
+      fErase: BOOL;
+      rc_left: LONG;
+      rc_top: LONG;
+      rc_right: LONG;
+      rc_bottom: LONG;
+      fRestore: BOOL;
+      fIncUpdate: BOOL;
+  }
+
+  const WM_PAINT: WINDOW_MESSAGE = 0x000F;
+  const WM_DESTROY: WINDOW_MESSAGE = 0x0002;
+  const WM_COMMAND: WINDOW_MESSAGE = 0x0111;
+  const WM_CLOSE: WINDOW_MESSAGE = 0x0010;
+  const WM_SIZE: WINDOW_MESSAGE = 0x0005;
+  const WS_OVERLAPPEDWINDOW: WINDOW_STYLE = 0x00CF0000;
+  const SW_SHOW: int32 = 5;
+  const WS_VISIBLE: WINDOW_STYLE = 0x10000000;
+
+  // 句柄值提取：把 VM 侧句柄对象还原成 HWND/HINSTANCE 的裸地址，
+  // 供 WinForms 的托管控件保存和跨 API 传递；它不改变句柄所有权。
+  raw fn HandleValue(h: HWND) -> uintptr cc(stdcall) import "HandleValue";
+
+  map fn HandleValue(h: HWND) -> uintptr
+      = raw { }
+      contract "CT-HANDLE-0001";
+
+  // 把窗口句柄的销毁权移交给调用方（WinForms 的 Form 自己保存 HWND）：
+  // 返回裸地址，同时让 VM 不再在作用域退出时 DestroyWindow。
+  raw fn DetachWindow(h: HWND) -> uintptr cc(stdcall) import "DetachWindow";
+
+  map fn DetachWindow(h: HWND) -> uintptr
+      = raw { }
+      contract "CT-HANDLE-0101";
+
+  raw fn ModuleValue(h: HINSTANCE) -> uintptr cc(stdcall) import "ModuleValue";
+
+  map fn ModuleValue(h: HINSTANCE) -> uintptr
+      = raw { }
+      contract "CT-HANDLE-0002";
+
+  // WinForms 事件分发表：按窗口句柄 + 控件 id + 通知码登记处理函数。
+  // 同一控件的 Click / TextChanged / SelectedIndexChanged / DoubleClick 不会互相覆盖。
+  raw fn RegisterCommand(hwnd: uintptr, id: uint32, notify: uint32, handler: uintptr) -> ()
+      cc(stdcall) import "RegisterCommand";
+
+  map fn RegisterCommand(hwnd: uintptr, id: uint32, notify: uint32, handler: uintptr) -> ()
+      = raw { }
+      contract "CT-EVENT-0001";
+
+  raw fn LookupCommand(hwnd: uintptr, id: uint32, notify: uint32) -> uintptr
+      cc(stdcall) import "LookupCommand";
+
+  map fn LookupCommand(hwnd: uintptr, id: uint32, notify: uint32) -> uintptr
+      = raw { }
+      contract "CT-EVENT-0002";
+
+  // 把函数索引交回 VM 执行；sender / notify 作为两个可选实参传入处理器。
+  raw fn InvokeHandler(handler: uintptr, sender: int32, notify: int32) -> ()
+      cc(stdcall) import "InvokeHandler";
+
+  map fn InvokeHandler(handler: uintptr, sender: int32, notify: int32) -> ()
+      = raw { }
+      contract "CT-EVENT-0003";
+
+  // 把 System.UI 主题落到真实 Win32 控件：字体、前景/背景、视觉样式。
+  raw fn ApplyThemeForm(hwnd: uintptr, surface: uint32, text: uint32, accent: uint32) -> ()
+      cc(stdcall) import "ApplyThemeForm";
+
+  map fn ApplyThemeForm(hwnd: uintptr, surface: uint32, text: uint32, accent: uint32) -> ()
+      = raw { }
+      contract "CT-UI-0001";
+
+  raw fn ApplyThemeControl(
+      hwnd: uintptr,
+      kind: int32,
+      surface: uint32,
+      text: uint32,
+      accent: uint32,
+      font_size: int32
+  ) -> () cc(stdcall) import "ApplyThemeControl";
+
+  map fn ApplyThemeControl(
+      hwnd: uintptr,
+      kind: int32,
+      surface: uint32,
+      text: uint32,
+      accent: uint32,
+      font_size: int32
+  ) -> ()
+      = raw { }
+      contract "CT-UI-0002";
+
+  // 只改字号不动配色（图标、大标题这类单个控件的字号要不一样）。
+  raw fn SetControlFont(hwnd: uintptr, font_size: int32) -> () cc(stdcall) import "SetControlFont";
+
+  map fn SetControlFont(hwnd: uintptr, font_size: int32) -> ()
+      = raw { }
+      contract "CT-UI-0008";
+
+  // WM_CTLCOLOR*：按控件主题设置文字/背景，并返回背景画刷。
+  raw fn PaintControlColor(hdc: uintptr, hwnd: uintptr) -> intptr
+      cc(stdcall) import "PaintControlColor";
+  map fn PaintControlColor(hdc: uintptr, hwnd: uintptr) -> intptr
+      = raw { }
+      contract "CT-UI-0003";
+
+  // 单控件文字色（提示文字需要比正文浅一档，而主题是整窗一套的）。
+  raw fn SetControlColor(hwnd: uintptr, foreground: uint32) -> () cc(stdcall) import "SetControlColor";
+
+  map fn SetControlColor(hwnd: uintptr, foreground: uint32) -> ()
+      = raw { }
+      contract "CT-UI-0021";
+
+  // 单控件填充色（左栏、状态栏、提示条各要各的底色，而主题是整窗一套的）。
+  raw fn SetControlFill(hwnd: uintptr, background: uint32) -> () cc(stdcall) import "SetControlFill";
+
+  map fn SetControlFill(hwnd: uintptr, background: uint32) -> ()
+      = raw { }
+      contract "CT-UI-0022";
+
+  raw fn EraseBackground(hwnd: uintptr, hdc: uintptr) -> int32
+      cc(stdcall) import "EraseBackground";
+
+  map fn EraseBackground(hwnd: uintptr, hdc: uintptr) -> int32
+      = raw { }
+      contract "CT-UI-0004";
+
+  // 读回控件当前文本（用户编辑后的真实内容，而不是创建时的缓存）。
+  raw fn ReadWindowText(hwnd: uintptr) -> WStr cc(stdcall) import "ReadWindowText";
+
+  map fn ReadWindowText(hwnd: uintptr) -> WStr
+      = raw { }
+      contract "CT-UI-0007";
+
+  // 日期时间控件的取值与赋值：走 DTM_GETSYSTEMTIME / DTM_SETSYSTEMTIME，
+  // 对外一律用 Unix 毫秒，避免把 SYSTEMTIME 泄漏到语言层。
+  raw fn DateTimeGet(hwnd: uintptr) -> uint64 cc(stdcall) import "DateTimeGet";
+
+  map fn DateTimeGet(hwnd: uintptr) -> int64
+      = raw { }
+      contract "CT-UI-0101";
+
+  raw fn DateTimeSet(hwnd: uintptr, unixMs: int64) -> void cc(stdcall) import "DateTimeSet";
+
+  map fn DateTimeSet(hwnd: uintptr, unixMs: int64) -> unit
+      = raw { }
+      contract "CT-UI-0102";
+
+  // 一次注册全部 Common Controls 类（含日期选择器/进度条/Link Label）。
+  raw fn InitAllCommonControls() -> () cc(stdcall) import "InitAllCommonControls";
+
+  map fn InitAllCommonControls() -> ()
+      = raw { }
+      contract "CT-UI-0006";
+
+  // 按显示器 DPI 感知。重复调用无害；进程已设置过会返回失败，不视为错误。
+  raw fn EnableDpiAwareness() -> () cc(stdcall) import "EnableDpiAwareness";
+
+  map fn EnableDpiAwareness() -> ()
+      = raw { }
+      contract "CT-UI-0005";
+
+  // 子控件 id 在 Win32 里就是以 HMENU 形式传入的整数句柄。
+  raw fn MenuFromId(id: uint32) -> uintptr cc(stdcall) import "MenuFromId";
+
+  map fn MenuFromId(id: uint32) -> HMENU
+      = raw { }
+      contract "CT-MENU-0001";
+
+  raw fn RegisterClassExW(cls: ptr mut<WNDCLASSEX>) -> ATOM
+      cc(stdcall) import "RegisterClassExW";
+
+  map fn RegisterClassExW(cls: ptr mut<WNDCLASSEX>) -> Result<(), WinError>
+      = raw {
+          status: bool;
+          error: last_error;
+      }
+      contract "CT-CLASS-0001";
+
+  raw fn CreateWindowExW(
+      ex_style: WINDOW_EX_STYLE, class: ptr<LPCWSTR>, title: ptr<LPCWSTR>,
+      style: WINDOW_STYLE,
+      x: LONG, y: LONG, w: LONG, h: LONG,
+      parent: HWND, menu: HMENU, inst: HINSTANCE,
+      param: LPARAM
+  ) -> HANDLE_RAW cc(stdcall) import "CreateWindowExW";
+
+  map fn CreateWindowExW(
+      ex_style: WINDOW_EX_STYLE, class: ptr<LPCWSTR>, title: ptr<LPCWSTR>,
+      style: WINDOW_STYLE,
+      x: LONG, y: LONG, w: LONG, h: LONG,
+      parent: HWND, menu: HMENU, inst: HINSTANCE,
+      param: LPARAM
+  ) -> Result<HWND, WinError>
+      = raw {
+          invalid: uintptr(0);
+          error: last_error;
+      }
+      contract "CT-WINDOW-0001";
+
+  raw fn ShowWindow(h: HWND, cmd: int32) -> BOOL
+      cc(stdcall) import "ShowWindow";
+
+  map fn ShowWindow(h: HWND, cmd: int32) -> Result<BOOL, WinError>
+      = raw {
+          status: bool;
+          error: last_error;
+      }
+      contract "CT-WINDOW-0002";
+
+  raw fn UpdateWindow(h: HWND) -> BOOL
+      cc(stdcall) import "UpdateWindow";
+
+  map fn UpdateWindow(h: HWND) -> Result<BOOL, WinError>
+      = raw {
+          status: bool;
+          error: last_error;
+      }
+      contract "CT-WINDOW-0003";
+
+  raw fn InvalidateRect(h: HWND, rect: intptr, erase: BOOL) -> BOOL
+      cc(stdcall) import "InvalidateRect";
+
+  map fn InvalidateRect(h: HWND, rect: intptr, erase: BOOL) -> Result<BOOL, WinError>
+      = raw {
+          status: bool;
+          error: last_error;
+      }
+      contract "CT-WINDOW-0004";
+
+  raw fn GetMessageW(msg: ptr mut<MSG>, hwnd: HWND, min: UINT, max: UINT) -> MESSAGE_RESULT
+      cc(stdcall) import "GetMessageW";
+
+  map fn GetMessageW(msg: ptr mut<MSG>, hwnd: HWND, min: UINT, max: UINT) -> Result<MESSAGE_RESULT, WinError>
+      = raw {
+          invalid: intptr(-1);
+          error: last_error;
+      }
+      contract "CT-MSG-0001";
+
+  raw fn TranslateMessage(msg: ptr<MSG>) -> BOOL
+      cc(stdcall) import "TranslateMessage";
+
+  map fn TranslateMessage(msg: ptr<MSG>) -> Result<BOOL, WinError>
+      = raw {
+          status: bool;
+          error: last_error;
+      }
+      contract "CT-MSG-0002";
+
+  raw fn DispatchMessageW(msg: ptr<MSG>) -> LRESULT
+      cc(stdcall) import "DispatchMessageW";
+
+  map fn DispatchMessageW(msg: ptr<MSG>) -> LRESULT
+      = raw {
+      }
+      contract "CT-MSG-0003";
+
+  raw fn DefWindowProcW(h: HWND, msg: WINDOW_MESSAGE, wp: WPARAM, lp: LPARAM) -> LRESULT
+      cc(stdcall) import "DefWindowProcW";
+
+  map fn DefWindowProcW(h: HWND, msg: WINDOW_MESSAGE, wp: WPARAM, lp: LPARAM) -> LRESULT
+      = raw {
+      }
+      contract "CT-WNDPROC-0001";
+
+  raw fn PostQuitMessage(code: QUIT_CODE) -> ()
+      cc(stdcall) import "PostQuitMessage";
+
+  map fn PostQuitMessage(code: QUIT_CODE) -> ()
+      = raw {
+      }
+      contract "CT-QUIT-0001";
+
+  raw fn BeginPaint(h: HWND, ps: ptr mut<PAINTSTRUCT>) -> BOOL
+      cc(stdcall) import "BeginPaint";
+
+  map fn BeginPaint(h: HWND, ps: ptr mut<PAINTSTRUCT>) -> Result<BOOL, WinError>
+      = raw {
+          status: bool;
+          error: last_error;
+      }
+      contract "CT-PAINT-0001";
+
+  raw fn EndPaint(h: HWND, ps: ptr<PAINTSTRUCT>) -> BOOL
+      cc(stdcall) import "EndPaint";
+
+  map fn EndPaint(h: HWND, ps: ptr<PAINTSTRUCT>) -> Result<BOOL, WinError>
+      = raw {
+          status: bool;
+          error: last_error;
+      }
+      contract "CT-PAINT-0002";
+}

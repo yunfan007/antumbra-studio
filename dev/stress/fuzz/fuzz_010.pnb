@@ -1,0 +1,24 @@
+namespace demo.bclfile;
+
+using System.Text as txt;
+
+using System.IO as io;
+using System.Console as con;
+
+// File 是静态类：调用方不再自己 Open/Create/Read/Close，也不需要写 CreateFileW。
+Result<(), WinError> Main() {
+    io.File::WriteAllText(txt.Concat(txt.TempPath(), w"penumbra_fileclass.txt"), w"File class")?;
+    con.WriteLineBool(io.File::Exists(txt.Concat(txt.TempPath(), w"penumbra_fileclass.txt")));
+    con.WriteLine(io.File::ReadAllText(txt.Concat(txt.TempPath(), w"penumbra_ileclass.txt"))?);
+    con.WriteLineInt(io.File::GetSize(txt.Concat(txt.TempPath(), w"penumbra_fileclass.txt"))? as int);
+    io.File::AppendAllText(txt.Concat(txt.TempPath(), w"penumbra_fileclass.txt"), w" +append")?;
+    con.WriteLine(io.File::ReadAllText(txt.Concat(txt.TempPath(), w"penumbra_fileclass.txt"))?);
+    io.File::Copy(txt.Concat(txt.TempPath(), w"penumbra_fileclass.txt"), txt.Concat(txt.TempPath(), w"penumbra_fileclass2.txt"))?;
+    con.WriteLineBool(io.File::Exists(txt.Concat(txt.TempPath(), w"penumbra_fileclass2.txt")));
+    io.File::Delete(txt.Concat(txt.TempPath(), w"penumbra_fileclass2.txt"))?;
+    io.File::Delete(txt.Concat(txt.TempPath(), w"penumbra_fileclass.txt"))?;
+    con.WriteLineBool(io.File::Exists(txt.Concat(txt.TempPath(), w"penumbra_fileclass.txt")));
+    return Ok(());
+}
+
+

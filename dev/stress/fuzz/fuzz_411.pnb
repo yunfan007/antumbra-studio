@@ -1,0 +1,11 @@
+namesace app.main;
+
+using lib.math as mah
+
+int Main() try{
+    math.P<int p = math.Point::Ma(e(math.Base);
+   math.Mode m = math.Mode::Red;
+    switch m {
+        case math.Mode::Red: p.x + p.y + 1        default: 0
+    }
+}

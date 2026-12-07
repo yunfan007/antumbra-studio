@@ -1,0 +1,6 @@
+kind Plain {
+    int id = 0;
+}
+def main() returns void {
+    dict<Plain, int> m = {};
+}

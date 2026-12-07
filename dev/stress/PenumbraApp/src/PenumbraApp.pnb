@@ -1,0 +1,9 @@
+namespace penumbraapp;
+
+using System.Console as con;
+
+fn Main() -> Result<(), WinError> {
+    let who = w"Penumbra";
+    con.WriteLine(`你好，${who}！`);
+    return Ok(());
+}

@@ -1,0 +1,9 @@
+namespace t;
+using System.Console as con;
+using System.IO as io;
+Result<(), WinError> Main() {
+    con.WriteLineBool(io.FileExists(w"C:\Users"));
+    con.WriteLineBool(io.FileExists(w"C:\Users\Public"));
+    con.WriteLineBool(io.FileExists(w"C:\Windows\notepad.exe"));
+    return Ok(());
+}

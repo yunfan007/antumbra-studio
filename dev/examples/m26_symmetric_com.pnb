@@ -1,0 +1,14 @@
+namespace symmetric.bad;
+
+using win.com as com;
+
+// 反例：被外部域持有的类型里放了引用计数持有，跨域环在编译期不可见。
+[exposed]
+struct AppState {
+    peer: handle<Unknown>;
+}
+
+Result<(), WinError> Main() {
+    let s: symmetric.bad.AppState = AppState::zeroed();
+    return Ok(());
+}

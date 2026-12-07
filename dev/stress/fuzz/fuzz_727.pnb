@@ -1,0 +1,11 @@
+namespace fuzz.6255;
+Result<(), WinError> Main() {
+= ! -
+handle
+! -1
+switch [
+false <
+using (
+
+return Ok(());
+}

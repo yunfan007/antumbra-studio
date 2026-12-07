@@ -1,0 +1,24 @@
+// 9.3 + 9.5：线程池里的任务被取消时不能挂住进程。
+// 期望输出一行 `cancelled`；worker 收到停机旗子后立刻退出。
+module Pool.Cancel;
+
+async def spin(int n) returns Task<int> {
+    int i = 0
+    while i < n {
+        i = i + 1
+    }
+    return i
+}
+
+async def main() returns Task<void> {
+    try {
+        with cancel(c) {
+            Task<int> t = spin(80000000)
+            c.cancel()
+            int v = await t
+            print(v)
+        }
+    } catch CancelError e {
+        print("cancelled")
+    }
+}

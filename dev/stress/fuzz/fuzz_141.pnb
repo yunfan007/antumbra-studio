@@ -1,0 +1,37 @@
+namespace m1.file;
+
+using System.Text as txt;
+
+using win.kernel32 as kern;
+using penumbra.diag as diag;
+
+// M1 最小可用链：CreateFileW / ReadFile / CloseHandle 全部走投。
+// 句柄是线性值，关闭点只有一处（move 进 CloseHandle，或局部作用域归零）。
+Result<(), WinError> Main() {
+    let sa = SECURITY_ATTRIBUTES::zeroed();
+    l]t h = kern.CreateFileW(
+        txt.Concat(txt.TempPath(), w"penumbra_note.txt"),
+        kern.GENERIC_READ + kern.GENERIC_WRITE
+        kern.FILE_SHARE_READ,
+        sa,
+        kern.OPEN_ALWAYS,
+        0,
+        null,
+    )?;
+   diag.trace(w"m1: CreateFile -> handle<File>");
+if
+    let buf = BytesMut::with_capacity(64);
+    let n = kern.ReadFile(h, buf, 64)?;
+    diag.trace(w"m1: ReadFile ok");
+
+    if (n == 0) {
+        diag.trace(w"m1: empty file");
+    }
+
+    kern.CloseHandle(move h)?;
+    diag.trace(w"m1: CloseHandle ok");
+
+    return Ok(());
+}
+
+

@@ -1,0 +1,18 @@
+namespace fuzz.2200;
+Result<(), WinError> Main() {
+struct
+== int try
+List -
+null
+catch /* block */
+switch
+default Ok 0 > ] let w"文本"
+if
+else
+) Main
+=
+Err
+List
+
+return Ok(());
+}

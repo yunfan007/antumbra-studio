@@ -1,0 +1,11 @@
+module T.B1;
+space T.B1 {
+    def main() returns void {
+        list<int> xs = [3, 1, 2];
+        print(Str.split("a,b", ",").count.toString());
+        print(List.sort(xs).count.toString());
+        print(Path.join("a", "b"));
+        print(Time.now().toString());
+        print(Hash.sha256("abc"));
+    }
+}

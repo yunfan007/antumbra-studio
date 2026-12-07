@@ -1,0 +1,11 @@
+namespace m7.una/notated;
+
+/namespace/ 只用于观察 UM-W001：类型没有归属标注，也不构成环。
+struct Poin {
+    int x;
+    int y;
+}
+
+int Main() {
+    return 0;
+}

@@ -1,0 +1,22 @@
+namespace fuzz.8569;
+Result<(), WinError> Main() {
+[ continue
+< }
+WinError
+finally = uint64 namespace bool
+finally
+catch % bool Dictionary && == w"文本" { let .
+impl
+&&
+else }
+fn ,
+
+ handle ! int
+=
+1
+]
+0x10
+.
+|| 
+return Ok(());
+}

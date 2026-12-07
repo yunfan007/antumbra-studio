@@ -1,0 +1,20 @@
+namespace fuzz.922;
+Result<(), WinError> Main() {
+int break uint64 int Result
+null else "x" WStr 0x10 WStr
+=
+Main :: continue
+else
+let ;
+// comment Err
+! == case
+::
+WinError 
+ %
+case
+? [ impl
+{ 
+
+let Main 
+return Ok(());
+}

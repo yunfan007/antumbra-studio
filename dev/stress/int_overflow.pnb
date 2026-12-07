@@ -1,0 +1,10 @@
+namespace t;
+using System.Console as con;
+Result<(), WinError> Main() {
+    let x: int32 = 2147483647;
+    let y = x + 1;
+    con.WriteLineInt(y);
+    let z: int32 = x + 1;
+    con.WriteLineInt(z);
+    return Ok(());
+}

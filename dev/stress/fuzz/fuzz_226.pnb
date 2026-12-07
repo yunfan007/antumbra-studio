@@ -1,0 +1,33 @@
+namespace fuzz.339;
+Result<(), WinError> Main() {
+switch
+?
+break
+) 0 /
+List true
+// comment
+try case
+struct Ok
+while
+catch
+Result
+1
+for
+false
+w"文本"
+else
+catch continue
+0
+= { ]
+[ WinError
+, // comment
+-
+case
+WinError
+Main ::
+==
+Err
+fn impl
+
+return Ok(());
+}

@@ -1,0 +1,6 @@
+kind Point {
+    int x = 0;
+    def Point(int x) returns void {
+        self.x = x;
+    }
+}

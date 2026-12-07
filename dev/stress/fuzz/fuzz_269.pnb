@@ -1,0 +1,27 @@
+namespace fuzz.5936;
+Result<(), WinError> Main() {
+continue
+"x" "x"
+
+
+true
+for break <
+continue < < /* block */
+finally "x" -1
+catch "x"
+default
+!
+= 
+ . /
+Main
+! else for
+: ]
+// comment
+]
+Main .
+using
+Ok /* block */ Result catch
+finally
+
+return Ok(());
+}

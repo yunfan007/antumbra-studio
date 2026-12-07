@@ -1,0 +1,11 @@
+module T.Nul2;
+
+space T.Nul2 {
+    kind Holder { str? s = null; int? n = null; }
+    def main() returns void {
+        Holder h = new Holder();
+        h.s = null;
+        h.n = null;
+        print("ok");
+    }
+}

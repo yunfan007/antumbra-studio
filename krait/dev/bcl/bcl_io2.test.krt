@@ -1,0 +1,33 @@
+// 12.4 扩展：Io.append / Io.exists / Io.read_bytes。
+// 这几条是"程序能不能记住东西"的基础：没有追加写，就只能一次写完整个文件。
+module T.BclIo2;
+
+space T.BclIo2 {
+    @test
+    def bcl_io_append() returns void {
+        str p = Path.join(Env.get("TEMP"), "krait_append_probe.txt");
+        Io.write_all(p, "第一行\n");
+        assert Io.exists(p), "写完就该存在";
+        Io.append(p, "第二行\n");
+        Io.append(p, "第三行\n");
+        str all = Io.read_all(p);
+        list<str> lines = Str.split(Str.trim(all), "\n");
+        assert lines.count == 3, "追加三次之后是三行";
+        assert lines[0] == "第一行", "第一行不能被覆盖掉";
+        assert lines[2] == "第三行", "最后一行是最后追加的";
+        str missing = Path.join(Env.get("TEMP"), "krait_不存在_9999.txt");
+        assert !Io.exists(missing), "不存在的文件要报 false";
+    }
+
+    @test
+    def bcl_io_append_bytes() returns void {
+        str p = Path.join(Env.get("TEMP"), "krait_append_bytes.bin");
+        Io.write_all(p, "hex:0102");
+        Io.append(p, "hex:0304");
+        bytes all = Io.read_bytes(p);
+        assert all.count == 4, "两段二进制拼起来是 4 字节";
+        assert all.get(0) == 1, "第一个字节 0x01";
+        assert all.get(3) == 4, "最后一个字节 0x04";
+        assert all.get(9) == -1, "越界取 -1，不是 null";
+    }
+}

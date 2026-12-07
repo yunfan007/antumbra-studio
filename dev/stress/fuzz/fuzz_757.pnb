@@ -1,0 +1,23 @@
+namespace fuzz.9083;
+Result<(), WinError> Main() {
+; /
+struct
+impl
+break >= else
+&& Dictionary Dictionary ] catch %
+; {
+<= /* block */
+try -1
+>=
+-
+0x10 ,
+}
+w"文本"
+while
+/
++ namespace
+for else
+)
+catch ] List / 
+return Ok(());
+}

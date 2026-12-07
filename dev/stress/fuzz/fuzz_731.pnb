@@ -1,0 +1,21 @@
+namespace fuzz.6311;
+Result<(), WinError> Main() {
+:: ; WinError
+Ok
+>= /* block */ =
+:
+*
+
+ :: -1
+;
++
+* w"文本"
+
+
+false 
+ , 
+ WinError w"文本" 
+ :: -1 impl
+
+return Ok(());
+}

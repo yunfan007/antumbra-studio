@@ -1,0 +1,18 @@
+// 12.4 扩展：Console 的输出/清屏。
+// Console.read / read_password 要真终端喂键，自动化里跑它们会挂住，
+// 所以那两条只保证"同名同签名、能编能调"，行为由 apps 的交互冒烟覆盖。
+module T.BclConsole;
+
+space T.BclConsole {
+    @test
+    def bcl_console_basic() returns void {
+        Console.println("控制台打印不该抛");
+        str s = "abc";
+        Console.println(s);
+        int n = 42;
+        Console.println(n);
+        Console.clear();
+        bool ok = true;
+        assert ok, "打印和清屏都只是副作用，走到这里就算通过";
+    }
+}

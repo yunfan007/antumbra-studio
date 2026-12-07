@@ -1,0 +1,8 @@
+namespace fuzz.6809;
+Result<(), WinError> Main() {
+<= continue default WinError null if
+?
+w"文本"
+Ok Err namespace 
+return Ok(());
+}

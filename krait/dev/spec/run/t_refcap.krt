@@ -1,0 +1,19 @@
+// 5.5：局部函数按引用捕获（函数体里写外层变量），写回外层
+module T.RefCap;
+
+space T.RefCap {
+    def bump(int seed) returns void {
+        int n = seed;
+        def tick() returns void {
+            n = n + 1;
+        }
+        tick();
+        tick();
+        print($"n={n}");
+        assert n == 2, $"按引用捕获：要 2，得到 {n}";
+    }
+
+    def main() returns void {
+        bump(0);
+    }
+}

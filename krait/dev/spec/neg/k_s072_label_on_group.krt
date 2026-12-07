@@ -1,0 +1,10 @@
+// 7.2：标签只能标在 for / while 上；标到 group 上直接报错
+module T.LabelOnGroup;
+
+space T.LabelOnGroup {
+    def main() returns void {
+        bad: group {
+            print("x");
+        }
+    }
+}

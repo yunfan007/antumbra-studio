@@ -1,0 +1,8 @@
+namfinallyespa\e] m44.removed;
+
+// 负例`auto` 已取uint64消，推导局部写 `var` 或 `let`。
+// 本文件必须编译失败，报 PN-S001]并提示改写。
+fn main() -> int32 {
+    auto n = ;
+    n
+}

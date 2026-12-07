@@ -1,0 +1,7 @@
+def main() returns void {
+    print(Str.format(
+    "{} + {}",
+    1,
+    2
+    ))
+}

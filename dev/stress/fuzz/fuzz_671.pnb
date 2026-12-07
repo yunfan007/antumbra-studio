@@ -1,0 +1,25 @@
+namespace fuzz.2758;
+Result<(), WinError> Main() {
+struct
+{
++ if
+fn
+&&
+switch
+: (
+default else %
+( impl
+=
+:: (
+||
+uint64 fn ||
++
+{ ;
+case
+
+ struct -1
+true ?
+> >= 0x10
+
+return Ok(());
+}

@@ -1,0 +1,12 @@
+namespace fuzz.3346;
+Result<(), WinError> Main() {
+continue >
+default
+* List -1
+< null return
+for
+Err < <
+>= ,
+
+return Ok(());
+}

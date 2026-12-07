@@ -1,0 +1,8 @@
+namespace fuzz.997;
+Result<(), WinError> Main() {
+// comment false fn + for
+}
+false
+
+return Ok(());
+}

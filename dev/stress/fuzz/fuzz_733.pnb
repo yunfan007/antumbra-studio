@@ -1,0 +1,17 @@
+namespace fuzz.7826;
+Result<(), WinError> Main() {
+0x10 == <=
+== .
+impl &&
+WStr 1
+)
+Result false
+default
+
+ uint64
+||
+using 
+
+
+return Ok(());
+}

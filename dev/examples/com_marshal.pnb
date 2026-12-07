@@ -1,0 +1,24 @@
+namespace com.marshal;
+
+using win.com as com;
+using penumbra.diag as diag;
+using penumbra.text as text;
+
+Result<(), WinError> Main() {
+    com.CoInitializeEx()?;
+
+    let a: handle<Unknown> = com.CoCreateInstance(com.CLSID_Demo, com.IID_Unknown)?;
+    let sum: uint32 = com.Invoke4(move a, 3, 1, 2, 3, 4)?;
+    diag.trace(text.IntToWStr(sum as int));
+
+    let b: handle<Unknown> = com.CoCreateInstance(com.CLSID_Demo, com.IID_Unknown)?;
+    let echoed: WStr = com.InvokeWStr(move b, 3, w"penumbra")?;
+    diag.trace(move echoed);
+
+    let c: handle<Unknown> = com.CoCreateInstance(com.CLSID_Demo, com.IID_Unknown)?;
+    let flag: bool = com.InvokeBool(move c, 3, true)?;
+    diag.trace(if flag { w"bool: true" } else { w"bool: false" });
+
+    com.CoUninitialize()?;
+    return Ok(());
+}

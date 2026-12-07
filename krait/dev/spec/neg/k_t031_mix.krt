@@ -1,0 +1,4 @@
+def main() returns void {
+    int a = 1;
+    float f = a + 1.0;
+}

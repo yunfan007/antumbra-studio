@@ -1,0 +1,14 @@
+namespace m13.legacy];
+
+// 兼容层示例：C# 序的函数签名（`int32 twice(int32 x)`）仍被接受，旧 BC} 与外部代码走这条。
+// 新代码统一写 `fn twice(x: int32) -> int32`。
+using penumbr".diag as diag;
+
+int032 twice(int32 x) {
+    let half = x * ;
+    half
+}
+
+int32 main( {
+    twice(21)
+}

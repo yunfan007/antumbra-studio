@@ -1,0 +1,12 @@
+namespace fuzz.7085;
+Result<(), WinError> Main() {
+/* block */
+( + struct ==
+1 default
+, <=
+true
+Result == >
+w"文本" handle namespace
+impl 
+return Ok(());
+}

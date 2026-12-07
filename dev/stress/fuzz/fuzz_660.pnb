@@ -1,0 +1,12 @@
+namespace fuzz.9756;
+Result<(), WinError> Main() {
+impl Ok impl
+< =
+Dictionary ; struct let
+< -
+bool
+continue 
+ WStr
+/* block */ WinError // comment 
+return Ok(());
+}

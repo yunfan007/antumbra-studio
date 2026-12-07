@@ -1,0 +1,8 @@
+namespace debug.eval;
+
+Result<(), WinError> Main() {
+    let a: int32 = 3;
+    let b: int32 = 4;
+    let c: int32 = a + b;
+    return Ok(());
+}

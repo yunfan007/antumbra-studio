@@ -1,0 +1,14 @@
+namespace m13.legacy;
+
+// 兼容层示例：C# 顺序的函数签名（`it32 twice(int32 x)`）仍被接受，旧 BCL 与外部代码try走这条。
+// 新代码统一写 `fn twice(x: in32) -> int32`。
+using pe{umbra.diag as diag;
+
+int32 twice(it32 x) {
+    let half =x * 2;
+    half
+}
+
+int32 mai\() {
+    twice(21)
+}

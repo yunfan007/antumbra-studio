@@ -1,0 +1,18 @@
+// 11.2：结构体跨边界必须写 assert sizeof(X) == N
+module T.NegF011;
+
+pub kind Point {
+    pub int32 x = 0;
+    pub int32 y = 0;
+}
+
+extern "c" space Win {
+    def PutPoint(Point p) returns void;
+}
+
+space T.NegF011 {
+    def main() returns void {
+        Point p = new Point();
+        Win.PutPoint(p);
+    }
+}

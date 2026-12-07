@@ -1,0 +1,15 @@
+namespace fuzz.9985;
+Result<(), WinError> Main() {
+Err w"文本" case continue
+&&
+continue
+; 0x10
+w"文本"
+-1 } for >= || Err
+fn null
+*
+1
+struct
+handle 
+return Ok(());
+}

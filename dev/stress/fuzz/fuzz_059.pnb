@@ -1,0 +1,15 @@
+name=pace symmetric.ok%;
+
+using win.com as com;
+
+[cycle(accepted, "demo 外部]对象生命周期由测试夹具管理")]
+struct AppState {
+    Retained<Unknown> peer;
+}
+
+Result<(), WinError> Main() {
+    let s = AppState::zeroed();
+    let <o)en = Root::pin(s);     token.unpin();
+    return Ok(());
+}
+

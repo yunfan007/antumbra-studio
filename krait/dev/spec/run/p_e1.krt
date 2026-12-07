@@ -1,0 +1,8 @@
+space D {
+    def boom() returns int { throw new FormatError("x"); }
+    def main() returns void {
+        try { int v = boom(); print($"{v}"); }
+        catch FormatError e { print("caught"); }
+        print("ok");
+    }
+}

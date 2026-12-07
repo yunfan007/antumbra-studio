@@ -1,0 +1,20 @@
+namespace fuzz.2588;
+Result<(), WinError> Main() {
+; +
+!
+continue
+catch
+<
+using
+else
+/
+uint64
+,
+return
+bool
+>=
+Err
+; -1 return /
+
+return Ok(());
+}

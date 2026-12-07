@@ -1,0 +1,16 @@
+namespace fuzz.6763;
+Result<(), WinError> Main() {
+Ok null namespace
+::
+<= for while Main
+return fn Ok
+Err impl +
+let while
+
+ * &&
++ / * while } *
+Main 1 w"文本" WinError [
+]
+== 
+return Ok(());
+}

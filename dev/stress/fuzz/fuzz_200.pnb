@@ -1,0 +1,7 @@
+namespace fuzz.3642;
+Result<(), WinError> Main() {
+( struct case 1 1
+if
+
+return Ok(());
+}

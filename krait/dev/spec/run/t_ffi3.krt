@@ -1,0 +1,18 @@
+// 11.4 回调：把 Krait 函数交给 C，由 C 反向调用
+module T.Ffi3;
+
+extern "c" space User32 {
+    def EnumWindows(delegate<def(Handle, int64) returns int32> cb, int64 lparam) returns int32;
+}
+
+space T.Ffi3 {
+    def on_window(Handle hwnd, int64 lparam) returns int32 {
+        print("cb");
+        return 1;
+    }
+
+    def main() returns void {
+        int32 ok = User32.EnumWindows(on_window, 7);
+        assert ok != 0, "EnumWindows 应该返回非零";
+    }
+}

@@ -1,0 +1,6 @@
+async def work() returns Task<int> {
+    return 1;
+}
+def main() returns void {
+    int x = await work();
+}

@@ -1,0 +1,8 @@
+namespace fuzz.271;
+Result<(), WinError> Main() {
+( Err ||
+! List while %
+switch
+: 
+return Ok(());
+}

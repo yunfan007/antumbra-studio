@@ -1,0 +1,15 @@
+namespace fuzz.2278;
+Result<(), WinError> Main() {
+WStr
+"x"
+%
+namespace
+0x10 // comment int default
+Main Dictionary ! [ using
+1 + {
+namespace List "x"
+[ handle
+== switch
+
+return Ok(());
+}

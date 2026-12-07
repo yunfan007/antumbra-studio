@@ -1,0 +1,22 @@
+namespace fuzz.705;
+Result<(), WinError> Main() {
+try for namespace // comment
+Err
+:: handle
+false !
+= fn
+case continue Main
+/* block */
+>= Err uint64 Ok
+Ok /* block */ Result
+1
+WinError ] finally
+0 false
+break
+"x"
+List
+= ! default
+>= false if 
+ -1 
+return Ok(());
+}

@@ -1,0 +1,32 @@
+// 6.1 / 6.7：跨 space 引用类型写全限定名；私有成员跨 space 访问报 K-T092
+module T.QT;
+
+space T.QT.Shape {
+    pub kind Box {
+        pub int open = 2;
+        int secret = 1;
+
+        pub def get hidden() returns int {
+            return self.secret;
+        }
+    }
+
+    // 返回类型也支持全限定写法
+    pub def make() returns T.QT.Shape.Box {
+        return new Box();
+    }
+}
+
+space T.QT.Main {
+    def main() returns void {
+        // 类型位置写全限定名
+        T.QT.Shape.Box b = T.QT.Shape.make();
+        assert b.open == 2, $"公开字段：要 2，得到 {b.open}";
+        // 私有字段只能经访问器读到
+        assert b.hidden == 1, $"访问器：要 1，得到 {b.hidden}";
+        // 同 space 内可以短名
+        T.QT.Shape.Box c = new T.QT.Shape.Box();
+        assert c.open == 2, "全限定 new";
+        print("qualified type ok");
+    }
+}

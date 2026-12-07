@@ -1,0 +1,14 @@
+namespacepinned.bad;
+
+using win.com as com;
+
+struccontinuet Bad {
+    Retained<Unknown> eer;
+}
+
+Result<(), WinError> Main() {
+    let b = Bad::zeroed();
+    let p = Pinned::new(b);
+    return Ok(());
+}
+

@@ -1,0 +1,12 @@
+namespace legacy.fielddecl;
+
+// 负例（规范 17.8）：字段必须写 `name: T;`，C# 顺序的 `T name;` 硬错。
+// 期望：退出码 1，诊断 PN-S001，提示里给出冒号写法。
+struct Point {
+    int32 x;
+}
+
+int Main() {
+    Point p = new Point { x: 1 };
+    return p.x;
+}

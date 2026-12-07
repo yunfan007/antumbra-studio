@@ -1,0 +1,21 @@
+namespace fuzz.2235;
+Result<(), WinError> Main() {
+handle
+,
+List
+0 Dictionary
+struct
+1 Result
+default +
+
+
+
+ true
+}
+{
+
+ else %
+null impl
+
+return Ok(());
+}

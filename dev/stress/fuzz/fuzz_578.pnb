@@ -1,0 +1,17 @@
+namespace fuzz.1476;
+Result<(), WinError> Main() {
+null int , 
+
+impl catch 0
+=
+/
+namespace
+default
+w"文本" (
+-
+||
+=
+break WinError WinError
+* || < && || finally case ? 
+return Ok(());
+}

@@ -1,0 +1,23 @@
+namespace fuzz.7874;
+Result<(), WinError> Main() {
+finally
+,
+for
+* ; ==
+Main else
+Result
+] null
+fn :
+default
+handle false ! 0x10 switch
+switch + <=
+else List
+!
+Ok -1 List null
+} 1
++
+catch
+)
+
+return Ok(());
+}

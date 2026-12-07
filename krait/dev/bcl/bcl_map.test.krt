@@ -1,0 +1,47 @@
+// 12.4：Map 四件套 + Set.union 的正常/边界断言。
+module T.BclMap;
+
+space T.BclMap {
+    @test
+    def bcl_map_normal() returns void {
+        dict<str, int> d = {"a": 1};
+        assert Map.get(d, "a") == 1, "取到刚放的值";
+        Map.put(d, "b", 2);
+        assert Map.keys(d).count == 2, "放第二个键后有两个键";
+        assert Map.get(d, "b") == 2, "第二个键也在";
+        Map.put(d, "a", 9);
+        assert Map.get(d, "a") == 9, "同键覆盖旧值";
+        assert Map.keys(d).count == 2, "覆盖不增加键数";
+        int gone = Map.remove(d, "a");
+        assert gone == 9, "remove 把值还回来";
+        assert Map.get(d, "a") == null, "删掉的键读出来是 null";
+    }
+
+    @test
+    def bcl_map_boundary() returns void {
+        dict<str, int> empty = {};
+        assert Map.keys(empty).count == 0, "空字典没有键";
+        assert Map.get(empty, "nope") == null, "没有的键给 null，不抛";
+        assert Map.remove(empty, "nope") == null, "删不存在的键也给 null";
+        list<int> u = Set.union([], []);
+        assert u.count == 0, "两个空集合并起来还是空";
+    }
+
+    @test
+    def bcl_set_normal() returns void {
+        list<int> u = Set.union([1, 2], [2, 3]);
+        assert u.count == 3, "并集去重";
+        assert u[0] == 1, "保持第一个集合的顺序";
+        assert u[2] == 3, "第二个集合独有的元素在后面";
+        list<int> same = Set.union([1, 1, 1], []);
+        assert same.count == 1, "自己内部的重复也去掉";
+    }
+
+    @test
+    def bcl_set_boundary() returns void {
+        list<str> a = Set.union(["x"], ["x"]);
+        assert a.count == 1, "完全相同的两个集合并集是一条";
+        list<str> b = Set.union([], ["y"]);
+        assert b.count == 1, "空集并任何集合等于后者";
+    }
+}

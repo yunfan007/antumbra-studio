@@ -1,0 +1,27 @@
+namespace fuzz.1911;
+Result<(), WinError> Main() {
+default
+== int
+using
+,
+0x10 :: % namespace <=
+bool Err
+Err !
+1 fn
+bool
+, WinError
+Main
+try
+default
+!
+Dictionary impl impl
+< -1
+Result
+
+ int
+:: if ,
+!
+switch
+null 
+return Ok(());
+}

@@ -1,0 +1,9 @@
+namespace fuzz.4413;
+Result<(), WinError> Main() {
+Err
+WinError * Ok false ?
+catch
+"x"
+
+return Ok(());
+}

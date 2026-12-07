@@ -1,0 +1,34 @@
+module T.A97;
+space T.A97 {
+    async def bump(Handle at) returns Task<void> {
+        Atomic.add(at, 1);
+    }
+    async def spin(int ms) returns Task<void> {
+        Task.sleep(ms);
+    }
+    async def main() returns Task<void> {
+        Handle at = Atomic.new(0);
+        try {
+            group {
+                spawn bump(at);
+                spawn bump(at);
+                throw new FormatError("parent");
+            }
+        } catch FormatError e {
+            print("parent fail");
+            print(Atomic.get(at).toString());
+        }
+        Handle at2 = Atomic.new(0);
+        try {
+            with timeout(2ms) {
+                group {
+                    spawn bump(at2);
+                    await spin(6);
+                }
+            }
+        } catch TimeoutError e {
+            print("timeout");
+            print(Atomic.get(at2).toString());
+        }
+    }
+}

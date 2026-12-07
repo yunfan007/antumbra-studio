@@ -1,0 +1,14 @@
+namespace fuzz.3715;
+Result<(), WinError> Main() {
+finally 
+
+<
+true
+Ok
+<=
+> "x" // comment
+?
+/ ?
+
+return Ok(());
+}

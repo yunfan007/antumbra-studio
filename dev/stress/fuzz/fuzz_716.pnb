@@ -1,0 +1,22 @@
+namespace fuzz.6932;
+Result<(), WinError> Main() {
+false false
+else struct
+!
+let
+struct
+Result
+==
+let default
+] let
+WStr default - 1 , <=
+catch uint64 
+ ( ==
+::
++
+*
+] for case >= // comment
+1 % continue {
+
+return Ok(());
+}

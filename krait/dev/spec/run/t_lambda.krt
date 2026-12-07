@@ -1,0 +1,18 @@
+// 5.5：lambda 字面量当函数值用（传给 BCL 回调 / FFI delegate）
+module T.Lambda;
+
+extern "c" space User32 {
+    def EnumWindows(delegate<def(Handle, int64) returns int32> cb, int64 lparam) returns int32;
+}
+
+space T.Lambda {
+    def main() returns void {
+        int32 n = 0;
+        // lambda 当 delegate 传给 C，由 C 反向调用
+        int32 ok = User32.EnumWindows(def(Handle hwnd, int64 lparam) returns int32 {
+            return 1;
+        }, 7);
+        assert ok != 0, "EnumWindows 应该返回非零";
+        print($"lambda ok {ok}");
+    }
+}

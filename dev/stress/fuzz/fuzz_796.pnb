@@ -1,0 +1,16 @@
+namespace fuzz.1019;
+Result<(), WinError> Main() {
+catch <= bool true +
+WStr catch // comment
+/
+;
+[ )
+==
+if handle for
+WinError
+List using
+/ =
+struct
+
+return Ok(());
+}

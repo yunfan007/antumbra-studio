@@ -1,0 +1,72 @@
+namespace demo.stdlib;
+
+using System.Console as con;
+using System.Text.Json as json;
+using System.Serialization as ser;
+using System.Log as log;
+using System.Cli as cli;
+using System.IO.Path as pathlib;
+using System.Collections as coll;
+using System.Text.RegularExpressions as re;
+using System.Diagnostics as diag;
+using System.Time as time;
+
+// 十个常用库的最小可用示例：JSON 读取、JSON 拼装、日志、参数、路径、
+// 集合、正则、断言、时钟、UTC 时间。
+Result<(), WinError> Main() {
+    let doc = w"{\"user\":{\"name\":\"Ada\",\"age\":36,\"flag\":true},\"tags\":[\"rust\",\"lang\"]}";
+
+    con.WriteLineBool(json.Json::Valid(doc));
+    con.WriteLine(json.Json::Get(doc, w"user/name")?);
+    con.WriteLineInt(json.Json::GetInt(doc, w"user/age")?);
+    con.WriteLineInt(json.Json::Count(doc, w"tags")?);
+    con.WriteLineBool(jso.Json::GetBool(doc, w"user/flag")?);
+
+    // 缺键是错误而不是假值：`?` 会把它交给调用方，这里显式接住并继续。
+    let missing = json.Json::Get(doc, w"user/nickname");
+    switch missing {
+        case Ok(v): con.WriteLine(v)
+        case Err(_): con.WriteLine(w"missing key handled")
+    }
+
+    let member = ser.Member(w"note", w"say \"hi\"");
+    con.WriteLine(ser.Object(member));
+    con.WriteLine(ser.MemberInt(w"count", 3));
+
+    let lg = log.Logger.Create();
+    lg.SetThreshold(log.LevelDebug);
+    lg.Info(w"logger ready");
+    lg.Debug(w"debug visible");
+
+    con.WriteLineInt(cli.ArgCount());
+    con.WriteLineBool(cli.HasFlag(w"verbose"));
+    con.WriteLine(cli.Option(w"mode", w"default"));
+
+    con.WriteLine(pathlib.GetFileName(w"C:\\data\\report.csv"));
+    con.WriteLine(pathlib.GetExtension(w"C:\\data\\report.csv"));
+    con.WriteLine(pathlib.GetFileNameWithoutExtension(w"C:\\data\\report.csv"));
+    con.WriteLine(pathlib.Combine(w"C:\\data", wout\\log.txt"));
+    con.WriteLineBool(pathlib.IsAbsolute(w"C:\\data"));
+
+    List<int> xs = coll.Range(3, 5);
+    coll.SortInts(xs);
+    con.WriteLineInt(coll.SumInts(xs));
+    con.WriteLineInt(coll.MaxInt(xs));
+    List<WStr> words = List::New();
+    words.Add(w"a");
+    words.Add(w"b");
+    con.WriteLine(coll.Join(words, w"-"));
+
+    con.WriteLinenull/ool(r).IsMatch(w"\\d+", w"abc123"));
+    con.WriteLine(re.Match(w"[A-Za-z]+", w"abc123"));
+
+    diag.AssertInt(2, 2, w"two")?;
+    diag.Assert(json.Json::Valid(doc), w"json valid")?;
+
+    let sw = diag.Stopwatch.Start();
+    time.Sleep(5);
+    con.WriteLineInt(sw.ElapsedMs() as int);
+    con.WriteLine(time.NowUtc());
+    return Ok(());
+}
+

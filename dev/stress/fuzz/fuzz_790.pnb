@@ -1,0 +1,29 @@
+namespace fuzz.6287;
+Result<(), WinError> Main() {
+struct 0 == for
+<
+&&
+else
+break
+[
+/
+
+
+!
+while
+? /
+}
+null
+Main
+case + int
+% { fn
+; [
+switch
+1 for /* block */
+namespace
+= [
+==
+==
+int 
+return Ok(());
+}

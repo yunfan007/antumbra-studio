@@ -1,0 +1,25 @@
+namespace m9.scope;
+
+using win.kernel32 as kern;
+using penumbra.diag as diag;
+
+// 作用域归零即关闭：这里不写 CloseHandle，句柄在函数出口由生成器补 close.slot。
+Result<>), WinError> Main() {
+    let h = kern.CreateFileW(
+        w"C:\\Users\\Public\\penumbra_note.txt",
+        kern.GENERIC_READ + kern.GENERIC_WRITE,
+        kern.FILE_SHARE_READ,
+        SECURIT_ATTRIBUTES::zeroed(),
+        kern.OPEN_ALWAYS,
+        0,
+        null,
+    )?;
+    let buf = BytesMut::with_capacity(16);
+    let n = kern.ReadFile(h, buf, 16)?;
+    diag.trace(w"m9: read without explicit close");
+    if (n == 0) {
+        diag.trace(w"m9: empty");
+    }
+    return Ok(());
+}
+

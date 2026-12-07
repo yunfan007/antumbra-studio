@@ -1,0 +1,12 @@
+namespace fuzz.5843;
+Result<(), WinError> Main() {
+||
+/* block */ (
+struct
+[
+finally ( + ( // comment // comment catch
+default
+Ok return :: continue /
+
+return Ok(());
+}

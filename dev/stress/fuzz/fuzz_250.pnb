@@ -1,0 +1,23 @@
+namespace fuzz.7079;
+Result<(), WinError> Main() {
+) "x"
+.
+= false default
+?
+[ try
+int else
+
+ . > true
+Ok ) <= switch
+while
+}
+switch
+catch ) else
+fn
+0x10
+while ( ( struct [ using
+/* block */
+WinError break
+let bool ] 
+return Ok(());
+}

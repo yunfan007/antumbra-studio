@@ -1,0 +1,18 @@
+namespace m18_ops;
+
+[local]
+struct Counter {
+    n: int32;
+}
+
+int32 Main() {
+    let sum: int32 = 0;
+    for (let i: int32 = 0; i < 5; i++) {
+        sum += i;
+    }
+    let c: m18_ops.Counter = new Counter { n = 1 };
+    c.n += 5;
+    return sum * 10 + c.n;
+}
+
+

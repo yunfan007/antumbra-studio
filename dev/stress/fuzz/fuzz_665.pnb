@@ -1,0 +1,29 @@
+namespace fuzz.9758;
+Result<(), WinError> Main() {
+catch
+while finally +
+0
+&& List
+try =
+
+
+struct
+/* block */ namespace
+handle * Ok
+"x"
+case +
+else int 
+
+= Dictionary
+if
+Ok Ok 
+
+uint64 -
+
+
+? null
+WStr
+WStr
+if 
+return Ok(());
+}

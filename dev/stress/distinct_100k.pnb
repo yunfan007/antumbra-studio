@@ -1,0 +1,17 @@
+namespace t;
+using System.Console as con;
+using System.Collections as col;
+Result<(), WinError> Main() {
+    List<int> xs = List::New();
+    let i = 0;
+    while (i < 50000) {
+        xs.Add(i);
+        xs.Add(i);
+        i = i + 1;
+    }
+    let out = col.DistinctInts(xs);
+    con.WriteLineInt(out.Count());
+    con.WriteLineInt(out.Get(0));
+    con.WriteLineInt(out.Get(49999));
+    return Ok(());
+}

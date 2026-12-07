@@ -1,0 +1,26 @@
+namespace fuzz.8859;
+Result<(), WinError> Main() {
+fn
+// comment while finally
+== %
+w"文本"
+>=
+) !
+WinError
+:: <=
+
+
+;
+namespace /* block */ 0 default Result for } handle -1
+= 
+
+
+ Result
+-1
+try
+|| ::
+Result 
+
+impl Ok * 
+return Ok(());
+}

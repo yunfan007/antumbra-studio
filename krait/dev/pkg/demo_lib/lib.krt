@@ -1,0 +1,6 @@
+module Demo.Lib;
+space Demo.Lib {
+    def add(int a, int b) returns int {
+        return a + b;
+    }
+}

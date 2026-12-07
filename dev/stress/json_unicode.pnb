@@ -1,0 +1,15 @@
+namespace stress.json;
+
+using System.Console as con;
+using System.Text.Json as json;
+
+Result<(), WinError> Main() {
+    let doc = w"{\"name\":\"中国\",\"emoji\":\"\\uD83D\\uDE00\",\"escaped\":\"a\\tb\\nc\"}";
+    con.WriteLine(json.Json::Valid(doc) ? w"valid" : w"invalid");
+    con.WriteLine(json.Json::Get(doc, w"name")?);
+    let emoji = json.Json::Get(doc, w"emoji")?;
+    con.WriteLineInt(emoji.Length());
+    con.WriteLine(emoji);
+    con.WriteLine(json.Json::Get(doc, w"escaped")?);
+    return Ok(());
+}

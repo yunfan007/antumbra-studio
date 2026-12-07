@@ -1,0 +1,10 @@
+namespace fuzz.8031;
+Result<(), WinError> Main() {
+/
+// comment Dictionary ? switch int 0
+Err
+null
+||
+impl * 
+return Ok(());
+}

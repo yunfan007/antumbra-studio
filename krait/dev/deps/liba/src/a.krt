@@ -1,0 +1,6 @@
+// 20.1 中间层依赖：自己又依赖 libb，用来验证依赖图是递归的不是只看一层。
+module liba;
+
+def Twice(int n) returns int {
+    return n * 2;
+}

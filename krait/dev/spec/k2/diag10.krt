@@ -1,0 +1,12 @@
+def main() returns void {
+    i32 a = 1
+    int8 b = 999
+    int c = 1
+    int c = 2
+    int d = 1 + "x"
+    undefined_fn(1)
+    int8 e = 200
+    uint f = -1
+    str s = 5
+    bool g = 1
+}

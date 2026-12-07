@@ -1,0 +1,32 @@
+// 12.4：Url.parse 的正常与异常断言。
+module T.BclUrl;
+
+space T.BclUrl {
+    @test
+    def bcl_url_normal() returns void {
+        dict<str, str> u = Url.parse("https://example.com/a/b");
+        assert Map.get(u, "scheme") == "https", "取到 scheme";
+        assert Map.get(u, "host") == "example.com", "取到 host";
+        assert Map.get(u, "path") == "/a/b", "取到 path";
+        dict<str, str> plain = Url.parse("http://example.com");
+        assert Map.get(plain, "port") == 80, "http 缺端口补 80";
+        assert Map.get(plain, "path") == "/", "缺路径补斜杠";
+    }
+
+    @test
+    def bcl_url_error() returns void {
+        int caught = 0;
+        try {
+            dict<str, str> _ = Url.parse("not a url");
+        } catch FormatError e {
+            caught = caught + 1;
+        }
+        try {
+            dict<str, str> _ = Url.parse("ftp://example.com/x");
+        } catch FormatError e {
+            caught = caught + 1;
+        }
+        assert caught == 2, "没有 scheme 和不支持的 scheme 都抛 FormatError";
+        assert Url.parse("https://example.com").get("port") == 443, "https 补 443";
+    }
+}

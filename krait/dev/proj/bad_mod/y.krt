@@ -1,0 +1,9 @@
+module Proj.Two;
+
+// 负例工程（其二）：模块名与 x.krt 不同。合并后的字节码只能有一个模块名，
+// 不一致就等于悄悄丢声明——K-M002。
+space Proj.Two {
+    def b() returns int {
+        return 2;
+    }
+}

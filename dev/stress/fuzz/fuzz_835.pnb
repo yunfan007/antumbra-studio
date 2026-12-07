@@ -1,0 +1,23 @@
+namespace fuzz.8047;
+Result<(), WinError> Main() {
+/
++
+Main
+null using int
+WinError Result
+
+
+Err % &&
+. Err <= catch
+Result
+List <= 0 w"文本" 0 namespace / =
+WStr null <
+> case {
+namespace
+=
+default w"文本"
+=
+||
+>= 
+return Ok(());
+}

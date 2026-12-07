@@ -1,0 +1,39 @@
+namespace System.Net;
+
+using penumbra.net as net;
+using System.Text as text;
+
+// 带基址的 HTTP 客户端。底层 net.HttpGetString 走真实 WinHTTP：
+// WinHttpOpen / WinHttpConnect / WinHttpOpenRequest / SendRequest / ReadData。
+[local] struct HttpClient {
+    base_url: WStr;
+}
+
+impl HttpClient {
+    HttpClient Create(WStr base_url) {
+        return HttpClient { base_url = base_url };
+    }
+
+    Result<WStr, WinError> Get(HttpClient self, WStr path) {
+        return net.HttpGetString(text.Concat(self.base_url, path));
+    }
+
+    Result<WStr, WinError> GetString(HttpClient self, WStr path) {
+        return self.Get(path);
+    }
+
+    Result<WStr, WinError> GetUrl(WStr url) {
+        return net.HttpGetString(move url);
+    }
+
+    Result<WStr, WinError> GetStringUrl(WStr url) {
+        return net.HttpGetString(move url);
+    }
+
+    Result<WStr, WinError> GetAbsolute(HttpClient self, WStr url) {
+        return net.HttpGetString(move url);
+    }
+}
+
+
+

@@ -1,0 +1,17 @@
+namespace t;
+using System.Console as con;
+using System.Diagnostics as diag;
+Result<(), WinError> Main() {
+    List<int> xs = List::New();
+    xs.Add(1);
+    xs.Add(2);
+    xs.Insert(2, 9);
+    con.WriteLineInt(xs.Count());
+    xs.Insert(0, 8);
+    con.WriteLineInt(xs.Get(0));
+    xs.RemoveAt(0);
+    con.WriteLineInt(xs.Count());
+    con.WriteLineInt(xs.GetOrDefault(99, -1));
+    return Ok(());
+}
+

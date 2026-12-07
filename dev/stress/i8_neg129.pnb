@@ -1,0 +1,2 @@
+namespace stress.i8neg;
+int Main() { let x: int8 = -129; return x as int; }

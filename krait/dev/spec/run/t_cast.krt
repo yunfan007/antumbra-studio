@@ -1,0 +1,17 @@
+module T.Cast;
+
+space T.Cast {
+    def main() returns void {
+        float f = 2.5;
+        int i = f as int;
+        print(i);
+        int n = 7;
+        print(float(n) / 2.0);
+        str s = "abc";
+        int? bad = s as? int;
+        if bad == null {
+            print("cast failed");
+        }
+        print(65 as char);
+    }
+}

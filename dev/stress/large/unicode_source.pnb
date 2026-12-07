@@ -1,0 +1,7 @@
+namespace 大.深;
+using System.Console as con;
+Result<(), WinError> Main() {
+    let 变量 = w"值";
+    con.WriteLine(变量);
+    return Ok(());
+}

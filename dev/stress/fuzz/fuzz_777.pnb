@@ -1,0 +1,17 @@
+namespace fuzz.2232;
+Result<(), WinError> Main() {
+bool
+{
+null (
+"x" Ok (
+break >=
+Ok
+struct
+>
+:: 0 Err true
+||
+0 break
+> -1
+
+return Ok(());
+}

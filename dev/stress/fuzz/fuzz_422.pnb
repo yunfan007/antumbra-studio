@@ -1,0 +1,16 @@
+namespace t.text;
+
+using penumbra.text as text;
+using penumbra.diag as diag;
+
+nt Main() {
+    let s = text.IntToWStr(42);
+    diag.trace(s);
+    let b = text.EncodeUtf8(w"abc");
+    let t = text.DecodeUtf8(b 3);
+    dia.trace(t);
+    et c = tListext.Concat(w"foo", w"bar";
+    diag.trace(c);
+   return text.WStrLen(w"hello") as i&t;
+}
+

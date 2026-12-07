@@ -1,0 +1,197 @@
+// kernel32 投影。形态严格按附录 A：
+// raw 是 ABI 事实，map 是语义投影，二者同名成对；每个 map 挂一条契约。
+//
+// 参数类型全部使用 SDK typedef（alias）。alias 只在 .pnbi 里由编译器层声明，
+// 语言源码不能自定义：显示名保留 Win32 语义，to_ty() 仍落到真实 ABI 宽度。
+
+abi "kernel32" sdk "10.0.19041" {
+
+  handle KernelObject : opaque {
+      release: CloseHandle;
+      null: 0;
+      idempotent: false;
+  }
+
+  handle File : opaque {
+      release: CloseHandle;
+      null: 0;
+      idempotent: false;
+      family: KernelObject;
+  }
+
+  handle Pseudo : opaque {
+      release: none;
+      pseudo: -1, -2;
+  }
+
+  handle Module : opaque {
+      release: none;
+      pseudo: 0;
+  }
+
+  // ---- SDK 标量/指针 typedef --------------------------------------------
+  alias BOOL = int32;                       // 32 位布尔，非 bool
+  alias DWORD = uint32;
+  alias UINT = DWORD;
+  alias ULONGLONG = uint;
+  alias SIZE_T = uintptr;
+  alias HANDLE_RAW = uintptr;             // raw 层句柄值；map 层用下面的资源别名
+  alias ACCESS_MASK = DWORD;
+  alias FILE_SHARE_MODE = DWORD;
+  alias CREATE_DISPOSITION = DWORD;
+  alias FILE_FLAGS_AND_ATTRIBUTES = DWORD;
+  alias LPCWSTR = WStr;
+
+  // ---- SDK 资源 typedef -------------------------------------------------
+  alias HANDLE = handle<KernelObject>;
+  alias HFILE = handle<File>;
+  alias HMODULE = handle<Module>;
+  alias HPSEUDO = handle<Pseudo>;
+
+  struct SECURITY_ATTRIBUTES layout(msvc, pack=8) {
+      nLength: DWORD;
+      lpSecurityDescriptor: opaque ptr;
+      bInheritHandle: BOOL;
+  }
+
+  const GENERIC_READ: ACCESS_MASK = 0x80000000;
+  const GENERIC_WRITE: ACCESS_MASK = 0x40000000;
+  const FILE_APPEND_DATA: ACCESS_MASK = 0x0004;
+  const FILE_SHARE_READ: FILE_SHARE_MODE = 1;
+  const OPEN_EXISTING: CREATE_DISPOSITION = 3;
+  const CREATE_ALWAYS: CREATE_DISPOSITION = 2;
+  const OPEN_ALWAYS: CREATE_DISPOSITION = 4;
+  const FILE_ATTRIBUTE_NORMAL: FILE_FLAGS_AND_ATTRIBUTES = 0x80;
+  const INVALID_FILE_ATTRIBUTES: uint32 = 0xFFFFFFFF;
+  const INVALID_HANDLE_VALUE: HANDLE_RAW = uintptr(-1);
+
+  raw fn CreateFileW(
+      name: ptr<LPCWSTR>, access: ACCESS_MASK, share: FILE_SHARE_MODE,
+      sa: ptr mut<SECURITY_ATTRIBUTES>, disposition: CREATE_DISPOSITION,
+      flags: FILE_FLAGS_AND_ATTRIBUTES, template: move HANDLE
+  ) -> HANDLE_RAW cc(stdcall) import "CreateFileW";
+
+  map fn CreateFileW(
+      name: ptr<LPCWSTR>, access: ACCESS_MASK, share: FILE_SHARE_MODE,
+      sa: ptr mut<SECURITY_ATTRIBUTES>, disposition: CREATE_DISPOSITION,
+      flags: FILE_FLAGS_AND_ATTRIBUTES, template: move HANDLE
+  ) -> Result<HFILE, WinError>
+      = raw {
+          invalid: uintptr(-1);
+          error: last_error;
+          on_error_release: template;
+      }
+      contract "CT-FILE-0007";
+
+  raw fn ReadFile(
+      h: ptr<HFILE>, buf: ptr mut<BytesMut>, n: UINT
+  ) -> UINT cc(stdcall) import "ReadFile";
+
+  map fn ReadFile(
+      h: ptr<HFILE>, buf: ptr mut<BytesMut>, n: UINT
+  ) -> Result<UINT, WinError>
+      = raw {
+          invalid: uintptr(-1);
+          error: last_error;
+      }
+      contract "CT-FILE-0011";
+
+  raw fn WriteFile(
+      h: ptr<HFILE>, buf: ptr<BytesMut>, n: UINT
+  ) -> UINT cc(stdcall) import "WriteFile";
+
+  map fn WriteFile(
+      h: ptr<HFILE>, buf: ptr<BytesMut>, n: UINT
+  ) -> Result<UINT, WinError>
+      = raw {
+          invalid: uintptr(-1);
+          error: last_error;
+      }
+      contract "CT-FILE-0012";
+
+  raw fn DeleteFileW(name: ptr<LPCWSTR>) -> BOOL
+      cc(stdcall) import "DeleteFileW";
+
+  map fn DeleteFileW(name: ptr<LPCWSTR>) -> Result<(), WinError>
+      = raw {
+          status: bool;
+          error: last_error;
+      }
+      contract "CT-FILE-0013";
+
+  raw fn GetFileSizeEx(h: ptr<HFILE>, size: ptr mut<uint>) -> BOOL
+      cc(stdcall) import "GetFileSizeEx";
+
+  // 定位：读文件头与尾部校验值时不必把整个文件读进来。
+  raw fn SetFilePointerEx(h: ptr<HFILE>, distance: int, at: ptr mut<int>, origin: DWORD) -> BOOL
+      cc(stdcall) import "SetFilePointerEx";
+
+  map fn SetFilePointerEx(h: ptr<HFILE>, distance: int, at: ptr mut<int>, origin: DWORD) -> Result<(), WinError>
+      = raw {
+          status: bool;
+          error: last_error;
+      }
+      contract "CT-FILE-0016";
+
+  map fn GetFileSizeEx(h: ptr<HFILE>, size: ptr mut<uint>) -> Result<uint, WinError>
+      = raw {
+          status: bool;
+          error: last_error;
+      }
+      contract "CT-FILE-0014";
+
+  raw fn GetFileAttributesW(name: ptr<LPCWSTR>) -> uint32
+      cc(stdcall) import "GetFileAttributesW";
+  map fn GetFileAttributesW(name: ptr<LPCWSTR>) -> Result<uint32, WinError>
+      = raw {
+          invalid: 0xFFFFFFFF;
+          error: last_error;
+      }
+      contract "CT-FILE-0015";
+
+  raw fn CopyFileW(from: ptr<LPCWSTR>, to: ptr<LPCWSTR>, fail_if_exists: BOOL) -> BOOL
+      cc(stdcall) import "CopyFileW";
+
+  map fn CopyFileW(from: ptr<LPCWSTR>, to: ptr<LPCWSTR>, fail_if_exists: BOOL) -> Result<(), WinError>
+      = raw {
+          status: bool;
+          error: last_error;
+      }
+      contract "CT-FILE-0016";
+
+  raw fn CloseHandle(h: move HANDLE) -> BOOL
+      cc(stdcall) import "CloseHandle";
+
+  map fn CloseHandle(h: move HANDLE) -> Result<(), WinError>
+      = raw {
+          status: bool;
+          error: last_error;
+      }
+      contract "CT-FILE-0001";
+
+  raw fn GetCurrentProcess() -> HANDLE_RAW
+      cc(stdcall) import "GetCurrentProcess";
+
+  map fn GetCurrentProcess() -> HPSEUDO
+      = raw {
+      }
+      contract "CT-PSEUDO-0001";
+
+  raw fn GetModuleHandleW(name: ptr<LPCWSTR>) -> HANDLE_RAW
+      cc(stdcall) import "GetModuleHandleW";
+
+  map fn GetModuleHandleW(name: ptr<LPCWSTR>) -> Result<HMODULE, WinError>
+      = raw {
+          invalid: uintptr(0);
+          error: last_error;
+      }
+      contract "CT-MODULE-0001";
+
+  raw fn GetTickCount64() -> ULONGLONG
+      cc(stdcall) import "GetTickCount64";
+
+  map fn GetTickCount64() -> ULONGLONG
+      = raw {
+      }
+      contract "CT-TICK-0001";
+}

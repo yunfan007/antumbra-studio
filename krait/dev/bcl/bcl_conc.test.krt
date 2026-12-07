@@ -1,0 +1,55 @@
+// 12.4：Channel / Mutex / Atomic / Task 的断言（并发原语的单线程语义）。
+module T.BclConc;
+
+space T.BclConc {
+    @test
+    def bcl_channel_normal() returns void {
+        Handle ch = Channel.new();
+        Channel.send(ch, 7);
+        Channel.send(ch, 8);
+        int a = Channel.recv(ch);
+        int b = Channel.recv(ch);
+        assert a == 7, "先进先出：第一个是 7";
+        assert b == 8, "第二个是 8";
+    }
+
+    @test
+    def bcl_channel_boundary() returns void {
+        Handle ch = Channel.new();
+        assert Channel.recv(ch) == null, "空通道 recv 给 null，不阻塞";
+        ch.send("x");
+        str got = ch.recv();
+        assert got == "x", "句柄方法收发与 BCL 函数等价";
+        assert ch.recv() == null, "取空之后又是 null";
+    }
+
+    @test
+    def bcl_mutex_normal() returns void {
+        Handle m = Mutex.new();
+        assert Mutex.lock(m), "第一次加锁成功";
+        assert !Mutex.lock(m), "同一把锁第二次拿不到";
+        Mutex.unlock(m);
+        assert Mutex.lock(m), "解锁之后能再拿到";
+        Mutex.unlock(m);
+        assert m.lock(), "句柄方法也能加锁";
+    }
+
+    @test
+    def bcl_atomic_normal() returns void {
+        Handle c = Atomic.new(0);
+        assert Atomic.add(c, 5) == 5, "加了 5 返回新值";
+        assert Atomic.add(c, -2) == 3, "再减 2 返回 3";
+        assert Atomic.get(c) == 3, "读回来是 3";
+        assert c.add(1) == 4, "句柄方法同样能加";
+    }
+
+    @test
+    def bcl_task_normal() returns void {
+        int t0 = Time.now();
+        Task.sleep(5);
+        int t1 = Time.now();
+        assert t1 - t0 >= 4, "睡了至少 4 毫秒";
+        Task.sleep(0);
+        assert true, "睡 0 毫秒不报错";
+    }
+}

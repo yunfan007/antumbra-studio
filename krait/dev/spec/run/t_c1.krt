@@ -1,0 +1,8 @@
+module T.C1;
+
+space T.C1 {
+    def main() returns void {
+        int x = 65;
+        print(x as char);
+    }
+}

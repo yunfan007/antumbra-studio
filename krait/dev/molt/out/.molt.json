@@ -1,0 +1,5 @@
+[
+  {"file":"dev\\molt\\src\\a_clean.py","level":"A","out_lines":27,"dynamic_decls":0,"rewrites":["9: `total = ...` → `int total = ...`","11: `y = ...` → `int y = ...`","18: for range → 计数 for","23: 顶层 main() 调用删掉（Krait 的入口就是 main）"],"reasons":[]},
+  {"file":"dev\\molt\\src\\b_dynamic.py","level":"B","out_lines":12,"dynamic_decls":4,"rewrites":["2: `out = ...` → `Var out = ...`"],"reasons":["存在推不出类型的声明（Var）或模块路径改写：行为一致，静态检查弱于 A 级（15.3）"]},
+  {"file":"dev\\molt\\src\\c_hard.py","level":"C","out_lines":10,"dynamic_decls":2,"rewrites":["2: __init__ → 构造 def Point"],"reasons":["7: `with` 没有 Krait 对应构造（资源释放走 deinit），需改写成 try/finally 或句柄方法","9: `yield` 不在 Ecdysis 覆盖范围（15.4 不模拟 Python 动态特性）"]}
+]

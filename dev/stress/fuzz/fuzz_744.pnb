@@ -1,0 +1,24 @@
+namespace fuzz.7489;
+Result<(), WinError> Main() {
+break 1 uint64
+( /* block */
+WinError
+-
+WStr
+( // comment for fn == Err (
+break handle >=
+Err
+/ try fn Main
+switch handle catch
+[
+if
+{
+"x"
+]
+} true break while
+Err
+1 ;
+while Err
+
+return Ok(());
+}

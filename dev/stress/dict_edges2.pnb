@@ -1,0 +1,25 @@
+namespace tdedge;
+using System.Console as con;
+using System.Text as txt;
+Result<(), WinError> Main() {
+    Dictionary<int, WStr> d = Dictionary::New();
+    d.Put(1, w"a");
+    d.Put(1, w"b");
+    con.WriteLineInt(d.Count());
+    con.WriteLine(d.GetOrDefault(1, w"x"));
+    con.WriteLineBool(d.ContainsKey(1));
+    con.WriteLineBool(d.Remove(1));
+    con.WriteLineInt(d.Count());
+    let i = 0;
+    while (i < 200) { d.Put(i, txt.FromInt(i)); i = i + 1; }
+    i = 0;
+    while (i < 200) { if (i % 2 == 0) { let ignored = d.Remove(i); } i = i + 1; }
+    con.WriteLineInt(d.Count());
+    con.WriteLine(d.GetOrDefault(199, w"missing"));
+    con.WriteLine(d.GetOrDefault(2, w"missing"));
+    Dictionary<WStr, int> s = Dictionary::New();
+    i = 0;
+    while (i < 1000) { s.Put(txt.FromInt(i), i); i = i + 1; }
+    con.WriteLineInt(s.GetOrDefault(w"999", -1));
+    return Ok(());
+}

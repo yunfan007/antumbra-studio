@@ -1,0 +1,18 @@
+namespace fuzz.1198;
+Result<(), WinError> Main() {
+else
+catch
+finally
+? for 
+ -1 if
+w"文本"
+continue bool catch
+-1 ) bool :: catch
++ int
+{
+namespace
+; =
+List
+
+return Ok(());
+}

@@ -1,0 +1,16 @@
+// 5.2：默认值必须是编译期常量，函数调用不行
+module T.BadDefault;
+
+space T.BadDefault {
+    def base() returns int {
+        return 1;
+    }
+
+    def log_msg(str msg, int level = base()) returns void {
+        print($"{msg}:{level}");
+    }
+
+    def main() returns void {
+        log_msg("x");
+    }
+}

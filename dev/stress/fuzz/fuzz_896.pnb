@@ -1,0 +1,26 @@
+namespace fuzz.4342;
+Result<(), WinError> Main() {
+continue
+<
+false
+>
+WStr } ||
+?
+: break
+using return
+:: Dictionary
+while %
+[ Err namespace >=
+int
+uint64
+WinError
+try
+for "x" -
+? <
+// comment "x" = continue
+Err ;
+::
+for
+
+return Ok(());
+}

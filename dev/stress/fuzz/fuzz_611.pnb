@@ -1,0 +1,25 @@
+namespace fuzz.7946;
+Result<(), WinError> Main() {
+default
+let w"文本" 
+
+<= namespace [
+::
+0 || ==
+Result switch
+using 1
+!
+||
+handle *
+= ) bool
+handle
+uint64
+List catch bool -1
+try
+namespace ?
+return
+Dictionary
+>
+handle -1 
+return Ok(());
+}

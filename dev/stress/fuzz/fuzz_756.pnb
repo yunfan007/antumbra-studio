@@ -1,0 +1,30 @@
+namespace fuzz.7381;
+Result<(), WinError> Main() {
+>= ]
+- Dictionary
+catch
+else <
+impl
+.
+bool
+; // comment >=
++ struct
+w"文本"
+null
+% &&
+else
+*
+0
+-1 +
+uint64
+int let >=
+continue
+int
+&& default
+impl
+!
+struct int
+- WStr
+= true 
+return Ok(());
+}

@@ -1,0 +1,8 @@
+namespace fuzz.8316;
+Result<(), WinError> Main() {
+case if .
+WStr
+try
+. return 
+return Ok(());
+}

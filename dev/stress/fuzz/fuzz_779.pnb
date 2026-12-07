@@ -1,0 +1,8 @@
+namespace fuzz.602;
+Result<(), WinError> Main() {
+catch
+/ List 
+
+= 
+return Ok(());
+}

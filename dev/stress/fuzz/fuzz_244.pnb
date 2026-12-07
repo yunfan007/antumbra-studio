@@ -1,0 +1,6 @@
+namespace fuzz.3826;
+Result<(), WinError> Main() {
+Result == > < >
+( 
+return Ok(());
+}

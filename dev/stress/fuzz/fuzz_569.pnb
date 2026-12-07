@@ -1,0 +1,14 @@
+namespace fuzz.7467;
+Result<(), WinError> Main() {
+"x" ; !
+1 case
+false
+Main impl + let ! WStr
+break 0x10
+WStr * 
+ 1 Err
+::
+else
+. /* block */ > 
+return Ok(());
+}

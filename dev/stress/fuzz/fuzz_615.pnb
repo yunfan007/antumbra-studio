@@ -1,0 +1,28 @@
+namespace fuzz.3839;
+Result<(), WinError> Main() {
+! Result WStr Main
+Main 
+
+Err List /* block */
+WStr
+<
+< switch
+
+ // comment
+||
+}
+||
+
+
+namespace
+==
+WStr finally
+catch
+)
+finally bool || < default : impl
+! impl
+for
+%
+
+return Ok(());
+}

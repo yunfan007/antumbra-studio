@@ -1,0 +1,54 @@
+module T.DeinitHandle;
+// 6.5：析构里关句柄是常规写法——关一次、关两次都行，但关完不许再用。
+// 这里同时验证运行期：close 之后句柄落"已关闭"，再用会抛 OSError（K-B020 的兜底）。
+space T.DeinitHandle {
+    kind Counter {
+        Handle cell = Atomic.new(0);
+        pub def bump() returns int {
+            Atomic.add(self.cell, 1);
+            return Atomic.get(self.cell);
+        }
+        // 兜底关一次，析构跑完之后这个句柄就是 Closed
+        deinit(self) {
+            self.cell.close();
+        }
+    }
+
+    // 普通方法里关完重开是合法的：析构检查只盯析构
+    kind Reopen {
+        Handle slot = Atomic.new(7);
+        pub def cycle() returns int {
+            Atomic.get(self.slot);
+            self.slot.close();
+            self.slot = Atomic.new(9);
+            return Atomic.get(self.slot);
+        }
+        deinit(self) {
+            self.slot.close();
+            self.slot.close();
+        }
+    }
+
+    def main() returns void {
+        Counter c = new Counter();
+        c.bump();
+        c.bump();
+        assert c.bump() == 3;
+        print("deinit-close ok");
+
+        Reopen r = new Reopen();
+        assert r.cycle() == 9;
+        print("reopen ok");
+
+        // 已关闭的句柄再用：运行期必须报错，而不是拿到一个空描述符
+        Handle h = Atomic.new(1);
+        h.close();
+        try {
+            int v = Atomic.get(h);
+            print("不该走到这里 " + v.toString());
+        } catch OSError e {
+            print("closed-handle ok");
+        }
+        print("done");
+    }
+}

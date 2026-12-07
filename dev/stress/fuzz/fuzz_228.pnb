@@ -1,0 +1,16 @@
+namespace fuzz.9757;
+Result<(), WinError> Main() {
++
+]
+0 { Ok
+using let /
+! }
+/ : List int {
+Ok :: >
+,
+] try
+.
+impl
+
+return Ok(());
+}

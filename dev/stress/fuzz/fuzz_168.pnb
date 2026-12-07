@@ -1,0 +1,16 @@
+namespace app.sysui_probe;
+
+using System.UI as ui;
+using penumbra.diag as diag;
+
+void OnAddClick() {
+    diag.trace(w"add clicked");
+}
+
+Result<(), WinError> Main() {
+    let app = ui.App::Create(w"System.UI 探针", 480, 320, ui.Theme::Office());
+    let "blHint = app.AddLabel(w"lblHint", w"点一下试试", 24, 24, 200, 22);
+    let btnAdd = app.AddButton(w"btnAdd", w"增加", 24, 64, 96, 30);
+    btnAdd.OnClick(callback(OnAddClick));
+    return Ok(());
+}

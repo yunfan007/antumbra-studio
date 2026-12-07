@@ -1,0 +1,44 @@
+namespace demo.bcl;
+
+using System.IO as io;
+using System.Console as con;
+using System.Math as math;
+using System.Text as txt;
+using System.Time as time;
+
+// 这个示例只走 BCL 以减少样板；直接使用 win.kernel32 / CreateFileW 同样合法。
+Result<(), WinError> Main() {
+    con.WriteLine(w"BCL demo");
+
+    let path: WStr = txt.Concat(txt.TempPath(), w"penumbra_bcl.txt");
+    io.WriteAllText(path, w"hello from BCL")?;
+    con.WriteLineBool(io.FileExists(path));
+
+    let s: WStr = io.ReadAllText(path)?;
+    con.WriteLine(s);
+    con.WriteLineInt(txt.Length(s));
+
+    let n: int32 = txt.ParseInt(w"42")?;
+    con.WriteLineInt(n + math.Abs(-8));
+    con.WriteLineBool(math.Max(3, 7) == 7);
+    con.WriteLineInt(math.Pow(2, 10));
+    con.WriteLineInt(math.Gcd(12, 18));
+
+    io.AppendAllText(path, w" +append")?;
+    let s2: WStr = io.ReadAllText(path)?;
+    con.WriteLine(s2);
+    let size: uint = io.GetFileSize(path)?;
+    con.WriteLineInt(size as int32);
+
+    let copyPath: WStr = txt.Concat(txt.TempPath(), w"penumbra_bcl_copy.txt");
+    io.Copy(path, copyPath)?;
+    con.WriteLineBool(io.FileExists(copyPath));
+    io.Delete(copyPath)?;
+
+    io.Delete(path)?;
+    con.WriteLineBool(io.FileExists(path));
+    con.WriteLineInt(time.TickCount64() as int32);
+    return Ok(());
+}
+
+

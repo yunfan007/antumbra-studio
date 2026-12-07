@@ -1,0 +1,38 @@
+// 7.2：dict 直接迭代得到键；for (k, v) 做元组解构。顺序是插入顺序。
+module T.DictIter;
+
+space T.DictIter {
+    def main() returns void {
+        dict<str, int> m = {};
+        m["a"] = 1;
+        m["b"] = 2;
+        m["c"] = 3;
+
+        // 迭代键
+        str keys = "";
+        for k in m {
+            keys = keys + k;
+        }
+        assert keys == "abc", $"键的迭代顺序要是插入顺序，拿到 {keys}";
+
+        // 元组解构
+        int sum = 0;
+        str pairs = "";
+        for (k, v) in m {
+            sum = sum + v;
+            pairs = pairs + $"{k}{v}";
+        }
+        assert sum == 6, $"解构出来的值要能加，拿到 {sum}";
+        assert pairs == "a1b2c3", $"解构顺序要和插入顺序一致，拿到 {pairs}";
+
+        // 空 dict 不进循环
+        dict<str, int> empty = {};
+        int n = 0;
+        for (k, v) in empty {
+            n = n + 1;
+        }
+        assert n == 0, "空 dict 不该进循环体";
+
+        print("dict iter ok");
+    }
+}

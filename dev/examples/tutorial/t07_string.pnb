@@ -1,0 +1,35 @@
+namespace tutorial.t07;
+
+using penumbra.diag as diag;
+using penumbra.text as txt;
+
+fn Main() -> Result<(), WinError> {
+    // 宽字符串：w"…"，类型是 WStr
+    let raw: WStr = w"  Penumbra  ";
+    let trimmed: WStr = raw.Trim();
+    diag.trace(`[${trimmed}] 长度 ${trimmed.Length()}`);
+
+    let has: bool = raw.Contains(w"umb");
+    diag.trace(`包含 umb? ${has}`);
+
+    // 普通字符串：""，类型是 String
+    let s: String = "普通字符串";
+    diag.trace(`String: ${s}`);
+
+    // 拼接：模板串最省事，也可以用 text.Concat
+    let joined: WStr = txt.Concat(w"Hello, ", w"Penumbra");
+    diag.trace(move joined);
+
+    // 字符串转数字
+    let n: int32 = txt.ParseInt(w"123")?;
+    diag.trace(`解析结果 ${n}`);
+
+    // 解析失败时用 switch 拆 Result
+    let bad: int32 = switch txt.ParseInt(w"abc") {
+        case Ok(v): v
+        case Err(e): -1
+    };
+    diag.trace(`abc 解析失败时的哨兵值 ${bad}`);
+
+    return Ok(());
+}

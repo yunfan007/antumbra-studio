@@ -1,0 +1,23 @@
+namespace fuzz.8120;
+Result<(), WinError> Main() {
+
+ "x" 0x10
+|| break = uint64 catch
+List
+)
+bool handle ?
+* . while
+handle + } >
+:: w"文本"
+::
+break true ?
+break
+
+
+Ok
+/* block */
+. ;
+== bool 0
+case 
+return Ok(());
+}

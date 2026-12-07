@@ -1,0 +1,94 @@
+namespace demo.nguard;
+
+using penumbra.diag as diag;
+
+// 原生 guard 覆盖：故障（diag.fault 抛出的结构化异常）在 guard 处变成
+// Err(Fault::Seh{code})，函数本身继续正常返回。
+// 与解释器一致：guard 只捕获不恢复，块内的后续语句不会执行。
+
+// 抛 code 后立刻返回：应看到 Err(Fault::Seh{code})。
+int32 TrapCode(int32 code) {
+    let r: Result<int32, Fault> = guard {
+        diag.fault(code as uint32);
+        111
+    };
+    int32 v = switch (r) {
+        case Ok(x): 0 - x;
+        case Err(f): CodeOf(f);
+    };
+    return v;
+}
+
+// Fault 拆包：Seh 取 code，Cxx/Aborted 用固定负数区分。
+int32 CodeOf(Fault f) {
+    int32 v = switch (f) {
+        case Seh(c): c as int32;
+        case Cxx(_): -2;
+        case Aborted: -3;
+    };
+    return v;
+}
+
+// 正常路径：块值包成 Ok。
+int32 KeepValue(int32 v) {
+    let r: Result<int32, Fault> = guard {
+        v * 3
+    };
+    int32 x = switch (r) {
+        case Ok(n): n;
+        case Err(_): -100;
+    };
+    return x;
+}
+
+// 嵌套 guard：内层先捕获，外层看不到故障。
+int32 Nested(int32 code) {
+    let inner: Result<int32, Fault> = guard {
+        diag.fault(code as uint32);
+        0
+    };
+    let a: int32 = switch (inner) {
+        case Ok(_): 0;
+        case Err(f): CodeOf(f);
+    };
+    let outer: Result<int32, Fault> = guard {
+        a + 5
+    };
+    let b: int32 = switch (outer) {
+        case Ok(n): n;
+        case Err(_): -100;
+    };
+    return b;
+}
+
+// 故障之后块内语句不执行：fresh 不会被赋值。
+int32 SkipAfterFault(int32 code) {
+    int32 fresh = 7;
+    let r: Result<int32, Fault> = guard {
+        diag.fault(code as uint32);
+        fresh = 999;
+        fresh
+    };
+    int32 v = switch (r) {
+        case Ok(n): n;
+        case Err(f): CodeOf(f);
+    };
+    return v;
+}
+
+// 循环里反复进出同一处 guard：帧必须成对压入/弹出。
+int32 LoopGuard(int32 n) {
+    int32 acc = 0;
+    for (int32 i = 0; i < n; i = i + 1) {
+        let r: Result<int32, Fault> = guard {
+            if (i == 2) { diag.fault(0x1234); }
+            i
+        };
+        int32 v = switch (r) {
+            case Ok(x): x + 1;
+            case Err(f): 0 - CodeOf(f);
+        };
+        acc = acc + v;
+    }
+    return acc;
+}

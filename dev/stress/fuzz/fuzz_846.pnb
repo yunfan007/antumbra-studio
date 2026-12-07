@@ -1,0 +1,13 @@
+namespace fuzz.2927;
+Result<(), WinError> Main() {
+*
+]
+finally
+% if
+List handle
+bool . WinError
+impl
+!
+, default 
+return Ok(());
+}

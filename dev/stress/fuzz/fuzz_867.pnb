@@ -1,0 +1,11 @@
+namespace fuzz.6637;
+Result<(), WinError> Main() {
+catch
+
+
+bool
+handle ;
+w"文本" && finally
+
+return Ok(());
+}

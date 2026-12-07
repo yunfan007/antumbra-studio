@@ -1,0 +1,13 @@
+module T.Nul;
+
+space T.Nul {
+    kind Node { int v = 0; }
+    kind Holder { Node? n = null; }
+    def main() returns void {
+        Holder h = new Holder();
+        Node a = new Node();
+        h.n = a;
+        h.n = null;
+        print("ok");
+    }
+}

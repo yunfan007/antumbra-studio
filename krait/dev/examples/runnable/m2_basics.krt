@@ -1,0 +1,56 @@
+module M2.Basics;
+
+space M2.Basics {
+    def fact(int n) returns int {
+        if n <= 1 {
+            return 1;
+        }
+        return n * fact(n - 1);
+    }
+
+    def main() returns void {
+        int a = 2 + 3 * 4;
+        print($"prec {a}");
+        float f = 1.0 / 4.0;
+        print($"frac {f}");
+        float g = 6.0 / 3.0;
+        print($"whole {g}");
+        int neg = -7 / 2;
+        print($"negdiv {neg}");
+        print($"mod {neg % 3}");
+        int acc = 0;
+        int i = 0;
+        while i < 5 {
+            i = i + 1;
+            if i == 3 {
+                continue;
+            }
+            acc = acc + i;
+        }
+        print($"acc {acc}");
+        int j = 0;
+        while true {
+            j = j + 1;
+            if j >= 4 {
+                break;
+            }
+        }
+        print($"j {j}");
+        bool t = 1 < 2 && !(3 < 2) || false;
+        print($"bool {t}");
+        int big = 100;
+        str s = big > 50 ? "big" : "small";
+        print(s);
+        int? maybe = null;
+        int use = maybe ?? 9;
+        print($"coal {use}");
+        print($"fact {fact(6)}");
+        int total = 0;
+        for x in [1, 2, 3, 4] {
+            total = total + x;
+        }
+        print($"for {total}");
+        assert total == 10, "sum";
+        print("done");
+    }
+}

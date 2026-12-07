@@ -1,0 +1,10 @@
+namespace fuzz.1125;
+Result<(), WinError> Main() {
+/
+int % if > switch /* block */
+true =
+
+ /
+<= 0 
+return Ok(());
+}

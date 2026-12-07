@@ -1,0 +1,23 @@
+namespace fuzz.4365;
+Result<(), WinError> Main() {
+0x10
+::
+>=
+namespace 
+ Main
+null false
+; WStr ::
+Err null
+let
+impl -
+int
+else
+<
+bool
+? struct
+continue / /* block */
+return
++ true < /* block */
+
+return Ok(());
+}

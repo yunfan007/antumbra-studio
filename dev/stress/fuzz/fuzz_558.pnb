@@ -1,0 +1,23 @@
+namespace fuzz.1537;
+Result<(), WinError> Main() {
+<
+[
+: default &&
+case - while =
+switch
+0x10 )
+/* block */
+WStr ;
+catch int && null ] =
+break if
+Ok uint64 
+
+fn
+0x10
+= } || bool
+%
+if else
+continue } !
+< 
+return Ok(());
+}

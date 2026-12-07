@@ -1,0 +1,12 @@
+namespace fuzz.783;
+Result<(), WinError> Main() {
+int namespace
+namespace
+case 
+ try for
+/
+finally < try 
+ 
+ false = 
+return Ok(());
+}

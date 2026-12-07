@@ -1,0 +1,22 @@
+namespace fuzz.9370;
+Result<(), WinError> Main() {
+
+
+false
+>
+==
+.
+try
+] 0
+<=
+>=
+WinError }
+
+
+WinError
+:: %
+% using
+"x"
+|| 
+return Ok(());
+}

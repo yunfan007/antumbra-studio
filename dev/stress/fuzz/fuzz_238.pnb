@@ -1,0 +1,8 @@
+namespace fuzz.9045;
+Result<(), WinError> Main() {
+switch
+"x" struct ( }
+uint64
+
+return Ok(());
+}

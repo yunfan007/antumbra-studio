@@ -1,0 +1,10 @@
+namespace t;
+using penumbra.diag as diag;
+Result<(), WinError> Main() {
+    let zero = 0.0;
+    let one = 1.0;
+    diag.trace(`0/0=${zero / zero}`);
+    diag.trace(`1/0=${one / zero}`);
+    diag.trace(`-1/0=${(0.0 - 1.0) / zero}`);
+    return Ok(());
+}

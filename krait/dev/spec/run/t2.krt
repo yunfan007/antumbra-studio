@@ -1,0 +1,7 @@
+space D {
+    def main() returns void {
+        int a = 2
+        int b = 3
+        print($"a + b = {a + b}")
+    }
+}

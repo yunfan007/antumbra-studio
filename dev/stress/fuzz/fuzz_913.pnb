@@ -1,0 +1,21 @@
+namespace fuzz.3051;
+Result<(), WinError> Main() {
+<
+} <=
+int w"文本" Ok
+true /* block */
+int struct
+fn {
+break
+< Err
+-1 - uint64 >= 
+
+*
+false
+struct
+0x10 return Err
+uint64 ?
+int true
+for 
+return Ok(());
+}

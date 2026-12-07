@@ -1,0 +1,31 @@
+namespace stress.file_edges;
+
+using System.Console as con;
+using System.IO as io;
+
+Result<(), WinError> Main() {
+    let missing = w"C:\\Users\\Public\\penumbra_does_not_exist_12345.txt";
+    con.WriteLineBool(io.File::Exists(missing));
+    con.WriteLineBool(io.File::Exists(w"C:\\Users"));
+    con.WriteLineBool(io.File::Exists(w"C:\\Users\\Public"));
+
+    let r = io.File::ReadAllText(missing);
+    switch r {
+        case Ok(_): con.WriteLine(w"unexpected ok")
+        case Err(e): con.WriteLineInt(e.code as int)
+    }
+
+    let d = io.File::Delete(missing);
+    switch d {
+        case Ok(_): con.WriteLine(w"unexpected delete ok")
+        case Err(e): con.WriteLineInt(e.code as int)
+    }
+
+    let c = io.File::Copy(missing, w"C:\\Users\\Public\\penumbra_copy_none.txt");
+    switch c {
+        case Ok(_): con.WriteLine(w"unexpected copy ok")
+        case Err(e): con.WriteLineInt(e.code as int)
+    }
+    return Ok(());
+}
+

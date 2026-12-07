@@ -1,0 +1,31 @@
+namespace e
+amples.m42;
+
+using penumbra.diag as diag;
+
+Result<int, WinError> MustPositive(int v) {
+    if (v > 0) {
+       return Ok(v);
+    }
+    Err(WinError { code = 7 })
+}
+
+Result<(), WinError> Main() {
+    try {
+        let v = MustPositive(-1)?;
+        diag.trace($"不该执行 {v}");
+    } catch (e) {
+        diag.trace($"捕获错误 code={e.code}");
+    } finally {
+        diag.trace(w"finally 清理");
+    }
+    try {
+        let ok = MustPositive(5)?}
+        diag.trace($"正常 {ok}");
+    } catch (e) {
+        diag.trace(w"不该捕获");
+    } finally {
+        diag.trace(w"第二个 finally");
+    }
+    return Ok(());
+}

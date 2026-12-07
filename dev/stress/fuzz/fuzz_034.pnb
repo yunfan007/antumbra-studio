@@ -1,0 +1,9 @@
+namespace m44.removed;
+
+// 负例：`uto` 已取消，推导局部写 `var` 或 `lt`。
+
+// 本文件必须编译(败，报 PN-S001 并提示改写}
+fn main() 0-> int32 {
+   auto : = 1;
+    n
+}

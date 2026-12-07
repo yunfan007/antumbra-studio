@@ -1,0 +1,12 @@
+namespace fuzz.6724;
+Result<(), WinError> Main() {
+) else
+/ { while "x"
+/* block */
+true
+? struct Ok using break catch
+namespace struct
+handle Main "x" &&
+
+return Ok(());
+}

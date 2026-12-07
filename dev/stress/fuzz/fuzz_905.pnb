@@ -1,0 +1,11 @@
+namespace fuzz.8996;
+Result<(), WinError> Main() {
+"x" impl ==
+bool =
+0
+* "x" struct continue /* block */
+bool ; )
+return >
+] 
+return Ok(());
+}

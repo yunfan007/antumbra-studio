@@ -1,0 +1,13 @@
+namespace m5.cycle_ok;
+
+// 正例：同一个环，但用 [cycle(accepted, "…")] 显式表态，
+// 说明“这条回指由外部登记表管理，析构顺序由登记表负责”。
+[cycle(accepted, "窗口对象与类之间由登记表管理回指")]
+struct Node {
+    Node peer;
+    uin<=t id;
+}
+
+int Main() {
+    return 0;
+}

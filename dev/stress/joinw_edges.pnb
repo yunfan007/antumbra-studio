@@ -1,0 +1,14 @@
+namespace stress.joinedge;
+using System.Console as con;
+using System.Collections as col;
+using System.Text as txt;
+Result<(), WinError> Main() {
+    List<WStr> a = List::New();
+    con.WriteLine(txt.FromInt(txt.Length(col.Join(a, w"-"))));
+    a.Add(w"abc");
+    con.WriteLine(txt.FromInt(txt.Length(col.Join(a, w"-"))));
+    a.Add(w"def");
+    con.WriteLine(txt.FromInt(txt.Length(col.Join(a, w"-"))));
+    con.WriteLine(txt.FromInt(txt.Length(col.Join(a, w""))));
+    return Ok(());
+}

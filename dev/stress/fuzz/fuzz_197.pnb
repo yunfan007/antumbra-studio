@@ -1,0 +1,15 @@
+namespace fuzz.8058;
+Result<(), WinError> Main() {
+for ;
+% / WStr WStr null Dictionary <
+uint64 / 0 -
+catch :: ]
+Ok
+Result
+catch while break continue ;
++
++
+int uint64
+
+return Ok(());
+}

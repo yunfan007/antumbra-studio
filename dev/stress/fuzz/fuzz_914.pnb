@@ -1,0 +1,15 @@
+namespace fuzz.7440;
+Result<(), WinError> Main() {
+]
+] 0x10 ! false !
+finally finally fn bool > + catch , Ok
+while %
+, %
+) finally 1
+impl
+]
+else =
+} false for .
+
+return Ok(());
+}

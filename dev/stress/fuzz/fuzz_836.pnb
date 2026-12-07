@@ -1,0 +1,23 @@
+namespace fuzz.9611;
+Result<(), WinError> Main() {
+: Ok &&
+for
+
+
+)
+, % null finally ; +
+break
+-1 int
+Ok . Err
+
+
+break
+null Result
+struct
+[
+0x10
+return // comment return
+!
+true 
+return Ok(());
+}

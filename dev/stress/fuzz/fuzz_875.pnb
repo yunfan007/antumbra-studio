@@ -1,0 +1,23 @@
+namespace fuzz.6276;
+Result<(), WinError> Main() {
+else
+Err {
+case
+handle
+{ 
+ false
+, [
+Ok
+uint64
+,
+struct
+:: WinError case
+bool
+Main if Ok
+* catch && !
+
+ Result ||
+Err ) fn
+WStr 
+return Ok(());
+}

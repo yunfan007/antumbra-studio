@@ -1,0 +1,10 @@
+space D {
+    def main() returns void {
+        try {
+            throw new OSError(2, "打不开");
+        } catch OSError e {
+            print($"code {e.code}");
+        }
+        print("after");
+    }
+}

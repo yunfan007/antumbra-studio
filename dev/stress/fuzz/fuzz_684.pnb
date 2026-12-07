@@ -1,0 +1,6 @@
+namespace fuzz.8031;
+Result<(), WinError> Main() {
+using WStr
+! + Dictionary 
+return Ok(());
+}

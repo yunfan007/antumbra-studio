@@ -1,0 +1,13 @@
+namespace fuzz.3938;
+Result<(), WinError> Main() {
+{ }
+null
+(
++
++
+Result
+0
+Ok
+, 
+return Ok(());
+}

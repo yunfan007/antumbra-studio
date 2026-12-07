@@ -1,0 +1,11 @@
+namespace fuzz.4330;
+Result<(), WinError> Main() {
+%
+|| && default [ <= namespace ]
+try . List continue
+return
+uint64 return /* block */
+Dictionary == : if
+
+return Ok(());
+}

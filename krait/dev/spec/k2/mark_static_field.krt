@@ -1,0 +1,12 @@
+space K2.Mark {
+    static kind U {
+        int x = 0
+        def s() returns int {
+            return 7
+        }
+    }
+
+    def main() returns void {
+        print($"s={U.s()}")
+    }
+}

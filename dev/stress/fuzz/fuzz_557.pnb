@@ -1,0 +1,14 @@
+namespace fuzz.4407;
+Result<(), WinError> Main() {
+/* block */ case
+<
+// comment null
+:: // comment ==
+: WStr == ) try <
+handle
+! -1 ;
+true :: -
+namespace
+
+return Ok(());
+}

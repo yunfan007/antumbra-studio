@@ -1,0 +1,23 @@
+namespace fuzz.4240;
+Result<(), WinError> Main() {
+uint64
+Result
+while
+null
+finally
+else
+int let
+Ok
+&& 
+ <
+if
+catch
+case
+:
+finally / for - WinError Dictionary try
+,
+default /* block */ <
+<= <=
+if 
+return Ok(());
+}

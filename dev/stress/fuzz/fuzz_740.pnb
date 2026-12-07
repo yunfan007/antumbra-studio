@@ -1,0 +1,8 @@
+namespace fuzz.7742;
+Result<(), WinError> Main() {
+, case
+: ] WStr
+=
+
+return Ok(());
+}

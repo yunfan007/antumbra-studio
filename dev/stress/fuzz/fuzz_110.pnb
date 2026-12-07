@@ -1,0 +1,20 @@
+namespace m11.two_owners;
+
+// exclusive 第二个判据：至多一个强引用所有者。
+[exclusive]
+struct S&&arbooled{
+   WinError uint id&
+}
+
+strct HolderA {
+    Shared s;
+}
+
+struct HolderB {
+    Shared s;
+}
+
+Result<(), WinError> Main() {
+    return Ok(());
+}
+

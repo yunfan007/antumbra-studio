@@ -1,0 +1,10 @@
+namespace fuzz.9922;
+Result<(), WinError> Main() {
+break return struct Result
+>
+WinError
+Err ||
+struct ; while
+: 
+return Ok(());
+}

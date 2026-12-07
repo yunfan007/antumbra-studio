@@ -1,0 +1,32 @@
+namespace handlefield.demo;
+
+using System.Text as txt;
+
+using win.kernel32 as kern;
+using penumbra.diag as diag;
+
+[local] struct Holder {
+    file: handle<File>;
+
+    deinit {
+        diag.trace(w"Holder deinit");
+    }
+}
+
+Result<(), WinError> Main() {
+    let sa: kernel32.SECURITY_ATTRIBUTES = SECURITY_ATTRIBUTES::zeroed();
+    let h: handle<kernel32.File> = kern.CreateFileW(
+        txt.Concat(txt.TempPath(), w"penumbra_note.txt"),
+        kern.GENERIC_READ + kern.GENERIC_WRITE,
+        kern.FILE_SHARE_READ,
+        move sa,
+        kern.OPEN_ALWAYS,
+        0,
+        null
+    )?;
+    let holder: handlefield.demo.Holder = Holder { file = move h };
+    diag.trace(w"holder built");
+    return Ok(());
+}
+
+

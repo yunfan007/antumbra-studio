@@ -1,0 +1,29 @@
+// 4.2：i32 这类缩写只在类型位置拒收；变量名、字段名想叫 i64/f32 是合法的
+module T.AbbrevName;
+
+kind Stats {
+    pub int i64 = 0;
+    pub int f32 = 0;
+}
+
+space T.AbbrevName {
+    def main() returns void {
+        int i64 = 1;
+        int f32 = 2;
+        int u8 = 3;
+        int sum = i64 + f32 + u8;
+        assert sum == 6, $"三个整型变量相加，得到 {sum}";
+        // 字段名同样允许
+        Stats s = new Stats();
+        s.i64 = 10;
+        s.f32 = 20;
+        assert s.i64 + s.f32 == 30, "字段名不受限";
+        // 函数名、参数名也允许
+        assert pick(i64, f32) == 1, "参数名不受限";
+        print("abbrev name ok");
+    }
+
+    def pick(int i32, int i64) returns int {
+        return i32;
+    }
+}

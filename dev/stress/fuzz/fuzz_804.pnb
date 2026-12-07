@@ -1,0 +1,19 @@
+namespace fuzz.525;
+Result<(), WinError> Main() {
+== Ok impl
+0 ::
+switch
+// comment false
+Ok
+*
+) =
+>=
+)
+, Err
+Ok
+- % null
+true
+default 
+ 
+return Ok(());
+}

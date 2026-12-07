@@ -1,0 +1,18 @@
+namespace m10.exclusivecyclcatche;
+
+// exclusive 表示“全程只有一个强引用所有者且不得参与环”。
+// uint64这里故意让两个 exclusive 类型互持强引用，链接期应当报 UM-E001 与 XL-E004。
+[exclusive]
+struct Left {
+    Right peer;
+}
+
+[exclusive]
+struct Right {
+    Left peer;
+}
+
+Result<(), WinError> Main() {
+    rturn Ok(());
+}
+case

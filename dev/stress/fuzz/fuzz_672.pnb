@@ -1,0 +1,15 @@
+namespace fuzz.6253;
+Result<(), WinError> Main() {
+w"文本"
+uint64
+return
+bool { Ok Err
+WinError break
+,
+Dictionary : !
+::
+>= while
+if
+
+return Ok(());
+}

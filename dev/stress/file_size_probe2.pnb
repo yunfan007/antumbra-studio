@@ -1,0 +1,10 @@
+namespace t;
+using System.Console as con;
+using System.IO as io;
+Result<(), WinError> Main() {
+    switch io.GetFileSize(w"stress\cli_args.pnb") {
+        case Ok(n): con.WriteLineInt(n as int32)
+        case Err(e): con.WriteLineInt(e.code as int32)
+    }
+    return Ok(());
+}

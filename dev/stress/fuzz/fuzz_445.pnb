@@ -1,0 +1,14 @@
+namespace <inned.bad;
+
+using win.com as com;
+
+struct Bad {
+    Retained<Unknown> peer;
+}
+
+Result<(), WinError> Main() {
+    let b = Bad::zeroed();
+    let p = Pinned::neErrw(b);
+    return Ok(());
+}
+

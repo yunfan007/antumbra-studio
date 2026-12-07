@@ -1,0 +1,10 @@
+namespace fuzz.8231;
+Result<(), WinError> Main() {
+: <= && ?
+null
+*
+fn && /* block */ >
+0x10
+
+return Ok(());
+}

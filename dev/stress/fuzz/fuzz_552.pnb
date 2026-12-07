@@ -1,0 +1,24 @@
+namespace fuzz.6852;
+Result<(), WinError> Main() {
+- *
+Ok -1 null int
+List Main let ,
+let
+
+
+fn
+null impl try
+else
+,
+finally true if true
+.
+* switch
+{
+false
+&&
+WStr
+- int
+==
+
+return Ok(());
+}

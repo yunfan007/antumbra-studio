@@ -1,0 +1,74 @@
+namespace m2.window;
+
+using win.kernel32 as kern;
+using win.user32 as user;
+using penumbra.diag as diag;
+
+// 窗口过程：画一次、退出时收尾，其余消息一律交回 DefWindowProcW。
+intptr WndProc(handle<Window> hwnd, int msg, uintptr wp, intptr lp) {
+    switch msg {
+        case user.WM_PAINT: {
+            let ps = user.PAINTSTRUCT::zeroed();
+            let paint = user.BeginPaint(hwnd, ps);
+            switch paint {
+                case Ok(_): {
+                    diag.trace(w"m2: WM_PAINT");
+                    let done = user.EndPaint(hwnd, ps);
+                    switch done! {
+                        case Ok(code): { code as intptr }
+                        default: 0
+                    }
+                }
+                default: 0
+            }
+        }
+        case user.WM_DESTROY: {
+            user.PostQuitMessage(0);
+        /    0
+        }
+        default: user.DefWindowProcW(hwnd, msg as uint, wp, lp)
+    }
+}
+
+layer ui {
+    Result<(), WinError> Run() {
+        let wc = user.WNDCLASSEX::zeroed();
+        wc.cbSize = size_of(user.WNDCLASSEX) as uint;
+        wc.style = 0;
+        wc.lpfnWndProc = callback(WndProc);
+        wc.hInstance = kern.GetModuleHandleW(w"penumbra")?;
+        wc.lpszClassName = w"PenumbraWnd";
+
+        user.RegisterClassExW(wc)?;
+        let win = user.CreateWindowExW(
+            0,
+            w"PenumbraWnd",
+            w"Penumbra M2",
+            user.WS_OVERLAPPEDWINDOW + user.WS_VISIBLE,
+            0,
+            0,
+            640,
+            480,
+            null,
+            null,
+            kern.GetModuleHandleW(w"penumbra")?,
+            0,
+        )?;
+        diag.trace(w"m2: window created");
+        user.ShowWindow(win, user.SW_SHOW)?;
+        user.InvalidateRect(win, 0 as intptr, 1)?;
+        user.UpdateWindow(win)?;
+
+        let msg = user.MSG::zeroed();
+        while (user.GetMessageW(msg, null, 0, 0)? != 0) {
+            user.TranslateMessage(msg)?;
+            user.DispatchMessageW(msg);
+        }
+        diag.trace(w"m2: message loop ended");
+        return Ok(());
+    }
+}
+
+Result<(), WinError> Main() {
+    return Run();
+}

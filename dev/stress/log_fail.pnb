@@ -1,0 +1,11 @@
+namespace Stress.LogFail;
+using System.Log as log;
+using System.Console as con;
+
+fn Main() -> Result<(), WinError> {
+    let lg = log.Logger.Create();
+    lg.SetFile(w"Z:\\definitely_missing_dir\\app.log");
+    lg.Info(w"hello");
+    con.WriteLine(w"done");
+    return Ok(());
+}

@@ -1,0 +1,7 @@
+namespace fuzz.8005;
+Result<(), WinError> Main() {
+let 1
+Err WinError . using using
+
+return Ok(());
+}

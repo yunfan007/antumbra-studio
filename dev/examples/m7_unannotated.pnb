@@ -1,0 +1,11 @@
+namespace m7.unannotated;
+
+// 只用于观察 UM-W001：类型没有归属标注，也不构成环。
+struct Point {
+    x: int32;
+    y: int32;
+}
+
+int32 Main() {
+    return 0;
+}

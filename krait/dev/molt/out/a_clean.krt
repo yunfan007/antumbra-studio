@@ -1,0 +1,27 @@
+module A_clean;
+
+// 一个干净的小模块：类型都能从字面量与调用点推出来
+def add(int a, int b) returns int {
+    return a + b;
+}
+def scale(int x, int k) returns int {
+    return x * k;
+}
+def main() returns void {
+    int total = 0;
+    total = add(2, 3);
+    int y = scale(total, 4);
+    if y > 10 {
+        print("big");
+    } else if y > 5 {
+        print("mid");
+    } else {
+        print("small");
+    }
+    for int i = 0; i < 3; i = i + 1 {
+        print(i);
+    }
+    while total > 0 {
+        total = total - 1;
+    }
+}

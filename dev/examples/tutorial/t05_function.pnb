@@ -1,0 +1,57 @@
+namespace tutorial.t05;
+
+using penumbra.diag as diag;
+
+// 最后一条表达式就是返回值
+fn add(a: int32, b: int32) -> int32 {
+    a + b
+}
+
+// if 也可以当表达式，直接给出值
+fn max2(a: int32, b: int32) -> int32 {
+    if (a > b) { a } else { b }
+}
+
+// 提前返回要写 return，并且注意 if 后面补一条
+fn clamp(n: int32) -> int32 {
+    if (n < 0) { return 0; }
+    if (n > 100) { return 100; }
+    return n;
+}
+
+// 不返回值的函数省略 ->
+fn hello(name: WStr) {
+    diag.trace(`你好，${name}`);
+}
+
+struct Counter {
+    value: int32,
+}
+
+impl Counter {
+    fn New() -> Counter { Counter { value = 0 } }
+
+    fn Inc(self: Counter) {
+        self.value += 1;
+    }
+
+    fn Value(self: Counter) -> int32 {
+        self.value
+    }
+}
+
+fn Main() -> Result<(), WinError> {
+    diag.trace(`add(2,3)=${add(2, 3)}`);
+    diag.trace(`max2(2,3)=${max2(2, 3)}`);
+    diag.trace(`clamp(120)=${clamp(120)} clamp(-7)=${clamp(-7)}`);
+
+    hello(w"小红");
+
+    let c: tutorial.t05.Counter = Counter::New();
+    c.Inc();
+    c.Inc();
+    c.Inc();
+    diag.trace(`计数器 = ${c.Value()}`);
+
+    return Ok(());
+}

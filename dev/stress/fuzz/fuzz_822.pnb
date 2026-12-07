@@ -1,0 +1,23 @@
+namespace fuzz.9868;
+Result<(), WinError> Main() {
+/* block */ ] :: 
+ bool ( try List WStr
+"x"
+{
+]
+Main
+
+ WStr catch
+<= try :
+.
+namespace ) ) [ ==
+true break 
+
+using
+Dictionary namespace 
+
+namespace /* block */
+try
+List Dictionary 
+return Ok(());
+}

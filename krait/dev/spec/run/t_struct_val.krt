@@ -1,0 +1,51 @@
+// 11.2：≤8 字节的结构体按值传占一个整数槽；9..16 字节占两个。
+// 探针是 dev\ffi\probe.rs 编出来的 kraitprobe.dll（C 布局，extern "system"）。
+module T.Ffi4;
+
+kind Point {
+    int32 x = 0;
+    int32 y = 0;
+}
+
+kind Line {
+    int32 x1 = 0;
+    int32 y1 = 0;
+    int32 x2 = 0;
+    int32 y2 = 0;
+}
+
+assert sizeof(Point) == 8;
+assert sizeof(Line) == 16;
+
+extern "c" space kraitprobe {
+    def krait_probe_point(Point p) returns int32;
+    def krait_probe_line(Line l) returns int32;
+    // 11.2 返回值：≤8 字节在 RAX 里，>8 字节走 sret
+    def krait_make_point(int32 x, int32 y) returns Point;
+    def krait_make_line(int32 a, int32 b, int32 c, int32 d) returns Line;
+}
+
+space T.Ffi4 {
+    def main() returns void {
+        Point p = new Point();
+        p.x = 7;
+        p.y = 9;
+        int32 a = kraitprobe.krait_probe_point(p);
+        assert a == 709, $"按值传 8 字节结构体：要 709，得到 {a}";
+
+        Line l = new Line();
+        l.x1 = 1;
+        l.y1 = 2;
+        l.x2 = 3;
+        l.y2 = 4;
+        int32 b = kraitprobe.krait_probe_line(l);
+        assert b == 1234, $"按值传 16 字节结构体：要 1234，得到 {b}";
+
+        Point q = kraitprobe.krait_make_point(11, 22);
+        assert q.x == 11 && q.y == 22, $"8 字节结构体返回：要 11/22，得到 {q.x}/{q.y}";
+        Line r = kraitprobe.krait_make_line(5, 6, 7, 8);
+        assert r.x1 == 5 && r.y1 == 6 && r.x2 == 7 && r.y2 == 8,
+        $"16 字节结构体 sret 返回：要 5/6/7/8，得到 {r.x1}/{r.y1}/{r.x2}/{r.y2}";
+        print($"struct-by-value ok point={a} line={b} ret={q.x},{q.y}|{r.x1},{r.y1},{r.x2},{r.y2}");
+    }
+}

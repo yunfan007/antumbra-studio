@@ -1,0 +1,16 @@
+// 9.5 + K-A010：有可变全局的程序不能开线程池（worker 各有各的 Vm，没有共享堆）。
+// 单线程跑是正常程序；加 `--async-threads 2` 必须明确报 K-A010，不能静默降级。
+module Pool.Globals;
+
+Var counter: int = 1;
+
+async def bump() returns Task<int> {
+    counter = counter + 1
+    return counter
+}
+
+async def main() returns Task<void> {
+    Task<int> t = bump()
+    int v = await t
+    print(v)
+}

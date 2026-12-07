@@ -1,0 +1,18 @@
+namespace app.ui_nav_chart;
+
+using System.UI as ui;
+using penumbra.diag as diag;
+
+void OnNav(int32 sender, int32 notify) {
+    diag.trace(w"nav changed");
+}
+
+Result<(), WinError> Main() {
+    let app: System.UI.App = ui.App::Create(w"导航与图表", 720, 480, ui.Theme::Slate());
+    let nav: System.Windows.Forms.Control = app.AddNavigationView(w"navMain", 16, 16, 180, 420);
+    nav.AddItem(w"概览");
+    nav.AddItem(w"任务");
+    nav.OnSelectedIndexChanged(callback(OnNav));
+    let chart: System.Windows.Forms.Control = app.AddChart(w"chartMain", 212, 16, 480, 240);
+    return Ok(());
+}

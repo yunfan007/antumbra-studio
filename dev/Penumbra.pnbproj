@@ -1,0 +1,33 @@
+# Penumbra project file
+# 由 Penumbra Studio 维护；路径均相对本文件所在目录。
+
+[project]
+name = "Penumbra"
+entry = "examples/m14_syntax.pnb"
+default_config = "Debug"
+emit_exe = true
+backend = "vm"
+allow_unsafe = false
+
+[paths]
+sources = ["../src", "examples", "../proj"]
+exclude = ["../target", "build", ".git", ".vscode", ".idea", "bcl"]
+bcl = ""
+proj = "../proj"
+output = "build"
+wbl = "pnb-layer.toml"
+
+[compiler]
+path = ""
+
+[modules]
+files = []
+
+[run]
+function = ""
+
+[configurations.Debug]
+output = "build/debug"
+
+[configurations.Release]
+output = "build/release"

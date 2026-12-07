@@ -1,0 +1,32 @@
+// 11.7：手动释放类调用一律置空 —— 不调用、不报错、返回 0
+// 存量的 Python C 扩展里有海量 free / CloseHandle / Py_DECREF，逐个审不可能审干净；
+// 而 Krait 的对象由 ARC + VERDICT 托管，手动拆会和回收机制抢同一个对象（UAF）。
+module T.FfiNoop;
+
+extern "c" space Kernel32 {
+    def GetCurrentProcess() returns Handle;
+    def GetCurrentProcessId() returns uint32;
+    def CloseHandle(Handle h) returns int32;
+}
+
+// 故意写一个根本不存在的库：置空发生在解析符号之前，所以这里也不许报错
+extern "c" space NoSuchLibAtAll {
+    def free(Handle p) returns void;
+    def Py_DECREF(Handle p) returns void;
+    def LocalFree(Handle p) returns Handle;
+}
+
+space T.FfiNoop {
+    def main() returns void {
+        Handle h = Kernel32.GetCurrentProcess();
+        int32 closed = Kernel32.CloseHandle(h);
+        assert closed == 0, "CloseHandle 应当被置空并返回 0";
+        NoSuchLibAtAll.free(h);
+        NoSuchLibAtAll.Py_DECREF(h);
+        Handle back = NoSuchLibAtAll.LocalFree(h);
+        assert back == null, "置空的释放调用应当返回 null";
+        uint32 pid = Kernel32.GetCurrentProcessId();
+        assert pid > 0, "置空只影响释放类符号，普通外部调用必须照旧";
+        print("ffi noop ok");
+    }
+}

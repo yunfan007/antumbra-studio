@@ -1,0 +1,22 @@
+namespace fuzz.4303;
+Result<(), WinError> Main() {
+finally
+default
+else
+"x"
+impl
+; /* block */
+switch
+<=
+; impl
+%
+bool /* block */ bool
+/
+return WinError 
+ using
+uint64 Result
+return 
+
+
+return Ok(());
+}

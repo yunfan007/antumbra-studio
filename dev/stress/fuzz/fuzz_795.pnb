@@ -1,0 +1,25 @@
+namespace fuzz.8107;
+Result<(), WinError> Main() {
+Ok
+<
+switch Err bool
+/
+uint64
+finally
+. handle ! <=
+using
+?
+// comment 
+
+"x"
+; return
+catch try :: 
+
+struct default
+// comment
+for
+switch (
+-1
+
+return Ok(());
+}

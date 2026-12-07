@@ -1,0 +1,12 @@
+namespace m12.safe_cycl;
+
+// safe 闭包不接受任何环：自指也报 UM-E003。
+[safe]
+struct Chain {
+    Chain next;
+}
+
+Result<(), WinError> Main(){
+    return Ok(());
+}
+

@@ -1,0 +1,7 @@
+space D {
+    def main() returns void {
+        try { throw new FormatError("x"); }
+        catch FormatError e { print("caught"); }
+        print("ok");
+    }
+}

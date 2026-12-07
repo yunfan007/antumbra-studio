@@ -1,0 +1,4 @@
+interface Drawable {
+    def draw() returns void {
+    }
+}

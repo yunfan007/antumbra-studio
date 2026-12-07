@@ -1,0 +1,6 @@
+// 20.1 依赖链最底层的包：只提供纯函数，没有任何依赖。
+module libb;
+
+def Trip(int n) returns int {
+    return n * 3;
+}

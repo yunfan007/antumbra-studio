@@ -1,0 +1,7 @@
+namespace fuzz.3411;
+Result<(), WinError> Main() {
+== ) try <
+handle
+! -1 
+return Ok(());
+}

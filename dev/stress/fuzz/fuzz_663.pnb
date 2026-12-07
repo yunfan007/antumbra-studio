@@ -1,0 +1,8 @@
+namespace fuzz.5045;
+Result<(), WinError> Main() {
+[ WStr
+using
++ - <=
+if 
+return Ok(());
+}

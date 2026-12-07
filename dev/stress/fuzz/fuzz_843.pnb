@@ -1,0 +1,9 @@
+namespace fuzz.1154;
+Result<(), WinError> Main() {
+try
+<= - continue
+break +
+int
+
+return Ok(());
+}

@@ -1,0 +1,11 @@
+namespace fuzz.8039;
+Result<(), WinError> Main() {
+struct 1
+0x10
+true continue try
+% switch default
+true
+try <
+
+return Ok(());
+}

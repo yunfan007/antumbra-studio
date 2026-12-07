@@ -1,0 +1,8 @@
+namespace tmpgui3;
+
+using app.mainwindow as win;
+
+// 入口只负责拉起 MainWindow；界面结构与事件都在 src/MainWindow.viproj 里维护。
+fn Main() -> Result<(), WinError> {
+    return win.Main();
+}

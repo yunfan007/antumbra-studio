@@ -1,0 +1,14 @@
+namespace fuzz.5378;
+Result<(), WinError> Main() {
+< Dictionary try
+1 impl
+false
+
+ case handle catch
+uint64
+-
+>
+<=
+
+return Ok(());
+}

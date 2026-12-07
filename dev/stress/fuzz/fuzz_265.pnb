@@ -1,0 +1,14 @@
+namespace fuzz.3006;
+Result<(), WinError> Main() {
+int
+continue
+? namespace int [
+WStr
+null
+impl
+== -
+null impl 
+ ; Main
+
+return Ok(());
+}

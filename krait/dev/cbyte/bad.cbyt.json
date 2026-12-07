@@ -1,0 +1,15 @@
+{
+  "name": "demo",
+  "version": "0.1.0",
+  "abi": "c",
+  "license": "MIT",
+  "symbols": [
+    { "name": "krait_demo_missing", "returns": "int32", "params": [] }
+  ],
+  "structs": [
+    { "name": "Point", "size": 4, "fields": [
+      { "name": "x", "type": "int32", "offset": 0 },
+      { "name": "y", "type": "int32", "offset": 4 }
+    ] }
+  ]
+}

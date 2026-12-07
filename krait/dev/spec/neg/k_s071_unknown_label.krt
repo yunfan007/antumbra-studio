@@ -1,0 +1,12 @@
+// 7.2：break 的标签必须能找到同名循环；找不到就是错，不能默默当无标签处理
+module T.UnknownLabel;
+
+space T.UnknownLabel {
+    def main() returns void {
+        int n = 0;
+        while n < 3 {
+            n = n + 1;
+            break nowhere;
+        }
+    }
+}

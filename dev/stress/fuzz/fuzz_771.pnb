@@ -1,0 +1,15 @@
+namespace fuzz.7092;
+Result<(), WinError> Main() {
+/* block */ * break =
+||
+if ; Main
+default
+Dictionary
+||
+w"文本" catch - fn
+,
+* :
+case
+! 
+return Ok(());
+}

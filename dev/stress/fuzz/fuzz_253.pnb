@@ -1,0 +1,8 @@
+namespace fuzz.7488;
+Result<(), WinError> Main() {
+case <=
+/* block */
+! try return else namespace using fn
+* 
+return Ok(());
+}

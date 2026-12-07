@@ -1,0 +1,7 @@
+namespace fuzz.6104;
+Result<(), WinError> Main() {
+]
+* 0x10 WinError "x" + )
+. struct 
+return Ok(());
+}

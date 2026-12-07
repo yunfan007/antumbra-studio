@@ -1,0 +1,13 @@
+module G.One;
+space G.One {
+    kind P { str name = ""; P? peer = null; def P(str n){ self.name = n; } deinit(self){ print("down "+self.name); } }
+    def main() returns void {
+        P? a = new P("a");
+        P? b = new P("b");
+        a = null;
+        b = null;
+        print("before");
+        collect();
+        print("after");
+    }
+}

@@ -1,0 +1,79 @@
+namespace t;
+
+// 原生 ABI v3 覆盖：嵌套结构体、枚举、Result/Option、`?`、switch、try/catch、impl 方法。
+struct Pair { a: int32; b: int32; }
+struct Box2 { inner: Pair; tag: int32; }
+
+enum Color { Red; Green; Blue; }
+
+// ── Result 与 `?`
+Result<int32, int32> Halve(int32 x) {
+    if (x == 0) { return Err(7); }
+    int32 y = x / 2;
+    return Ok(y);
+}
+
+int32 Classify(int32 v) {
+    int32 r = switch (Halve(v)) { case Ok(x): x; case Err(e): 0 - e; };
+    return r;
+}
+
+Result<int32, int32> Use(int32 v) {
+    int32 r = Halve(v)?;
+    return Ok(r);
+}
+
+Result<int32, int32> Guarded(int32 v) {
+    try {
+        int32 x = Halve(v)?;
+        return Ok(x + 1);
+    } catch (e) {
+        return Ok(0 - e);
+    }
+    return Ok(0);
+}
+
+// ── Option
+Option<int32> Find(int32 v) {
+    if (v > 0) { return Some(v * 2); }
+    return None;
+}
+
+int32 UnwrapOr(int32 v) {
+    int32 r = switch (Find(v)) { case Some(x): x; case None: 0; };
+    return r;
+}
+
+// ── 枚举
+Color Next(Color c) {
+    Color r = switch (c) {
+        case Color::Red: Color::Green;
+        case Color::Green: Color::Blue;
+        default: Color::Red;
+    };
+    return r;
+}
+
+int32 ColorCode(Color c) {
+    int32 r = switch (c) {
+        case Color::Red: 1;
+        case Color::Green: 2;
+        default: 3;
+    };
+    return r;
+}
+
+// ── impl 方法与自调用
+impl Pair {
+    int32 Sum(Pair self) { return self.a + self.b; }
+    Pair Flip(Pair self) { return Pair { a: self.b, b: self.a }; }
+}
+
+int32 CallSum(Pair p) { return p.Sum(); }
+Pair CallFlip(Pair p) { return p.Flip(); }
+
+// ── 嵌套结构体字段
+int32 BoxValue(Box2 b) { return b.inner.a + b.inner.b + b.tag; }
+Box2 MakeBox(int32 x) {
+    return Box2 { inner: Pair { a: x, b: x + 1 }, tag: 100 };
+}

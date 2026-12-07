@@ -1,0 +1,9 @@
+namespace Stress.Dbg;
+using System.Console as con;
+
+fn Main() -> Result<(), WinError> {
+    let x = 1;
+    x = x + 1;
+    con.WriteLine(w"dbg");
+    return Ok(());
+}

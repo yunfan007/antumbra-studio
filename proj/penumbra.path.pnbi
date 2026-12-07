@@ -1,0 +1,46 @@
+// Penumbra 运行时路径层。分隔符按 Windows 习惯统一成 `\`，
+// 只做字符串运算，不访问磁盘。
+abi "penumbra.path" sdk "1.0" {
+
+  raw fn DirName(path: ptr<WStr>) -> uintptr cc(stdcall) import "DirName";
+
+  map fn DirName(path: ptr<WStr>) -> WStr
+      = raw { }
+      contract "CT-PATH-0001";
+
+  raw fn BaseName(path: ptr<WStr>) -> uintptr cc(stdcall) import "BaseName";
+
+  map fn BaseName(path: ptr<WStr>) -> WStr
+      = raw { }
+      contract "CT-PATH-0002";
+
+  raw fn Ext(path: ptr<WStr>) -> uintptr cc(stdcall) import "Ext";
+
+  map fn Ext(path: ptr<WStr>) -> WStr
+      = raw { }
+      contract "CT-PATH-0003";
+
+  raw fn Stem(path: ptr<WStr>) -> uintptr cc(stdcall) import "Stem";
+
+  map fn Stem(path: ptr<WStr>) -> WStr
+      = raw { }
+      contract "CT-PATH-0004";
+
+  raw fn ChangeExt(path: ptr<WStr>, ext: ptr<WStr>) -> uintptr cc(stdcall) import "ChangeExt";
+
+  map fn ChangeExt(path: ptr<WStr>, ext: ptr<WStr>) -> WStr
+      = raw { }
+      contract "CT-PATH-0005";
+
+  raw fn Combine(a: ptr<WStr>, b: ptr<WStr>) -> uintptr cc(stdcall) import "Combine";
+
+  map fn Combine(a: ptr<WStr>, b: ptr<WStr>) -> WStr
+      = raw { }
+      contract "CT-PATH-0006";
+
+  raw fn IsAbsolute(path: ptr<WStr>) -> bool cc(stdcall) import "IsAbsolute";
+
+  map fn IsAbsolute(path: ptr<WStr>) -> bool
+      = raw { }
+      contract "CT-PATH-0007";
+}

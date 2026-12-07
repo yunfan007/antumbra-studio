@@ -1,0 +1,18 @@
+namespace fuzz.1495;
+Result<(), WinError> Main() {
+-1
+% -1 // comment / &&
+<=
+0x10
+Main :
+/* block */ default
+continue
+[
+fn
+! Err "x"
+*
+== !
+false return
+Dictionary 
+return Ok(());
+}

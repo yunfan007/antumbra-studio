@@ -1,0 +1,5 @@
+namespace fuzz.357;
+:%>="x"// comment<=!-*false::true==
+{trytrue::<=-&&0null<*
+-Result[[<=WStr-WinError/* block */.while)uint64Dictionary)ifbreakif(// commentOk=1<=}implMainListusingfnimpl<=try&&try
+::uint64}

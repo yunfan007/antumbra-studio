@@ -1,0 +1,10 @@
+space D {
+    def main() returns void {
+        int total = 6
+        int a = 2
+        int b = 3
+        if total == 6 and a < b {
+            print("ok")
+        }
+    }
+}

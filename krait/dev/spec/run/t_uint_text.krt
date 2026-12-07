@@ -1,0 +1,23 @@
+// 4.6：uint 族的文本化走无符号通道
+module T.UintText;
+
+space T.UintText {
+    def main() returns void {
+        uint m = 18446744073709551615;
+        assert str(m) == "18446744073709551615";
+        assert m.to_string_u() == "18446744073709551615";
+
+        uint16 s = 65535;
+        assert str(s) == "65535";
+
+        uint8 b = 255;
+        assert str(b) == "255";
+
+        // 有符号的照旧打负数
+        int i = -5;
+        assert str(i) == "-5";
+
+        // 插值里也是无符号
+        assert $"最大值 {m}" == "最大值 18446744073709551615";
+    }
+}

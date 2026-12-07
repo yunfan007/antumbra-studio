@@ -1,0 +1,14 @@
+namespace fuzz.5780;
+Result<(), WinError> Main() {
+;
+( -1 // comment
+&& fn : /* block */
+fn .
+int
+int
+:
+default WStr struct
+[ /* block */ ==
+, 
+return Ok(());
+}

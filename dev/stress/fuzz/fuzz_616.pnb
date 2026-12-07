@@ -1,0 +1,14 @@
+namespace fuzz.3437;
+Result<(), WinError> Main() {
+. -
+impl
+// comment Result
+- ]
+? .
+; namespace 0
+finally
+
+
+
+return Ok(());
+}

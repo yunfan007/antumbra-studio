@@ -1,0 +1,13 @@
+namespace fuzz.1049;
+Result<(), WinError> Main() {
+?
+> catch finally true = List WinError
+% 0x10
+catch
+int
+>= let
+=
+;
+
+return Ok(());
+}

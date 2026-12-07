@@ -1,0 +1,17 @@
+namespace fuzz.3273;
+Result<(), WinError> Main() {
+- <= int false :
+-1
+- else try 
+
+let
+Result ] continue
+-1 false continue 
+
+false if struct
+struct
+finally
+struct == finally let ) == / fn // comment / finally default
+
+return Ok(());
+}

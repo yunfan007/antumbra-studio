@@ -1,0 +1,12 @@
+namespace fuzz.1823;
+Result<(), WinError> Main() {
+Ok WStr
+/
+0 ;
+] if null
+-1 catch struct
+WStr *
+} ] Dictionary
+0x10 ] Result <= 
+return Ok(());
+}

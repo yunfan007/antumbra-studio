@@ -1,0 +1,13 @@
+namespace stress.bclpath;
+
+using System.Console as con;
+using System.IO.Path as p;
+
+Result<(), WinError> Main() {
+    con.WriteLineBool(p.IsAbsolute(w"C:\\x"));
+    con.WriteLineBool(p.IsAbsolute(w"C:/x"));
+    con.WriteLineBool(p.IsAbsolute(w"\\\\srv\\share"));
+    con.WriteLineBool(p.IsAbsolute(w"a:b"));
+    con.WriteLineBool(p.IsAbsolute(w"1:x"));
+    return Ok(());
+}

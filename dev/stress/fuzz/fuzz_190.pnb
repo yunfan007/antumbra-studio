@@ -1,0 +1,15 @@
+namespace fuzz.4177;
+Result<(), WinError> Main() {
+{
++
+.
+namespace
+? -1 let default 
+
+% if <=
+{ ;
+try
+-1 , {
+( 
+return Ok(());
+}

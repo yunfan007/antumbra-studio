@@ -1,0 +1,69 @@
+namespace tutorial.t12;
+
+using penumbra.diag as diag;
+
+struct Student {
+    name: WStr,
+    score: int32,
+}
+
+impl Student {
+    fn New(name: WStr, score: int32) -> Student {
+        Student { name = name, score = score }
+    }
+}
+
+fn grade(score: int32) -> WStr {
+    if (score >= 90) { w"A" }
+    else if (score >= 75) { w"B" }
+    else if (score >= 60) { w"C" }
+    else { w"D" }
+}
+
+fn total(xs: List<Student>) -> int32 {
+    let sum: int32 = 0;
+    for i in 0..xs.Count() { sum += xs.Get(i).score; }
+    return sum;
+}
+
+fn highest(xs: List<Student>) -> int32 {
+    let best: int32 = xs.Get(0).score;
+    for i in 1..xs.Count() {
+        let s: int32 = xs.Get(i).score;
+        if (s > best) { best = s; }
+    }
+    return best;
+}
+
+fn passed(xs: List<Student>, line: int32) -> int32 {
+    let n: int32 = 0;
+    for i in 0..xs.Count() {
+        if (xs.Get(i).score >= line) { n += 1; }
+    }
+    return n;
+}
+
+fn Main() -> Result<(), WinError> {
+    let xs: List<Student> = List::New();
+    xs.Add(Student::New(w"小明", 82));
+    xs.Add(Student::New(w"小红", 91));
+    xs.Add(Student::New(w"小刚", 58));
+    xs.Add(Student::New(w"小美", 76));
+
+    diag.trace(`共 ${xs.Count()} 人`);
+    diag.trace(w"----------------");
+    for i in 0..xs.Count() {
+        let s: tutorial.t12.Student = xs.Get(i);
+        diag.trace(`${i + 1}. ${s.name}  ${s.score} 分  ${grade(s.score)}`);
+    }
+    diag.trace(w"----------------");
+
+    let sum: int32 = total(xs);
+    let max: int32 = highest(xs);
+    let avg: float = (sum as float) / (xs.Count() as float);
+    let pass: int32 = passed(xs, 60);
+    diag.trace(`总分 ${sum}，最高 ${max}，平均 ${avg}`);
+    diag.trace(`及格 ${pass} 人，及格率 ${(pass as float) * 100.0 / (xs.Count() as float)}%`);
+
+    return Ok(());
+}

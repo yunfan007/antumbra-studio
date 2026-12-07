@@ -1,0 +1,6 @@
+[project]
+name = "x"
+entry = "src/a.pnb"
+default_config = "Nope"
+[paths]
+sources = ["src"]

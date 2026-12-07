@@ -1,0 +1,13 @@
+namespace fuzz.7662;
+Result<(), WinError> Main() {
+;
+break [ if catch /* block */
+break
+let Err WinError
+[
+default
+
+
+
+return Ok(());
+}

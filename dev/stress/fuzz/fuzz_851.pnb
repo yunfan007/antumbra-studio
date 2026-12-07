@@ -1,0 +1,13 @@
+namespace fuzz.7840;
+Result<(), WinError> Main() {
+WStr try
+namespace <=
+, fn < try struct false Err
+int
+] false 0 null true + handle
+false
+// comment WinError && <
+; /* block */
+
+return Ok(());
+}

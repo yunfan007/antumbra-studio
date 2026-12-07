@@ -1,0 +1,26 @@
+namespace fuzz.1418;
+Result<(), WinError> Main() {
+Err
+finally handle continue
+"x"
+fn
+==
+if
+. . "x" 
+ try
+uint64 struct 
+
+catch switch
+case
++
+uint64
+? null
+==
+% catch return
+catch
+while case
+struct
+== int try
+List 
+return Ok(());
+}

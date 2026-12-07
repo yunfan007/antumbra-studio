@@ -1,0 +1,13 @@
+namespace fuzz.2042;
+Result<(), WinError> Main() {
+null
+*
+. break
+for % >=
+uint64
+case Err
+switch
+let .
+Main == return switch 
+return Ok(());
+}

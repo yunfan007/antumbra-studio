@@ -1,0 +1,12 @@
+namespace fuzz.3788;
+Result<(), WinError> Main() {
+
+
+[ default finally
++
+(
+<
+Dictionary
+* 
+return Ok(());
+}

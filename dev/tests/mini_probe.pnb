@@ -1,0 +1,14 @@
+namespace tests.miniprobe;
+using penumbra.diag as diag;
+[DLL="F:/个人项目/Penumbra/dev/tests/native_probe.dll"]
+int32 probe_add_i(int32 a, int32 b) {
+    a: int32;
+    b: int32;
+    return: int32;
+}
+Result<(), WinError> Main() {
+    let sum = probe_add_i(19, 23);
+    diag.trace(w"mini");
+    if (sum != 42) { return Err(WinError { code = 1 }); }
+    return Ok(());
+}
