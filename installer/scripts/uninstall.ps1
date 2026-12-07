@@ -5,7 +5,8 @@ param(
 
 $ErrorActionPreference = 'Continue'
 
-$product = 'Penumbra'
+$product = 'Antumbra Studio'
+$productKey = 'AntumbraStudio'
 
 if (-not (Test-Path -LiteralPath $InstallDir)) { return }
 $dir = (Resolve-Path -LiteralPath $InstallDir).Path
@@ -24,7 +25,7 @@ $startMenu = Join-Path $env:APPDATA "Microsoft\Windows\Start Menu\Programs\$prod
 if (Test-Path -LiteralPath $startMenu) { Remove-Item -LiteralPath $startMenu -Recurse -Force -ErrorAction SilentlyContinue }
 
 # 桌面快捷方式
-$desktopLink = Join-Path ([Environment]::GetFolderPath('Desktop')) "$product Studio.lnk"
+$desktopLink = Join-Path ([Environment]::GetFolderPath('Desktop')) "$product.lnk"
 if (Test-Path -LiteralPath $desktopLink) { Remove-Item -LiteralPath $desktopLink -Force -ErrorAction SilentlyContinue }
 
 # 用户 PATH
@@ -38,7 +39,7 @@ if ($userPath) {
 }
 
 # 卸载登记项
-$uninstallKey = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\$product"
+$uninstallKey = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\$productKey"
 if (Test-Path -LiteralPath $uninstallKey) {
     Remove-Item -LiteralPath $uninstallKey -Recurse -Force -ErrorAction SilentlyContinue
     Say "已移除卸载登记项"

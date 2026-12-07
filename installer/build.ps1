@@ -1,7 +1,7 @@
-# 构建 Penumbra 1.0.0 单文件安装包。
+# 构建 Antumbra Studio 1.0.0 单文件安装包。
 #
 # 做三件事：编出安装器骨架 → 把发行所需文件摆进 stage → 把 stage 贴到骨架尾部。
-# 产物：.release\dist\Penumbra-1.0.0-Setup.exe
+# 产物：.release\dist\AntumbraStudio-1.0.0-Setup.exe
 #
 # 用法（在仓库根）：
 #   pwsh -File installer\build.ps1
@@ -40,7 +40,7 @@ if (-not $DocsDir) { $DocsDir = Join-Path $Tree 'docs' }
 $release = Join-Path $root '.release'
 $stage = Join-Path $release 'stage'
 $dist = Join-Path $release 'dist'
-$setupName = "Penumbra-$Version-Setup.exe"
+$setupName = "AntumbraStudio-$Version-Setup.exe"
 
 function Step([string]$msg) { Write-Host ""; Write-Host "== $msg" -ForegroundColor Cyan }
 
@@ -68,11 +68,14 @@ foreach ($f in $pnb, $ide) {
 Step "1.5/4 编译 Krait 编译器"
 $kraitDir = Join-Path $Tree 'krait'
 $kc = $null
+$molt = $null
 if (Test-Path -LiteralPath (Join-Path $kraitDir 'Cargo.toml')) {
     if ($SkipCargoBuild) {
         $candidate = Join-Path $kraitDir 'target\release\kc.exe'
         if (Test-Path -LiteralPath $candidate) {
             $kc = $candidate
+            $moltCandidate = Join-Path $kraitDir 'target\release\molt.exe'
+            if (Test-Path -LiteralPath $moltCandidate) { $molt = $moltCandidate }
             Write-Host "跳过（-SkipCargoBuild），复用 $candidate"
         } else {
             throw "缺少 $candidate，先编译 Krait（cd krait; cargo build --release）"
@@ -85,6 +88,8 @@ if (Test-Path -LiteralPath (Join-Path $kraitDir 'Cargo.toml')) {
         if ($code -ne 0) { throw "Krait cargo build 失败" }
         $kc = Join-Path $kraitDir 'target\release\kc.exe'
         if (-not (Test-Path -LiteralPath $kc)) { throw "缺少 $kc" }
+        $moltCandidate = Join-Path $kraitDir 'target\release\molt.exe'
+        if (Test-Path -LiteralPath $moltCandidate) { $molt = $moltCandidate }
     }
 } else {
     Write-Host "发行树里没有 krait/，跳过（安装包将不含 Krait 支持）" -ForegroundColor Yellow
@@ -111,6 +116,9 @@ New-Item -ItemType Directory -Path $binStage, $docStage -Force | Out-Null
 Copy-Item -LiteralPath $pnb, $ide -Destination $binStage
 if ($kc) {
     Copy-Item -LiteralPath $kc -Destination $binStage
+}
+if ($molt) {
+    Copy-Item -LiteralPath $molt -Destination $binStage
 }
 Copy-Item -LiteralPath (Join-Path $installerDir 'scripts\post-install.ps1') -Destination $stage
 Copy-Item -LiteralPath (Join-Path $installerDir 'scripts\uninstall.ps1') -Destination $stage
@@ -179,6 +187,20 @@ if (Test-Path -LiteralPath $examplesSrc) {
 # 示例里的构建产物不该进安装包
 Get-ChildItem -LiteralPath (Join-Path $stage 'examples') -Recurse -File -Include *.exe, *.pnbo, *.pnbx, *.pnbg |
     Remove-Item -Force
+
+# Krait 示例：runnable 下 5 个能直接跑的样例，spec 下是可执行语言用例。
+# 只搬用例，不搬门禁脚本与夹具工程。
+$kraitExamples = Join-Path $Tree 'krait\dev\examples\runnable'
+if (Test-Path -LiteralPath $kraitExamples) {
+    $kraitStage = Join-Path $stage 'examples\krait'
+    New-Item -ItemType Directory -Path $kraitStage -Force | Out-Null
+    Copy-Item -LiteralPath $kraitExamples -Destination (Join-Path $kraitStage 'runnable') -Recurse
+    $kraitSpec = Join-Path $Tree 'krait\dev\spec\run'
+    if (Test-Path -LiteralPath $kraitSpec) {
+        Copy-Item -LiteralPath $kraitSpec -Destination (Join-Path $kraitStage 'spec') -Recurse
+    }
+    Get-ChildItem -LiteralPath $kraitStage -Recurse -File -Include *.umbx, *.obj, *.dll, *.exe | Remove-Item -Force
+}
 
 $files = Get-ChildItem -LiteralPath $stage -Recurse -File
 $bytes = ($files | Measure-Object -Property Length -Sum).Sum

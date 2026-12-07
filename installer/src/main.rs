@@ -1,4 +1,4 @@
-// Penumbra 单文件安装器。
+// Antumbra Studio 单文件安装器。
 //
 // 一个 exe 干三件事：把内嵌载荷装到当前用户目录、把自己当打包器用、以及卸载。
 // 不用 Inno / WiX / NSIS：载荷直接贴在 exe 尾部，格式是
@@ -6,14 +6,14 @@
 // 条目格式：u32 路径长度 + UTF-8 路径（'/' 分隔）+ u64 字节数 + 原始字节。
 //
 // 用法：
-//   Penumbra-1.0.0-Setup.exe                 装到 %LOCALAPPDATA%\Programs\Penumbra
-//   Penumbra-1.0.0-Setup.exe --dir=<路径>     装到指定目录
-//   Penumbra-1.0.0-Setup.exe --silent        不打印进度、不等待按键
-//   Penumbra-1.0.0-Setup.exe --no-path       不把 bin 目录加进用户 PATH
-//   Penumbra-1.0.0-Setup.exe --no-shortcuts  不建快捷方式
-//   Penumbra-1.0.0-Setup.exe --uninstall     卸载
-//   Penumbra-1.0.0-Setup.exe --pack <目录> <输出.exe>   重新打包（构建用）
-//   Penumbra-1.0.0-Setup.exe --version
+//   AntumbraStudio-1.0.0-Setup.exe                 装到 %LOCALAPPDATA%\Programs\AntumbraStudio
+//   AntumbraStudio-1.0.0-Setup.exe --dir=<路径>     装到指定目录
+//   AntumbraStudio-1.0.0-Setup.exe --silent        不打印进度、不等待按键
+//   AntumbraStudio-1.0.0-Setup.exe --no-path       不把 bin 目录加进用户 PATH
+//   AntumbraStudio-1.0.0-Setup.exe --no-shortcuts  不建快捷方式
+//   AntumbraStudio-1.0.0-Setup.exe --uninstall     卸载
+//   AntumbraStudio-1.0.0-Setup.exe --pack <目录> <输出.exe>   重新打包（构建用）
+//   AntumbraStudio-1.0.0-Setup.exe --version
 
 use std::env;
 use std::fs::{self, File};
@@ -22,7 +22,10 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode};
 
 const VERSION: &str = "1.0.0";
-const PRODUCT: &str = "Penumbra";
+/// 显示名（开始菜单、应用列表里看到的）。
+const PRODUCT: &str = "Antumbra Studio";
+/// 目录名（不带空格，安装路径与注册表键都用它）。
+const DIR_NAME: &str = "AntumbraStudio";
 const MAGIC: &[u8; 16] = b"PNBSETUP-PAYLOAD";
 const FOOTER_LEN: u64 = 32;
 
@@ -99,7 +102,7 @@ fn default_dir() -> PathBuf {
     let local = env::var_os("LOCALAPPDATA")
         .map(PathBuf::from)
         .unwrap_or_else(|| PathBuf::from("C:\\Users\\Public"));
-    local.join("Programs").join(PRODUCT)
+    local.join("Programs").join(DIR_NAME)
 }
 
 // ---------- 装载 / 卸载 ----------
@@ -138,7 +141,7 @@ fn install(o: &Options) -> Result<(), String> {
     println!();
     println!("{PRODUCT} {VERSION} 已安装到：{}", dir.display());
     println!("  命令行：pnb --help");
-    println!("  IDE   ：开始菜单 → Penumbra Studio");
+    println!("  IDE   ：开始菜单 → {PRODUCT}");
     println!("  卸载  ：设置 → 应用 → {PRODUCT}，或 {}",
         dir.join("uninstall.ps1").display());
     println!();
