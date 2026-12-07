@@ -1,0 +1,172 @@
+% Penumbra 语言规范 v1.0 —— 排版主文件
+% 编译：latexmk -xelatex -interaction=nonstopmode main.tex
+\documentclass[UTF8,11pt,openany,oneside,fontset=windows]{ctexbook}
+
+\usepackage[a4paper,top=2.7cm,bottom=2.8cm,left=2.8cm,right=2.8cm,headheight=16pt,headsep=0.7cm,footskip=1.2cm]{geometry}
+
+\usepackage{xcolor}
+\definecolor{pnInk}{HTML}{16202A}
+\definecolor{pnAccent}{HTML}{1F5FA8}
+\definecolor{pnRule}{HTML}{C8D2DC}
+\definecolor{pnShade}{HTML}{F4F6F8}
+\definecolor{shadecolor}{HTML}{F4F6F8}
+
+\usepackage{fancyhdr}
+\usepackage{framed}
+\usepackage{fancyvrb}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{etoolbox}
+\usepackage{calc}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage[unicode,bookmarksnumbered,colorlinks=true,linkcolor=pnAccent,urlcolor=pnAccent,citecolor=pnAccent]{hyperref}
+
+% ---------- 章节样式 ----------
+\ctexset{
+  chapter = {
+    format = {\raggedright\sffamily\Huge\bfseries\color{pnInk}},
+    name = {第,章},
+    number = \chinese{chapter},
+    aftername = \quad,
+    beforeskip = 8pt,
+    afterskip = 26pt,
+  },
+  section = {
+    format = {\raggedright\sffamily\Large\bfseries\color{pnInk}},
+    beforeskip = 20pt,
+    afterskip = 8pt,
+  },
+  subsection = {
+    format = {\raggedright\sffamily\large\bfseries\color{pnInk}},
+    beforeskip = 14pt,
+    afterskip = 6pt,
+  },
+  subsubsection = {
+    format = {\raggedright\sffamily\normalsize\bfseries},
+    beforeskip = 10pt,
+    afterskip = 4pt,
+  },
+}
+
+% 章标题上下加一条淡线
+\renewcommand{\chaptermark}[1]{\markboth{#1}{}}
+\patchcmd{\chapter}{\thispagestyle{plain}}{\thispagestyle{plain}}{}{}
+
+% ---------- 页眉页脚 ----------
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{pnRule!40!black}Penumbra 语言规范\,v1.0}
+\fancyhead[R]{\small\sffamily\color{pnRule!40!black}\nouppercase{\leftmark}}
+\fancyfoot[C]{\small\color{pnRule!40!black}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{pnRule}\leaders\hrule height \headrulewidth\hfill}}
+\renewcommand{\footrulewidth}{0pt}
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \fancyfoot[C]{\small\color{pnRule!40!black}\thepage}%
+  \renewcommand{\headrulewidth}{0pt}%
+}
+
+% ---------- 正文细节 ----------
+\setlength{\parskip}{0.35em}
+\setlength{\parindent}{2em}
+\linespread{1.22}
+\setlist{itemsep=2pt,topsep=4pt,leftmargin=2.2em}
+\setlength{\tabcolsep}{4pt}
+\AtBeginEnvironment{longtable}{\footnotesize}
+
+% 引用块：细竖线 + 缩进，区别于正文
+\renewenvironment{quote}{%
+  \par\vspace{0.5em}%
+  \begin{list}{}{\leftmargin=1.6em\rightmargin=1.2em\topsep=0pt\parsep=2pt}%
+  \item\relax\small\color{pnInk!88!white}%
+}{%
+  \end{list}\vspace{0.4em}%
+}
+
+% 代码块：浅底 + 左侧色条，等宽保真（fancyvrb 在本机 MiKTeX 与 ctex 冲突，改用 listings）
+\usepackage{listings}
+\lstdefinestyle{pns}{
+  basicstyle=\ttfamily\small\color{pnInk},
+  backgroundcolor=\color{pnShade},
+  frame=leftline, framerule=1.4pt, rulecolor=\color{pnAccent},
+  xleftmargin=14pt, framexleftmargin=12pt, framesep=6pt,
+  breaklines=true, breakatwhitespace=false,
+  columns=fullflexible, keepspaces=true, showstringspaces=false,
+  extendedchars=true, tabsize=4,
+  aboveskip=10pt, belowskip=10pt,
+}
+\lstnewenvironment{pnblock}{\lstset{style=pns}}{}
+
+% pandoc 可能留下的空宏
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\providecommand{\pandocbounded}[1]{#1}
+
+\hypersetup{
+  pdftitle={Penumbra 语言规范 v1.0},
+  pdfauthor={Yunfan Bai},
+  pdfsubject={Windows 原生编程语言的设计、语义与 ABI},
+}
+
+\begin{document}
+
+% ================= 封面 =================
+\begin{titlepage}
+\thispagestyle{empty}
+\color{pnInk}
+\vspace*{2.2cm}
+{\sffamily\bfseries\small\color{pnAccent}\MakeUppercase{Penumbra}\par}
+\vspace{0.9cm}
+{\sffamily\bfseries\fontsize{46}{52}\selectfont 语言规范\par}
+\vspace{0.7cm}
+{\sffamily\large\color{pnInk!70!white} v1.0\quad·\quad Windows 原生语言的设计、语义与 ABI\par}
+\vspace{1.1cm}
+{\color{pnAccent}\rule{\linewidth}{2.2pt}}\par
+\vspace{0.35cm}
+{\color{pnRule}\rule{\linewidth}{0.5pt}}\par
+
+\vfill
+{\sffamily\large 目标平台：x86\_64 / i686 / aarch64 · windows-msvc\par}
+\vspace{0.4cm}
+{\sffamily\large 与 pnb 1.0.0 参考实现对齐\par}
+\vspace{1.6cm}
+{\sffamily\large\bfseries Yunfan Bai\par}
+\vspace{0.3cm}
+{\sffamily 2026 年 12 月\par}
+\vspace*{1.2cm}
+\end{titlepage}
+
+% ================= 前言 =================
+\frontmatter
+\chapter*{前言}
+\addcontentsline{toc}{chapter}{前言}
+\markboth{前言}{}
+
+这本书回答一个问题：\textbf{一门为 Windows 而生的语言，应该长成什么样，才既不假装底层不存在，也不把底层原样甩给写代码的人。}
+
+Penumbra 的答案是三域模型：语言能直接看见的那部分（值、句柄、错误）由类型系统管住；不能直接看见的那部分（Win32 的指针、COM 的虚表、SEH 的栈）被压在投影层后面，只在声明处出现一次；两者之间用一条明确的 ABI 契约连接。全书按这条线展开，从设计原则、类型与布局，一直写到诊断码与验证方法。
+
+\textbf{怎么读。}第 1 章讲为什么值得另起一门语言，第 2 章把 Windows 施加的压力拆成六类，第 3 章给出三域模型的总图。这三章读完，后面每一章都能挂到这张图上。做编译器的人可以从第 4 章（类型与 ABI 投影）开始；写库的人重点看第 5、6、7 章（生命周期、错误模型、跨语言调用）；只想尽快写程序的人，可以先读第 8 章（语法）和附录 E（小白速查表），再回头补。
+
+\textbf{与实现的关系。}本书描述语言"应该怎样"，同时标注"当前实现怎样"。凡标了"当前实现"的段落，都是对着 pnb 参考实现核过的；两者不一致时以实现为准，并在偏差清单里登记，不允许出现"书写一套、编译器另一套"却没有任何记录的情况。
+
+\textbf{这本书不是什么。}它不是 API 手册——基础类库的逐条用法在《BCL 参考》里；也不是教程——从零写第一个程序，看配套的《新手教程》。它是一份可以被引用的依据：当代码评审出现分歧时，翻到对应章节，看规范怎么说。
+
+\vspace{1em}
+\begin{flushright}
+\small 2026 年 12 月，于大同
+\end{flushright}
+
+\clearpage
+\addtocontents{toc}{\protect\small}
+\tableofcontents
+\addtocontents{toc}{\protect\normalsize}
+
+% ================= 正文 =================
+\mainmatter
+\input{body}
+
+\end{document}
