@@ -75,23 +75,24 @@ cargo build --release           # 产出 target\release\pnb.exe 与 antumbra.exe
 cargo build --release -p krait  # 产出 kc.exe
 ```
 
-需要 Rust stable 与 MSVC 工具链（`pnb toolchain --probe` 可自检）。
+需要 Rust stable 与 MSVC 工具链（`pnb toolchain --probe` 可自检）。exe 图标在编译期由 `build.rs` 写入资源段（纯 Rust 生成 `.res`，不依赖 `rc.exe`）：`pnb` 用语言立方体，`antumbra` 用 IDE 的 `P` 字标识。
 
 **方式三：一行出可执行文件**
 
 ```powershell
-pnb build hello.pnb --exe hello.exe
+pnb build hello.pnb --exe hello.exe              # 单文件程序
+pnb build hello.pnb --exe hello.exe --icon app.ico   # 顺便换掉程序图标
 .\hello.exe
 ```
 
-字节码贴在 `pnb.exe` 尾部，拷到别的 Windows 机器上直接能跑，不需要安装任何运行时。
+字节码贴在 `pnb.exe` 尾部，拷到别的 Windows 机器上直接能跑，不需要安装任何运行时。不写 `--icon` 时会自动找项目目录里的 `app.ico` 或与源文件同名的 `.ico`；图标在追加字节码之前写入 PE 资源段，顺序反了会把尾部整图冲掉（程序能启动但找不到自己的代码）。
 
 ---
 
 ## 它已经能做到什么
 
 - **真 Win32**：窗口、消息循环、GDI、文件句柄、注册表、COM（`CoCreateInstance` / `QueryInterface` / `IDispatch::Invoke` 都落在真实虚表上）、WinHTTP。
-- **一条命令出四种产物**：`.pnbx` 字节码镜像、`--exe` 单文件程序、`--backend native` 的 Microsoft x64 汇编、`cabi` 的 `dll + h + 运行库`。
+- **一条命令出四种产物**：`.pnbx` 字节码镜像、`--exe` 单文件程序（可用 `--icon` 换成自己的图标）、`--backend native` 的 Microsoft x64 汇编、`cabi` 的 `dll + h + 运行库`。
 - **C/C++ 反向调用**：`pnb abi` 生成头文件与运行库，C++ 侧按名字调用 PNB 函数；`pnb cabi` 让整个程序变成一个普通 DLL。
 - **DLL 闭环**：`pnb build` 出 `.pnbdll`（元数据 + 中间码），别的工程 `references` 引用后能调公开类型与方法，依赖自动复制。
 - **异步**：`async fn` / `await` / `Task<T>`，单线程协作式 FIFO 调度器，不抢占、可预测。

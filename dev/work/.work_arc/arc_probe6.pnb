@@ -1,0 +1,21 @@
+namespace probe.arc6;
+
+using penumbra.diag as diag;
+
+struct Node {
+    v: int32,
+    deinit {
+        diag.trace(`node deinit v=${self.v}`);
+    }
+}
+
+fn take(n: Node) -> int32 {
+    diag.trace(w"inside take");
+    n.v
+}
+
+fn Main() {
+    let a = Node { v = 5 };
+    let r = take(move a);
+    diag.trace(`after take r=${r}`);
+}

@@ -1,0 +1,28 @@
+namespace probe.arc;
+
+using penumbra.diag as diag;
+
+struct Node {
+    v: int32,
+    deinit {
+        diag.trace(w"drop Node");
+    }
+}
+
+fn take(n: Node) -> int32 {
+    n.v
+}
+
+fn pass_back(n: Node) -> Node {
+    n
+}
+
+fn Main() {
+    let a = Node { v = 1 };
+    let b = a;
+    diag.trace(`b.v=${b.v}`);
+    let got = take(a);
+    diag.trace(`got=${got} a.v=${a.v}`);
+    let c = pass_back(a);
+    diag.trace(`c.v=${c.v} a.v=${a.v}`);
+}

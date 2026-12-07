@@ -129,6 +129,23 @@ Run-Case "从整图运行" @("run", "--image", "build\m1_file.pnbx") 0 @("Ok(())
 Run-Case "build m19 多模块" @("build", "examples\m19_app.pnb", "examples\m19_math.pnb", "--proj", "..\proj", "-o", "build\m19_modules.pnbx") 0 @("写入 build\m19_modules.pnbx") $null | Out-Null
 Run-Case "多模块整图运行" @("run", "--image", "build\m19_modules.pnbx") 0 @("结果 22") $null | Out-Null
 
+Write-Host "== 窗口与单文件发布（教程第 13 章） =="
+Run-Case "t13 窗口程序" @("run", "examples\tutorial\t13_window.pnb") 0 @("结果 Ok(())") $null | Out-Null
+Run-Case "build --exe --icon 单文件" @("build", "examples\tutorial\t13_window.pnb", "--exe", "build\t13_app.exe", "--icon", "..\assets\dfrisc-ide.ico") 0 @("图标：写入", "打包 build\t13_app.exe") $null | Out-Null
+if (Test-Path -LiteralPath "build\t13_app.exe") {
+    $exeBytes = [System.IO.File]::ReadAllBytes((Resolve-Path "build\t13_app.exe"))
+    $magic = [System.Text.Encoding]::ASCII.GetString($exeBytes[($exeBytes.Length - 16)..($exeBytes.Length - 9)])
+    $imgLen = [BitConverter]::ToUInt64($exeBytes, $exeBytes.Length - 8)
+    Assert "单文件 exe 尾标记 PNBEXE01" ($magic -eq "PNBEXE01") "实际 $magic"
+    Assert "单文件 exe 带非空整图" ($imgLen -gt 1000) "整图长度 $imgLen"
+    & ".\build\t13_app.exe" 2>&1 | Out-Null
+    Assert "单文件 exe 独立运行退出码 0" ($LASTEXITCODE -eq 0) "实际 $LASTEXITCODE"
+} else {
+    Assert "单文件 exe 存在" $false "没有产物"
+}
+Run-Case "无 --icon 打包沿用基座图标" @("build", "examples\tutorial\t13_window.pnb", "--exe", "build\t13_plain.exe") 0 @("打包 build\t13_plain.exe") "图标：写入" | Out-Null
+Remove-Item -LiteralPath "build\t13_app.exe","build\t13_plain.exe" -ErrorAction SilentlyContinue
+
 Write-Host "== 反汇编 =="
 $dis = Run-Case "dis m1" @("dis", "examples\m1_file.pnb", "--proj", "..\proj", "--fn", "Main") 0 @("fn Main", "call.proj", "ret") $null
 Assert "dis 含关闭点" ($dis.Contains("close.slot")) "没有 close.slot"

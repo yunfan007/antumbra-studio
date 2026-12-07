@@ -1,0 +1,23 @@
+namespace probe.arc7;
+
+using penumbra.diag as diag;
+
+struct Node {
+    v: int32,
+    deinit {
+        diag.trace(`node deinit v=${self.v}`);
+    }
+}
+
+struct Box {
+    n: Node,
+}
+
+fn take_n(b: Box) -> Node {
+    b.n
+}
+
+fn Main() {
+    let x = take_n(Box { n = Node { v = 8 } });
+    diag.trace(`x.v=${x.v}`);
+}

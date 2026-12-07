@@ -40,7 +40,7 @@ if ($SkipExamples) {
     $tail = Get-Content $exLog -Tail 6
     $tail
     $caseLines = Select-String -Path dev\tests\run_examples.ps1 -Pattern '^\s*Run-Case'
-    "case_total=$($caseLines.Count)  (基线 72)"
+    "case_total=$($caseLines.Count)  (基线 80；含教程第 13 章窗口/单文件用例)"
     $native = Select-String -Path dev\tests\run_examples.ps1 -Pattern 'Assert' |
         Where-Object { $_.Line -match '\.asm|\.abi|\.obj|native|\.rt\.c|\.com\.c|\.h"' }
     "native_asserts=$($native.Count)  (基线 26；口径同 baseline-ledger：针对原生产物的 Assert 行)"

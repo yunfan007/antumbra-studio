@@ -1,0 +1,23 @@
+namespace probe.arc8;
+
+using penumbra.diag as diag;
+
+struct Node {
+    v: int32,
+    deinit {
+        diag.trace(`node deinit v=${self.v}`);
+    }
+}
+
+fn Main() {
+    let xs: List<Node> = List::New();
+    xs.Add(Node { v = 1 });
+    xs.Add(Node { v = 2 });
+    diag.trace(`count=${xs.Count()}`);
+    xs.Set(0, Node { v = 9 });
+    diag.trace(`first=${xs.Get(0).v}`);
+    let d: Dictionary<WStr, Node> = Dictionary::New();
+    d.Put(w"k", Node { v = 3 });
+    d.Put(w"k", Node { v = 4 });
+    diag.trace(w"done");
+}

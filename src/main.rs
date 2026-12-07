@@ -24,6 +24,8 @@ mod diag;
 mod diag_catalog;
 mod form_design;
 mod format;
+mod ico;
+mod icon;
 mod lexer;
 mod library;
 mod lifetime;
@@ -56,6 +58,8 @@ struct Opt {
     wbl: Option<String>,
     bcl: Option<String>,
     exe: Option<String>,
+    /// `--icon app.ico`：写进产物的 PE 资源段（`build --exe` 与 `pack` 共用）。
+    icon: Option<String>,
     project: Option<String>,
     config: Option<String>,
     backend: Option<String>,
@@ -236,6 +240,7 @@ fn parse_args(args: Vec<String>) -> (String, Opt) {
         wbl: None,
         bcl: None,
         exe: None,
+        icon: None,
         project: None,
         config: None,
         backend: None,
@@ -308,6 +313,10 @@ fn parse_args(args: Vec<String>) -> (String, Opt) {
             "--exe" => {
                 i += 1;
                 o.exe = args.get(i).cloned();
+            }
+            "--icon" => {
+                i += 1;
+                o.icon = args.get(i).cloned();
             }
             "--project" => {
                 i += 1;
@@ -784,10 +793,10 @@ fn usage() {
          pnb lib info <x.pnbdll>\n  \
          pnb check <file.pnb...> [--proj <dir>] [--allow-unsafe] [--warn-var] [--stats]\n  \
          pnb check --project <x.pnbproj> [--config Debug] [--stats]（--stats 列出句柄提升明细）\n  \
-         pnb build <file.pnb...> [--proj <dir>] [-o out.pnbx] [--exe app.exe] [--allow-unsafe]\n  \
+         pnb build <file.pnb...> [--proj <dir>] [-o out.pnbx] [--exe app.exe] [--icon app.ico] [--allow-unsafe]\n  \
          pnb build <file.pnb...> --backend native [-o out.asm]\n  \
          pnb build --project <x.pnbproj> [--config Release] [--backend vm|native]\n  \
-         pnb pack  --image build/x.pnbx [-o app.exe]（-o 写 .dll 则产出可 LoadLibrary 的自包含运行库）\n  \
+         pnb pack  --image build/x.pnbx [-o app.exe] [--icon app.ico]（-o 写 .dll 则产出可 LoadLibrary 的自包含运行库）\n  \
          pnb link  <file.pnb...> [--proj <dir>] [--wbl pnb-layer.toml]\n  \
          pnb run   <file.pnb...> [--proj <dir>] [--fn <name>] [--stats]\n  \
          pnb run   --project <x.pnbproj> [--config Debug] [--allow-unsafe] [--stats]\n  \
@@ -903,12 +912,23 @@ fn run_packed_image(bytes: &[u8], func: Option<&str>) {
 
 /// 把整图附加到当前 `pnb` 可执行文件的尾部，产出单文件程序。
 /// 若当前可执行文件自身已经带有旧整图，先截掉旧 overlay 再附加，避免层层套娃。
-fn pack_image(image: &[u8], out: &str) -> Result<usize, String> {
+///
+/// `icon` 必须在附加 overlay **之前**写进资源段：`UpdateResource` 是按 PE 结构
+/// 重写文件的，尾部那段不归它管的字节会被直接丢掉——先上图标再附加，图标与
+/// 字节码才都在；反过来做，程序能启动但找不到自己的整图（退出码 2）。
+fn pack_image(image: &[u8], out: &str, icon: Option<&[u8]>) -> Result<usize, String> {
     let parsed = format::read_pnbx(image).map_err(|e| format!("整图解析失败：{e}"))?;
     let exe = std::env::current_exe().map_err(|e| format!("无法定位当前 pnb：{e}"))?;
     let mut base = std::fs::read(&exe).map_err(|e| format!("无法读取当前 pnb：{e}"))?;
     if let Some((start, _)) = embedded_range(&exe) {
         base.truncate(start as usize);
+    }
+    // 先落盘未附加的基座，让资源更新有一个真实文件可改。
+    std::fs::write(out, &base).map_err(|e| format!("写入 {out} 失败：{e}"))?;
+    if let Some(bytes) = icon {
+        let n = icon::apply(Path::new(out), bytes)?;
+        println!("图标：写入 {out}（{n} 张）");
+        base = std::fs::read(out).map_err(|e| format!("重新读取 {out} 失败：{e}"))?;
     }
     base.extend_from_slice(image);
     base.extend_from_slice(PACK_MAGIC);
@@ -932,8 +952,37 @@ fn pack_image(image: &[u8], out: &str) -> Result<usize, String> {
     Ok(base.len())
 }
 
-/// `pnb pack -o app.dll`：把运行库复制一份、在尾部附加整图，得到一个
-/// 用 `pnb_vm_load_self()` 自查自带中间码的普通 DLL。宿主只 LoadLibrary + GetProcAddress，
+/// 挑出要写进程序的图标字节。
+///
+/// 优先级：显式 `--icon` → 项目目录里的 `<stem>.ico` / `app.ico` → `None`。
+/// 最后一档是“保留基座自带图标”：单文件程序是把 `pnb.exe` 整个复制出来的，
+/// 而 `pnb.exe` 的资源段里已经有语言图标，没必要时每次再重写一遍 100 KB 资源。
+///
+/// 显式给了却读不出来是错误（用户点名要换，不能装作换过）；
+/// 自动发现的读不出来只是提示（程序照常可用，只是长得普通）。
+fn resolve_icon(
+    explicit: Option<&str>,
+    project: Option<&str>,
+    stem: &str,
+) -> Result<Option<Vec<u8>>, String> {
+    if let Some(ico) = explicit {
+        let bytes = std::fs::read(ico).map_err(|e| format!("读取图标 {ico} 失败：{e}"))?;
+        return Ok(Some(bytes));
+    }
+    let dir = project.map(Path::new);
+    let Some(found) = dir.and_then(|d| icon::discover(Some(d), stem)) else {
+        return Ok(None);
+    };
+    match std::fs::read(&found) {
+        Ok(bytes) => Ok(Some(bytes)),
+        Err(e) => {
+            eprintln!("图标 {} 读不出来（{e}），沿用基座图标", found.display());
+            Ok(None)
+        }
+    }
+}
+
+/// `pnb pack -o app.dll`：把运行库复制一份、在尾部附加整图，得到一个/// 用 `pnb_vm_load_self()` 自查自带中间码的普通 DLL。宿主只 LoadLibrary + GetProcAddress，
 /// 不需要知道任何镜像路径，也不需要额外的 .pnbx 文件。
 fn pack_runtime_dll(image: &[u8], out: &str) -> Result<usize, String> {
     let parsed = format::read_pnbx(image).map_err(|e| format!("整图解析失败：{e}"))?;
@@ -1141,10 +1190,24 @@ fn real_main() {
         });
         // `-o app.dll` 产出可直接被原生宿主 LoadLibrary 的自包含运行库；
         // 其余扩展名仍是“自带整图、双击就跑”的 EXE 包装。
-        let result = if out.to_ascii_lowercase().ends_with(".dll") {
+        let is_dll = out.to_ascii_lowercase().ends_with(".dll");
+        let stem = Path::new(&out)
+            .file_stem()
+            .map(|s| s.to_string_lossy().to_string())
+            .unwrap_or_else(|| "app".to_string());
+        let result = if is_dll {
             pack_runtime_dll(&bytes, &out)
         } else {
-            pack_image(&bytes, &out)
+            // `pack` 只拿到整图、没有源码路径，所以自动发现图标时只看 `--proj`
+            // 指定的目录；没指定就保留基座图标，别去猜“整图旁边那个 .ico 是谁的”。
+            let icon_bytes = match resolve_icon(o.icon.as_deref(), o.proj_dir.as_deref(), &stem) {
+                Ok(b) => b,
+                Err(e) => {
+                    eprintln!("{e}");
+                    std::process::exit(2);
+                }
+            };
+            pack_image(&bytes, &out, icon_bytes.as_deref())
         };
         if let Err(e) = result {
             eprintln!("{e}");
@@ -1637,7 +1700,21 @@ fn real_main() {
                 bytes.len()
             );
             if let Some(exe) = o.exe.clone() {
-                if let Err(e) = pack_image(&bytes, &exe) {
+                let stem = o
+                    .files
+                    .first()
+                    .and_then(|f| Path::new(f).file_stem())
+                    .map(|s| s.to_string_lossy().to_string())
+                    .unwrap_or_else(|| "app".to_string());
+                let icon_bytes = match resolve_icon(o.icon.as_deref(), o.proj_dir.as_deref(), &stem)
+                {
+                    Ok(b) => b,
+                    Err(e) => {
+                        eprintln!("{e}");
+                        std::process::exit(1);
+                    }
+                };
+                if let Err(e) = pack_image(&bytes, &exe, icon_bytes.as_deref()) {
                     eprintln!("{e}");
                     std::process::exit(1);
                 }

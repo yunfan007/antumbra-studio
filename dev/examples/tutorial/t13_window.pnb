@@ -1,0 +1,32 @@
+namespace tutorial.t13;
+
+// 第 13 章：一个真正的窗口程序。
+// 全部控件都通过 System.UI 的语义化 API 创建——不出现句柄、不出现消息循环。
+
+using System.UI as ui;
+using penumbra.diag as diag;
+
+void OnGreet(int32 sender, int32 notify) {
+    diag.trace(w"按钮被点了");
+}
+
+Result<(), WinError> Main() {
+    let app: System.UI.App = ui.App::Create(w"我的第一个窗口", 480, 320, ui.Theme::Office());
+
+    let title: System.Windows.Forms.Control = app.AddLabel(w"lblTitle", w"你好，Penumbra", 24, 20, 320, 32);
+    title.SetFontSize(14);
+
+    app.AddLabel(w"lblHint", w"这是一个真的窗口：有标题栏、有按钮、能点。", 24, 58, 400, 20);
+
+    app.AddLabel(w"lblName", w"名字", 24, 96, 56, 22);
+    app.AddTextBox(w"txtName", w"林澈", 88, 94, 240, 26);
+
+    let btn: System.Windows.Forms.Control = app.AddButton(w"btnGreet", w"打个招呼", 88, 136, 120, 30);
+    btn.OnClick(callback(OnGreet));
+
+    app.AddProgressBar(w"bar", 24, 184, 304, 10);
+    app.AddSeparator(w"sep", 24, 208, 432, 1);
+    app.AddLinkLabel(w"lnk", w"System.UI 文档", 24, 222, 160, 22);
+
+    return app.Run();
+}

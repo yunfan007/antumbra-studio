@@ -1,0 +1,28 @@
+namespace probe.arc4;
+
+using penumbra.diag as diag;
+
+struct Node {
+    v: int32,
+    deinit {
+        diag.trace(`node deinit v=${self.v}`);
+    }
+}
+
+struct Holder {
+    n: Node,
+}
+
+fn stash(n: Node) -> Holder {
+    Holder { n = move n }
+}
+
+fn Main() {
+    let a = Node { v = 7 };
+    let h = stash(move a);
+    diag.trace(`h.n.v=${h.n.v}`);
+    let box = Holder { n = Node { v = 1 } };
+    box.n = Node { v = 2 };
+    diag.trace(`box.n.v=${box.n.v}`);
+}
+

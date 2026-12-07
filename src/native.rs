@@ -17,8 +17,8 @@ use windows_sys::Win32::Foundation::{
     LPARAM, LRESULT, RECT, WPARAM, SYSTEMTIME,
 };
 use windows_sys::Win32::Graphics::Gdi::{
-    BeginPaint, CreateFontW, CreateSolidBrush, EndPaint, FillRect, SetBkColor, SetBkMode,
-    SetTextColor, UpdateWindow, HDC, PAINTSTRUCT,
+    BeginPaint, CreateFontW, CreateSolidBrush, EndPaint, FillRect, GetStockObject, SetBkColor,
+    SetBkMode, SetTextColor, UpdateWindow, HDC, PAINTSTRUCT,
 };
 use windows_sys::Win32::Networking::WinHttp::{
     WinHttpCloseHandle, WinHttpConnect, WinHttpOpen, WinHttpOpenRequest, WinHttpReadData,
@@ -71,6 +71,49 @@ thread_local! {
         std::cell::RefCell::new(HashMap::new());
     static PENDING_MESSAGES: std::cell::RefCell<Vec<PendingMessage>> =
         const { std::cell::RefCell::new(Vec::new()) };
+    /// 控件配色与窗口底色。
+    ///
+    /// 为什么放在线程内全局表而不是 `Native` 里：窗口过程是 free function，
+    /// 系统在 VM 的调用栈之外直接调它，只有线程内全局表能让两边看到同一份数据。
+    /// `WM_CTLCOLOR*` / `WM_ERASEBKGND` 的返回值必须**同步**还给系统，
+    /// 走“排队给 VM 再返回”的老路时返回值只会变成 `DispatchMessageW` 的结果，
+    /// 系统看不到——表现就是标签顶着灰底、编辑框用系统灰、窗口底色丢失。
+    static UI_STYLES: std::cell::RefCell<HashMap<isize, UiStyle>> =
+        std::cell::RefCell::new(HashMap::new());
+    static FORM_BG: std::cell::RefCell<HashMap<isize, u32>> =
+        std::cell::RefCell::new(HashMap::new());
+}
+
+fn ui_style_of(hwnd: isize) -> Option<UiStyle> {
+    UI_STYLES.with(|m| m.borrow().get(&hwnd).copied())
+}
+
+fn set_ui_style(hwnd: isize, style: UiStyle) {
+    UI_STYLES.with(|m| {
+        m.borrow_mut().insert(hwnd, style);
+    });
+}
+
+fn drop_ui_style(hwnd: isize) {
+    UI_STYLES.with(|m| {
+        m.borrow_mut().remove(&hwnd);
+    });
+}
+
+fn form_bg_of(hwnd: isize) -> Option<u32> {
+    FORM_BG.with(|m| m.borrow().get(&hwnd).copied())
+}
+
+fn set_form_bg(hwnd: isize, color: u32) {
+    FORM_BG.with(|m| {
+        m.borrow_mut().insert(hwnd, color);
+    });
+}
+
+fn drop_form_bg(hwnd: isize) {
+    FORM_BG.with(|m| {
+        m.borrow_mut().remove(&hwnd);
+    });
 }
 
 /// 一次外部调用带的编组约定：实参、返回类型、参数/返回的字符串编组。
@@ -98,8 +141,6 @@ pub struct Native {
     com_initialized: bool,
     dll_cache: HashMap<String, usize>,
     command_handlers: HashMap<(isize, u32, u32), u32>,
-    ui_styles: HashMap<isize, UiStyle>,
-    form_background: HashMap<isize, u32>,
     uxtheme: Option<usize>,
     dwm: Option<usize>,
     /// 密码学与字节视图的句柄表（AES/HMAC 的流式上下文）。
@@ -171,7 +212,10 @@ fn font_for(size: i32) -> isize {
     let cache = FONTS.get_or_init(|| Mutex::new(HashMap::new()));
     let mut map = cache.lock().unwrap_or_else(|e| e.into_inner());
     *map.entry(size).or_insert_with(|| {
-        let face = wide("Segoe UI");
+        // 中文字形优先：“Segoe UI” 不含汉字，Win32 会回退到宋体，
+        // 于是同一行里英文是几何无衬线、中文是宋体——这正是“上世纪软件”的观感来源。
+        // “Microsoft YaHei UI” 是 Win10/11 的系统 UI 字体，中英文同族同字重。
+        let face = wide("Microsoft YaHei UI");
         unsafe {
             CreateFontW(
                 -(size.max(6) * 4 / 3),
@@ -354,6 +398,12 @@ impl Native {
             _ => unsafe { WinCloseHandle(native as HANDLE) != 0 },
         };
         self.log.push(format!("close {kind}#{native}"));
+        if std::env::var("PNB_WND_TRACE").is_ok() {
+            eprintln!(
+                "close {kind}#{native}\n{}",
+                std::backtrace::Backtrace::force_capture()
+            );
+        }
         ok
     }
 
@@ -709,18 +759,13 @@ impl Native {
                 // 而主题是整窗一套的。背景与透明位保持 ApplyThemeControl 时的值。
                 let hwnd = val_i(args, 0) as isize;
                 let fg = val_u32(args, 1);
-                if let Some(s) = self.ui_styles.get_mut(&hwnd) {
-                    s.foreground = fg;
-                } else {
-                    self.ui_styles.insert(
-                        hwnd,
-                        UiStyle {
-                            foreground: fg,
-                            background: 0xF7F8FA,
-                            transparent: true,
-                        },
-                    );
-                }
+                let mut style = ui_style_of(hwnd).unwrap_or(UiStyle {
+                    foreground: 0x1F2328,
+                    background: 0xF7F8FA,
+                    transparent: true,
+                });
+                style.foreground = fg;
+                set_ui_style(hwnd, style);
                 unsafe {
                     InvalidateRect(hwnd as HWND, ptr::null(), 1);
                 }
@@ -731,19 +776,14 @@ impl Native {
                 // 而主题是整窗一套的。文字色与透明位保持原值。
                 let hwnd = val_i(args, 0) as isize;
                 let bg = val_u32(args, 1);
-                if let Some(s) = self.ui_styles.get_mut(&hwnd) {
-                    s.background = bg;
-                    s.transparent = false;
-                } else {
-                    self.ui_styles.insert(
-                        hwnd,
-                        UiStyle {
-                            foreground: 0x1F2328,
-                            background: bg,
-                            transparent: false,
-                        },
-                    );
-                }
+                let mut style = ui_style_of(hwnd).unwrap_or(UiStyle {
+                    foreground: 0x1F2328,
+                    background: 0xF7F8FA,
+                    transparent: false,
+                });
+                style.background = bg;
+                style.transparent = false;
+                set_ui_style(hwnd, style);
                 unsafe {
                     InvalidateRect(hwnd as HWND, ptr::null(), 1);
                 }
@@ -808,11 +848,13 @@ impl Native {
                 if raw != 0 {
                     // 所有权已交给外部：不能再由 Native 的 Drop 收尾。
                     self.windows.retain(|w| *w != raw);
-                    self.window_handles.remove(&raw);
                     self.hdc_by_window.remove(&raw);
                     self.paint_by_window.remove(&raw);
-                    self.ui_styles.remove(&raw);
-                    self.form_background.remove(&raw);
+                    drop_ui_style(raw);
+                    drop_form_bg(raw);
+                    // 但 hwnd → handle 的映射要留着：消息里的 `hwnd` 字段靠它复用同一个
+                    // heap 值。映射一删，`window_val` 就会为同一个窗口再建一个“拥有关闭权”
+                    // 的 handle，MSG 结构体一回收就把活着的窗口 DestroyWindow 掉。
                 }
                 self.log.push(format!("detach window {raw}"));
                 Outcome::Value(Val::I(raw as i64))
@@ -1435,7 +1477,7 @@ impl Native {
             return;
         }
         let brush = self.brush_for(surface);
-        self.form_background.insert(hwnd, surface);
+        set_form_bg(hwnd, surface);
         unsafe {
             SetClassLongPtrW(hwnd as HWND, GCLP_HBRBACKGROUND, brush);
             InvalidateRect(hwnd as HWND, ptr::null(), 1);
@@ -1475,6 +1517,25 @@ impl Native {
         }
     }
 
+    /// 摘掉视觉样式，让自绘颜色的控件（进度条）真正用上我们给的色值。
+    fn clear_window_theme(&mut self, hwnd: isize) {
+        if self.uxtheme.is_none() {
+            let dll = wide("uxtheme.dll");
+            let h = unsafe { LoadLibraryW(dll.as_ptr()) };
+            if !h.is_null() {
+                let p = unsafe { GetProcAddress(h, c"SetWindowTheme".as_ptr() as *const u8) };
+                self.uxtheme = p.map(|p| p as usize);
+            }
+        }
+        let Some(proc) = self.uxtheme else { return };
+        type SetWindowTheme = unsafe extern "system" fn(HWND, *const u16, *const u16) -> i32;
+        let f: SetWindowTheme = unsafe { std::mem::transmute(proc) };
+        let empty = wide("");
+        unsafe {
+            f(hwnd as HWND, empty.as_ptr(), empty.as_ptr());
+        }
+    }
+
     fn set_window_theme(&mut self, hwnd: isize) {
         if self.uxtheme.is_none() {
             let dll = wide("uxtheme.dll");
@@ -1499,7 +1560,7 @@ impl Native {
         kind: i32,
         surface: u32,
         text: u32,
-        _accent: u32,
+        accent: u32,
         font_size: i32,
     ) {
         if hwnd == 0 {
@@ -1514,7 +1575,7 @@ impl Native {
         } else {
             surface
         };
-        self.ui_styles.insert(
+        set_ui_style(
             hwnd,
             UiStyle {
                 foreground: text,
@@ -1529,6 +1590,25 @@ impl Native {
         }
         if matches!(kind, 0 | 2 | 3 | 4 | 5 | 8 | 9 | 10 | 11 | 12) {
             self.set_window_theme(hwnd);
+        }
+        // 单行 EDIT 的文字默认贴着 1px 边框，加一点左右内边距才不显得“挤在格子里”。
+        // EM_SETMARGINS = 0x00D3，EC_LEFTMARGIN|EC_RIGHTMARGIN = 0x0003。
+        if matches!(kind, 2 | 5) {
+            let pad = 8u32;
+            let margins = (pad & 0xFFFF) | ((pad & 0xFFFF) << 16);
+            unsafe {
+                SendMessageW(hwnd as HWND, 0x00D3, 0x0003, margins as isize);
+            }
+        }
+        // 进度条：视觉样式开着的时候 PBM_SETBARCOLOR 直接被忽略，必须先摘掉主题再上色，
+        // 否则永远是那条 1995 年配色表的亮绿。
+        if kind == 10 {
+            self.clear_window_theme(hwnd);
+            // PBM_SETBARCOLOR = 0x0409，PBM_SETBKCOLOR = 0x2001。
+            unsafe {
+                SendMessageW(hwnd as HWND, 0x2001, 0, 0xE8EDF3isize);
+                SendMessageW(hwnd as HWND, 0x0409, 0, accent as isize);
+            }
         }
     }
 
@@ -1546,7 +1626,7 @@ impl Native {
     }
 
     fn paint_control_color(&mut self, hdc: HDC, hwnd: isize) -> isize {
-        let style = self.ui_styles.get(&hwnd).copied().unwrap_or(UiStyle {
+        let style = ui_style_of(hwnd).unwrap_or(UiStyle {
             foreground: 0x1F2328,
             background: 0xF7F8FA,
             transparent: false,
@@ -1556,15 +1636,18 @@ impl Native {
             SetTextColor(hdc, style.foreground);
             SetBkColor(hdc, style.background);
         }
+        if style.transparent {
+            // 透明控件必须回 HOLLOW_BRUSH。回一个实色画刷时，控件会老老实实把那块
+            // 颜色刷出来——界面上每行文字都顶着一块灰方块，正是“上世纪的灰盒子”。
+            // GDI 的 HOLLOW_BRUSH 序号是 5（与 WHITE_BRUSH=0 同一套 stock object）。
+            return unsafe { GetStockObject(5) } as isize;
+        }
         self.brush_for(style.background)
     }
 
     fn erase_background(&mut self, hwnd: isize, hdc: HDC) {
-        let color = self
-            .form_background
-            .get(&hwnd)
-            .copied()
-            .or_else(|| self.ui_styles.get(&hwnd).map(|s| s.background))
+        let color = form_bg_of(hwnd)
+            .or_else(|| ui_style_of(hwnd).map(|s| s.background))
             .unwrap_or(0xF7F8FA);
         let brush = self.brush_for(color);
         let mut rect = RECT {
@@ -1810,8 +1893,11 @@ impl Native {
         }
         let id = self.new_handle(heap, "Window", "user32", hwnd as isize);
         if let Val::O(id) = id {
-            if let Some(HeapObj::Handle { native, .. }) = heap.get_mut(id) {
+            if let Some(HeapObj::Handle { native, closed, .. }) = heap.get_mut(id) {
                 *native = hwnd as isize as i64;
+                // 这是“某个已存在窗口的引用”（消息里的 hwnd、GetParent 之类），不是创建者。
+                // VM 回收这个值时不能 DestroyWindow——否则第一条消息一处理完，窗口就没了。
+                *closed = true;
             }
         }
         id
@@ -2740,6 +2826,48 @@ unsafe extern "system" fn penumbra_wndproc(
     lp: LPARAM,
 ) -> LRESULT {
     let func = WND_CALLBACKS.with(|m| m.borrow().get(&(hwnd_key(hwnd))).copied());
+
+    if std::env::var("PNB_WND_TRACE").is_ok() {
+        eprintln!(
+            "wndproc msg=0x{msg:04X} hwnd={} callback={}",
+            hwnd as isize,
+            func.is_some()
+        );
+    }
+
+    // 绘制类查询必须在这里同步回答：它们的返回值就是系统要的画刷/是否已擦除，
+    // 走“排队给 VM”的路只会把返回值交给 `DispatchMessageW` 的调用者，系统永远看不到。
+    // 这两类消息没有业务语义（不需要跑用户代码），放在窗口过程里处理既正确也更快。
+    match msg {
+        // WM_ERASEBKGND：用窗口自己的底色填充，返回 1 表示“已擦除”。
+        0x0014 => {
+            if let Some(color) = form_bg_of(hwnd_key(hwnd)) {
+                let brush = brush_for_color(color);
+                let mut rect: RECT = std::mem::zeroed();
+                GetClientRect(hwnd, &mut rect);
+                FillRect(wp as HDC, &rect, brush as *mut c_void);
+                return 1;
+            }
+        }
+        // WM_CTLCOLORSTATIC / EDIT / LISTBOX / BTN(0135)：给子控件配文字色与背景 brush。
+        0x0138 | 0x0133 | 0x0134 | 0x0135 => {
+            let child = lp as isize;
+            if let Some(style) = ui_style_of(child) {
+                let hdc = wp as HDC;
+                SetBkMode(hdc, if style.transparent { 1 } else { 2 });
+                SetTextColor(hdc, style.foreground);
+                SetBkColor(hdc, style.background);
+                if style.transparent {
+                    // 透明控件必须回 HOLLOW_BRUSH。回实色画刷时，控件会老老实实把那块
+                    // 颜色刷出来——界面上每行文字顶着一块灰方块，正是“上世纪的灰盒子”。
+                    // GDI 的 HOLLOW_BRUSH 序号是 5（与 WHITE_BRUSH=0 同一套 stock object）。
+                    return GetStockObject(5) as LRESULT;
+                }
+                return brush_for_color(style.background) as LRESULT;
+            }
+        }
+        _ => {}
+    }
 
     if let Some(func) = func {
         PENDING_MESSAGES.with(|q| {

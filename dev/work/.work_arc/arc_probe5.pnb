@@ -1,0 +1,25 @@
+namespace probe.arc5;
+
+using penumbra.diag as diag;
+
+struct Node {
+    v: int32,
+    deinit {
+        diag.trace(`node deinit v=${self.v}`);
+    }
+}
+
+fn make() -> Node {
+    let a = Node { v = 7 };
+    let b = move a;
+    b
+}
+
+fn Main() {
+    let x = make();
+    diag.trace(`x.v=${x.v}`);
+    let y = move x;
+    diag.trace(`y.v=${y.v}`);
+    let z = Node { v = 3 };
+    diag.trace(`z.v=${z.v}`);
+}

@@ -322,6 +322,9 @@ struct Control {    id: int32;
     /// 单控件的文字色 / 填充色；-1 表示没设过（跟随主题）。
     foreground: int32;
     background: int32;
+    /// 进度条的百分比。Build 之前 SetProgress 只记在这里，控件创建时再补发；
+    /// 否则 `AddProgressBar` 之后立刻赋值的那一行会被静默丢掉。
+    progress: int32;
 }
 
 [safe]
@@ -472,6 +475,7 @@ impl Control {
     void SetProgress(Control self, int32 percent) {
         if (percent < 0) { percent = 0; }
         if (percent > 100) { percent = 100; }
+        self.progress = percent;
         if (self.hwnd != 0) {
             SendMessageRaw(self.hwnd, PBM_SETPOS, percent as uintptr, 0 as intptr);
         }
@@ -670,7 +674,8 @@ impl Form {
             radio_group = 0,
             font_size = 0,
             foreground = 0 - 1,
-            background = 0 - 1
+            background = 0 - 1,
+            progress = 0
         };
         self.controls.Add(c);
         c
@@ -1129,6 +1134,9 @@ void ApplyControl(Control c, int32 surface, int32 text, int32 accent, int32 font
     }
     if (c.kind == KIND_TEXTBOX || c.kind == KIND_MULTILINE) {
         SendMessageRaw(c.hwnd, EM_SETEVENTMASK, 0 as uintptr, ENM_CHANGE as intptr);
+    }
+    if (c.kind == KIND_PROGRESS && c.progress > 0) {
+        SendMessageRaw(c.hwnd, PBM_SETPOS, c.progress as uintptr, 0 as intptr);
     }
     if (c.kind == KIND_LISTBOX || c.kind == KIND_NAVIGATION || c.kind == KIND_COMBOBOX) {
         let j: int32 = 0;

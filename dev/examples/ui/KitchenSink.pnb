@@ -1,0 +1,56 @@
+namespace app.kitchensink;
+
+// 视觉基准程序：把 System.UI 的常用控件摆在一屏里。
+// 用途只有一个——改主题/绘制之后，一眼看出“是不是还像上个世纪的灰盒子”。
+
+using System.UI as ui;
+using penumbra.diag as diag;
+
+void OnOk(int32 sender, int32 notify) {
+    diag.trace(w"ok clicked");
+}
+
+Result<(), WinError> Main() {
+    // 720x600 是窗口尺寸（含标题栏），客户区约 720x560——控件都落在这个范围内。
+    let app: System.UI.App = ui.App::Create(w"账号设置", 720, 600, ui.Theme::Office());
+
+    let title: System.Windows.Forms.Control = app.AddLabel(w"lblTitle", w"账号设置", 28, 20, 320, 34);
+    // 标题比正文大一档：字号的层级差是“现代界面”和“所有字一样大”的分界线。
+    title.SetFontSize(15);
+    app.AddLabel(w"lblSub", w"修改后立即生效，不需要重新登录。", 28, 56, 400, 20);
+
+    app.AddLabel(w"lblName", w"姓名", 28, 96, 60, 22);
+    app.AddTextBox(w"txtName", w"林澈", 96, 94, 260, 26);
+
+    app.AddLabel(w"lblMail", w"邮箱", 28, 134, 60, 22);
+    app.AddTextBox(w"txtMail", w"lin.che@example.com", 96, 132, 260, 26);
+
+    app.AddLabel(w"lblPass", w"密码", 28, 172, 60, 22);
+    app.AddPasswordBox(w"txtPass", w"secret", 96, 170, 260, 26);
+
+    app.AddCheckBox(w"chkRemember", w"记住我", 96, 210, 140, 24);
+    app.AddRadioButton(w"rbLight", w"浅色", 96, 242, 80, 24);
+    app.AddRadioButton(w"rbDark", w"深色", 184, 242, 80, 24);
+
+    app.AddGroupBox(w"grpAdv", w"高级", 384, 94, 300, 180);
+    let cmb: System.Windows.Forms.Control = app.AddComboBox(w"cmbTheme", 404, 124, 260, 26);
+    cmb.AddItem(w"跟随系统");
+    cmb.AddItem(w"Office");
+    cmb.AddItem(w"Slate");
+    let lst: System.Windows.Forms.Control = app.AddListBox(w"lstRecent", 404, 162, 260, 96);
+    lst.AddItem(w"上次登录：2026-12-06 21:40");
+    lst.AddItem(w"上次登录：2026-12-04 09:12");
+    lst.AddItem(w"上次登录：2026-11-29 18:03");
+
+    app.AddLabel(w"lblUsage", w"配额使用", 28, 292, 120, 22);
+    let bar: System.Windows.Forms.Control = app.AddProgressBar(w"bar", 96, 296, 232, 10);
+    bar.SetProgress(64);
+    app.AddSeparator(w"sep", 28, 326, 656, 1);
+    app.AddLinkLabel(w"lnkHelp", w"查看帮助", 28, 340, 120, 22);
+
+    let ok: System.Windows.Forms.Control = app.AddButton(w"btnOk", w"确定", 512, 508, 84, 30);
+    ok.OnClick(callback(OnOk));
+    app.AddButton(w"btnCancel", w"取消", 608, 508, 76, 30);
+
+    return app.Run();
+}

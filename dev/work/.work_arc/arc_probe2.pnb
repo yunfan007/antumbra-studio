@@ -1,0 +1,23 @@
+namespace probe.arc2;
+
+using penumbra.diag as diag;
+
+struct Node {
+    v: int32,
+    deinit {
+        diag.trace(w"drop Node");
+    }
+}
+
+fn make() -> Node {
+    let a = Node { v = 7 };
+    let b = a;
+    b
+}
+
+fn Main() {
+    let x = make();
+    diag.trace(`x.v=${x.v}`);
+    let y = x;
+    diag.trace(`y.v=${y.v}`);
+}

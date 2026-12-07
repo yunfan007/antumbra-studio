@@ -40,3 +40,14 @@ krait/dev/proj/out/
 # 安装器自身的构建产物
 /installer/target/
 
+
+# 探针与压测的编译产物（源码入库，产物不入库）
+dev/tests/*.exe
+dev/tests/*.dll
+dev/tests/*.lib
+dev/tests/*.exp
+dev/stress/*.pnbx
+dev/stress/*.pnbo
+krait/dev/cbyte/*.obj
+/krait/*.dll
+.krait-index.json
