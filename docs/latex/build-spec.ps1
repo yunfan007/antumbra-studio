@@ -144,6 +144,24 @@ while ($final.Count -gt 0) {
     $h = $final[0]
     if ($h.Trim() -eq '' -or $h -match '^说明：' -or $h -match '\\textbf\{目') { $final.RemoveAt(0) } else { break }
 }
+Write-Host '== 3.9/5 中文直引号转中文弯引号（否则 pandoc 会排成两个右引号）'
+$f5 = New-Object System.Collections.Generic.List[string]
+$inF5 = $false
+foreach ($ln in $final) {
+    if ($ln -match '^```') { $inF5 = -not $inF5; $f5.Add($ln); continue }
+    if ($inF5) { $f5.Add($ln); continue }
+    if ($ln -notmatch '[\u4e00-\u9fa5]' -or $ln -notmatch '"' -or $ln -match '`') { $f5.Add($ln); continue }
+    $chars = $ln.ToCharArray()
+    $open = $true
+    for ($k = 0; $k -lt $chars.Length; $k++) {
+        if ($chars[$k] -eq '"') {
+            if ($open) { $chars[$k] = [char]0x201C } else { $chars[$k] = [char]0x201D }
+            $open = -not $open
+        }
+    }
+    $f5.Add((-join $chars))
+}
+$final = $f5
 $text = ($final -join "`r`n")
 $text = $text -replace '\*\*目\s*录\*\*', ''
 $text = [regex]::Replace($text, '(\r?\n[ \t]*){3,}', "`r`n`r`n")
