@@ -1,5 +1,12 @@
 # Antumbra Studio · 半影套件
 
+<p>
+<img alt="release" src="https://img.shields.io/badge/release-v1.0.0-blue">
+<img alt="platform" src="https://img.shields.io/badge/platform-Windows%20x64-0078D4">
+<img alt="rust" src="https://img.shields.io/badge/rust-1.98%2B-orange">
+<img alt="license" src="https://img.shields.io/badge/license-MIT-green">
+</p>
+
 **一个用 Rust 从零写的 Windows 原生开发套件：一个 IDE，两门语言，两个自研字节码运行时。**
 
 没有 .NET，没有 LLVM，没有 Electron，没有 VSCode 插件宿主。编辑器、编译器、字节码 VM、窗体设计器、调试器、安装器全部在这个仓库里。
