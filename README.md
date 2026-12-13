@@ -161,7 +161,7 @@ Krait 与 Penumbra 共享同一套"先证后跑"的价值观：类型检查在�
 
 ## 手册
 
-`docs/` 下是完整手册的 LaTeX 源码，覆盖安装部署、语言参考、Krait、IDE、架构与打包。编译版 PDF 随每次 Release 发布。
+`docs/` 下是完整手册的 LaTeX 源码：13 章、26 页，从安装部署到 Penumbra 语言与跨语言边界、Krait、IDE、Facula、内部架构、构建打包、体积与已知限制。编译版 PDF 随每次 Release 发布。
 
 ```powershell
 cd docs
