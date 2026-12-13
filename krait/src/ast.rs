@@ -301,6 +301,9 @@ pub enum ExprKind {
     List(Vec<Expr>),
     Dict(Vec<(Expr, Expr)>),
     Await(Box<Expr>),
+    /// 线性移交：`move x` 之后 `x` 不能再被读。运行时是零成本——
+    /// 值本来就是 ARC 句柄或对象引用，移交只是让编译期停止承认旧名字。
+    Move(Box<Expr>),
     Cast(Box<Expr>, Type, bool),
     /// 11.2：`sizeof(T)` 编译期常量，给跨边界的结构体写尺寸断言用
     SizeOf(Type),

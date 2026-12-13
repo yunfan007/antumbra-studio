@@ -2244,6 +2244,16 @@ impl<'a> Parser<'a> {
                 col,
             };
         }
+        // `move x`：语义在 sema（移交后旧名字作废），语法上只是前缀。
+        if self.at_kw("move") {
+            self.bump();
+            let e = self.parse_unary();
+            return Expr {
+                kind: ExprKind::Move(Box::new(e)),
+                line,
+                col,
+            };
+        }
         self.parse_postfix()
     }
 

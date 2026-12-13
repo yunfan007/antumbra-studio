@@ -2589,6 +2589,10 @@ impl Gen {
                 self.expr(x, None);
                 self.cur.code.push(Instr::Await);
             }
+            // `move x` 运行期什么都不做：Krait 的值已经是 ARC 句柄/对象引用，
+            // 移交只是让 sema 停止承认旧名字。这里照样求值一次，
+            // 保证 `move f()` 这种（sema 会拒）也不会静默丢副作用。
+            ExprKind::Move(x) => self.expr(x, None),
             // 11.2：sizeof(T) 在编译期算死，直接落成整数常量
             ExprKind::SizeOf(ty) => {
                 match self.layout_of(ty, 0) {

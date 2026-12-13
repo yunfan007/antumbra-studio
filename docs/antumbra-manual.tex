@@ -583,6 +583,19 @@ try {
 
 \code{try} 作为函数体最后一条语句时，正常出口也必须落在本函数末尾收尾——这条在回归用例里专门有一个哨兵函数盯着。
 
+\subsection*{线性移交：\code{move}}
+
+\code{move} 是前缀，作用在变量名或字段上。移交之后旧名字在静态层面作废，
+再读报 \code{K-L301}，同一份值二次移交也报 \code{K-L301}；操作数不是名字报 \code{K-L302}。
+运行期零成本：Krait 的值本来就是 ARC 句柄，移交只是让检查器不再承认旧名字。
+
+\begin{lstlisting}
+Box a = new Box(0);
+a.v = 5;
+Box b = move a;      // 从这里起 a 不可再用
+print(b.v);          // 5
+\end{lstlisting}
+
 \section{异步与线程池}
 
 \begin{lstlisting}

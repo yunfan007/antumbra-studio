@@ -268,6 +268,9 @@ pub struct Sem<'a> {
     /// 这份源码是 Ecdysis 迁移产物（首行带标记）：动态槽按 B 级放行。
     ecdysis: bool,
     scopes: Vec<HashMap<String, Ty>>,
+    /// 已经 `move` 走的局部变量（35 号条目 / `K-L301`）。只在函数体内有效：
+    /// 移交是"这个名字从此不再指向那块值"，跨函数边界没有意义。
+    moved: std::collections::HashSet<String>,
     narrow: Vec<HashMap<String, Ty>>,
     /// 声明的原始类型：流敏感收窄（4.3）之前的可空位，赋 null 时要看它
     declared: Vec<HashMap<String, Ty>>,
@@ -324,6 +327,7 @@ impl<'a> Sem<'a> {
             world: World::new(),
             diags: Vec::new(),
             scopes: vec![HashMap::new()],
+            moved: std::collections::HashSet::new(),
             narrow: vec![HashMap::new()],
             declared: vec![HashMap::new()],
             cur_ret: Ty::Void,
@@ -1216,6 +1220,8 @@ impl<'a> Sem<'a> {
             }
         };
         self.cur_ret = ret;
+        // 每个函数体是新的"移交账本"：`move` 的记账不跨函数。
+        self.moved.clear();
         let _ = is_static_kind;
         self.push_scope();
         // 参数进作用域
@@ -1323,6 +1329,8 @@ impl<'a> Sem<'a> {
         None
     }
     fn define(&mut self, n: &str, t: Ty) {
+        // 重新声明等于"这个名字又指向新值了"，之前 move 走的记录作废。
+        self.moved.remove(n);
         self.scopes
             .last_mut()
             .unwrap()
@@ -2056,6 +2064,17 @@ impl<'a> Sem<'a> {
                 None => (Ty::Nullable(Box::new(Ty::Unknown)), None),
             },
             ExprKind::Ident(n) => {
+                // 35 号条目：`move` 走的名字不能再读。运行期没有额外动作——
+                // 值还是那块值，只是这个名字在静态层面不再被承认。
+                if self.moved.contains(n.as_str()) {
+                    self.err(
+                        e.line,
+                        e.col,
+                        "K-L301",
+                        format!("`{n}` 已经 move 走了，这里读的是移交后的空壳：改成用接收方，或提前 Clone 一份"),
+                    );
+                    return (Ty::Error, None);
+                }
                 // 5.5：`&name` 表示按引用捕获/读取外层变量
                 if let Some(r) = n.strip_prefix('&') {
                     if let Some(t) = self.lookup(r) {
@@ -2486,6 +2505,38 @@ impl<'a> Sem<'a> {
                             format!("await 作用于 {}，它不是 Task", other.name()),
                         );
                         (Ty::Error, None)
+                    }
+                }
+            }
+            // 35 号条目：`move x`。运行时零成本（值本来就是指针/句柄），
+            // 全部意义在编译期——移交之后旧名字作废，再读报 K-L301。
+            ExprKind::Move(inner) => {
+                let t = self.check_expr(inner, None);
+                match &inner.kind {
+                    ExprKind::Ident(n) => {
+                        if !self.moved.insert(n.clone()) {
+                            self.err(
+                                e.line,
+                                e.col,
+                                "K-L301",
+                                format!("`{n}` 已经移出过一次，同一份值不能移交两回"),
+                            );
+                        }
+                        (t, None)
+                    }
+                    ExprKind::Field(_, _) => {
+                        // `move obj.field` 允许，但不记账：字段不是独立的名字，
+                        // 记了也没有地方复用这个判据。真正的归属检查在 Penumbra 侧。
+                        (t, None)
+                    }
+                    _ => {
+                        self.err(
+                            e.line,
+                            e.col,
+                            "K-L301",
+                            "move 只接受变量名或字段（`move x` / `move a.b`）",
+                        );
+                        (t, None)
                     }
                 }
             }

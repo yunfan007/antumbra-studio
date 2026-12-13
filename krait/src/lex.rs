@@ -75,6 +75,8 @@ const KEYWORDS: &[&str] = &[
     "type",
     "extern",
     "delegate",
+    // 线性移交：`move x` 之后 x 不再可用（检查在 sema，运行期零成本）
+    "move",
     "pub",
     // 类型
     "int",
@@ -1135,3 +1137,56 @@ pub fn lex(file: &str, src: &str) -> LexOut {
     Lexer::new(file, src).run()
 }
 
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn kinds(src: &str) -> Vec<Tok> {
+        lex("t.krt", src).toks.into_iter().map(|t| t.kind).collect()
+    }
+
+    #[test]
+    fn 行尾运算符算续行() {
+        let k = kinds("int x = 1 +\n2;\n");
+        let newlines = k.iter().filter(|t| **t == Tok::Newline).count();
+        assert_eq!(newlines, 1, "第一行不该结束语句");
+    }
+
+    #[test]
+    fn 分号结尾不算续行() {
+        let k = kinds("f();\ng();\n");
+        let newlines = k.iter().filter(|t| **t == Tok::Newline).count();
+        assert_eq!(newlines, 2);
+    }
+
+    #[test]
+    fn 缩进块归一化成花括号() {
+        let out = lex("t.krt", "def f() returns int:\n    return 1;\n");
+        assert!(out.indent_mode);
+        let opens = out.toks.iter().filter(|t| t.kind.is_op("{")).count();
+        let closes = out.toks.iter().filter(|t| t.kind.is_op("}")).count();
+        assert_eq!(opens, 1);
+        assert_eq!(closes, 1);
+    }
+
+    #[test]
+    fn 两种块混用报码() {
+        let out = lex(
+            "t.krt",
+            "def f() returns int:\n    return 1;\ndef g() returns int {\n    return 2;\n}\n",
+        );
+        assert!(out.diags.iter().any(|d| d.code == "K-S001"));
+    }
+
+    #[test]
+    fn 字符串前缀与插值() {
+        let k = kinds("str s = $\"a{b}\";\n");
+        assert!(k.iter().any(|t| matches!(t, Tok::Str { interp: true, .. })));
+    }
+
+    #[test]
+    fn 宽度缩写报码() {
+        let out = lex("t.krt", "i32 n = 0;\n");
+        assert!(out.diags.iter().any(|d| d.code == "K-S011"));
+    }
+}
