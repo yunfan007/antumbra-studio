@@ -1,0 +1,96 @@
+// Penumbra 运行时字节视图层：让 `.pnb` 能自己解析二进制文件头。
+//
+// 全部按小端解释，长度不进入类型；越界读返回 0、越界写被丢弃，
+// 因此调用方仍需自己校验长度，但不会因为一行写错就把进程写崩。
+
+abi "penumbra.bytes" sdk "1.0" {
+
+  raw fn ByteAt(data: ptr<BytesMut>, index: uint) -> uint32 cc(stdcall) import "ByteAt";
+
+  map fn ByteAt(data: ptr<BytesMut>, index: uint) -> uint32
+      = raw { }
+      contract "CT-BYTES-0001";
+
+  raw fn SetByte(data: ptr<BytesMut>, index: uint, value: uint32) -> void cc(stdcall) import "SetByte";
+
+  map fn SetByte(data: ptr<BytesMut>, index: uint, value: uint32) -> unit
+      = raw { }
+      contract "CT-BYTES-0002";
+
+  raw fn GetU16(data: ptr<BytesMut>, offset: uint) -> uint32 cc(stdcall) import "GetU16";
+
+  map fn GetU16(data: ptr<BytesMut>, offset: uint) -> uint16
+      = raw { }
+      contract "CT-BYTES-0003";
+
+  raw fn GetU32(data: ptr<BytesMut>, offset: uint) -> uint32 cc(stdcall) import "GetU32";
+
+  map fn GetU32(data: ptr<BytesMut>, offset: uint) -> uint32
+      = raw { }
+      contract "CT-BYTES-0004";
+
+  raw fn GetU64(data: ptr<BytesMut>, offset: uint) -> uint cc(stdcall) import "GetU64";
+
+  map fn GetU64(data: ptr<BytesMut>, offset: uint) -> uint
+      = raw { }
+      contract "CT-BYTES-0005";
+
+  raw fn PutU16(data: ptr<BytesMut>, offset: uint, value: uint32) -> void cc(stdcall) import "PutU16";
+
+  map fn PutU16(data: ptr<BytesMut>, offset: uint, value: uint16) -> unit
+      = raw { }
+      contract "CT-BYTES-0006";
+
+  raw fn PutU32(data: ptr<BytesMut>, offset: uint, value: uint32) -> void cc(stdcall) import "PutU32";
+
+  map fn PutU32(data: ptr<BytesMut>, offset: uint, value: uint32) -> unit
+      = raw { }
+      contract "CT-BYTES-0007";
+
+  raw fn PutU64(data: ptr<BytesMut>, offset: uint, value: uint) -> void cc(stdcall) import "PutU64";
+
+  map fn PutU64(data: ptr<BytesMut>, offset: uint, value: uint) -> unit
+      = raw { }
+      contract "CT-BYTES-0008";
+
+  raw fn Slice(data: ptr<BytesMut>, offset: uint, length: uint) -> uintptr cc(stdcall) import "Slice";
+
+  map fn Slice(data: ptr<BytesMut>, offset: uint, length: uint) -> BytesMut
+      = raw { }
+      contract "CT-BYTES-0009";
+
+  raw fn Concat(a: ptr<BytesMut>, b: ptr<BytesMut>) -> uintptr cc(stdcall) import "Concat";
+
+  map fn Concat(a: ptr<BytesMut>, b: ptr<BytesMut>) -> BytesMut
+      = raw { }
+      contract "CT-BYTES-0010";
+
+  raw fn WriteInto(dest: ptr<BytesMut>, source: ptr<BytesMut>, offset: uint) -> void cc(stdcall) import "WriteInto";
+
+  map fn WriteInto(dest: ptr<BytesMut>, source: ptr<BytesMut>, offset: uint) -> unit
+      = raw { }
+      contract "CT-BYTES-0011";
+
+  raw fn Equal(a: ptr<BytesMut>, b: ptr<BytesMut>) -> uint32 cc(stdcall) import "Equal";
+
+  map fn Equal(a: ptr<BytesMut>, b: ptr<BytesMut>) -> bool
+      = raw { }
+      contract "CT-BYTES-0012";
+
+  raw fn Fill(data: ptr<BytesMut>, value: uint32) -> void cc(stdcall) import "Fill";
+
+  map fn Fill(data: ptr<BytesMut>, value: uint32) -> unit
+      = raw { }
+      contract "CT-BYTES-0013";
+
+  raw fn Zeroed(length: uint) -> uintptr cc(stdcall) import "Zeroed";
+
+  map fn Zeroed(length: uint) -> BytesMut
+      = raw { }
+      contract "CT-BYTES-0014";
+  raw fn Hex(data: ptr<BytesMut>) -> uintptr cc(stdcall) import "Hex";
+
+  map fn Hex(data: ptr<BytesMut>) -> WStr
+      = raw { }
+      contract "CT-BYTES-0015";
+}

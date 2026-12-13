@@ -1,0 +1,4 @@
+# 与仓库根 crate 共用 target 目录：eframe / rfd 的编译产物直接复用，
+# 不用为了一个独立 crate 把整棵依赖树重编一遍。
+[build]
+target-dir = "../../target"

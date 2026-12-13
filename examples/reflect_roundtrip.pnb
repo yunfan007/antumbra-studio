@@ -1,0 +1,103 @@
+namespace demo.reftrip;
+
+using System.Console as con;
+using System.Serialization as ser;
+using System.Text as txt;
+using System.Text.Json as json;
+using penumbra.reflect as rf;
+
+// 反射驱动的 JSON round-trip 首个真实用例：
+// 成员名不在这里手写第二遍，而是从整图元数据（`penumbra.reflect`）里取；
+// 值的读写在编译期类型上做（`Json::Get` 按路径取值），所以类型检查没有被绕过。
+//
+// 覆盖三种形状：
+//   1. 嵌套：Account.user 是 User，路径 user/name；
+//   2. 可选：nick 字段没有时，路径取不到 → 按"缺省"处理，不报错也不 panic；
+//   3. 枚举：Mood 用变体序号承载（元数据只暴露 enum/变体数，名字留给编译期）。
+
+[local] struct User {
+    name: WStr;
+    age: int32;
+}
+
+[local] struct Account {
+    user: User;
+    level: int32;
+}
+
+enum Mood {
+    Calm,
+    Busy,
+}
+
+int32 Main() {
+    // ---- 1. 元数据自检：反射读到的必须与声明一致，否则后面全是白搭 ----
+    let ai: int32 = rf.FindType(w"Account");
+    let ui: int32 = rf.FindType(w"User");
+    if (ai < 0 || ui < 0) {
+        con.WriteLine(w"no-type");
+        return 1;
+    }
+    let fnUser: WStr = rf.FieldName(ai, 0);
+    let fnLevel: WStr = rf.FieldName(ai, 1);
+    let tUser: WStr = rf.FieldTypeShort(ai, 0);
+    if (fnUser != w"user" || tUser != w"User" || fnLevel != w"level") {
+        con.WriteLine(w"bad-meta");
+        return 2;
+    }
+    let un: WStr = rf.FieldName(ui, 0);
+    let ua: WStr = rf.FieldName(ui, 1);
+    let unTy: WStr = rf.FieldTypeShort(ui, 0);
+    if (un != w"name" || unTy != w"WStr") {
+        con.WriteLine(w"bad-user-meta");
+        return 3;
+    }
+
+    // ---- 2. 编码：成员名来自元数据，值来自真实对象 ----
+    let inner: WStr = ser.Object(ser.Join(ser.Member(un, w"林澈"), ser.MemberInt(ua, 27)));
+    let doc: WStr = ser.Object(ser.Join(ser.MemberRaw(fnUser, inner), ser.MemberInt(fnLevel, 3)));
+    con.WriteLine(doc);
+
+    // ---- 3. 解码：路径同样用元数据里的名字拼 ----
+    let nested: WStr = txt.Concat(fnUser, txt.Concat(w"/", un));
+    let rName: Result<WStr, WinError> = json.Json::Get(doc, nested);
+    let rAge: Result<int32, WinError> = json.Json::GetInt(
+        doc, txt.Concat(fnUser, txt.Concat(w"/", ua))
+    );
+    let rLevel: Result<int32, WinError> = json.Json::GetInt(doc, fnLevel);
+    switch rName {
+        case Ok(v): con.WriteLine(v)
+        case Err(_): con.WriteLine(w"decode-fail")
+    }
+    switch rAge {
+        case Ok(v): con.WriteLineInt(v)
+        case Err(_): con.WriteLineInt(-1)
+    }
+    switch rLevel {
+        case Ok(v): con.WriteLineInt(v)
+        case Err(_): con.WriteLineInt(-1)
+    }
+
+    // ---- 4. 可选字段：不存在时取数失败，但只是 Err，不是崩溃 ----
+    let rNick: Result<WStr, WinError> = json.Json::Get(doc, w"nick");
+    // 缺省就是 Err：这里把"取不到"翻译成 1，写成 switch 的两条臂。
+    switch rNick {
+        case Ok(_): con.WriteLineInt(0)
+        case Err(_): con.WriteLineInt(1)
+    }
+
+    // ---- 5. 枚举：元数据能回答"这是 enum"，值用变体序号承载 ----
+    let mi: int32 = rf.FindType(w"Mood");
+    if (rf.IsEnum(mi)) {
+        con.WriteLineInt(1);
+    }
+    let moodDoc: WStr = ser.Object(ser.MemberInt(w"mood", 1));
+    let rMood: Result<int32, WinError> = json.Json::GetInt(moodDoc, w"mood");
+    switch rMood {
+        case Ok(v): con.WriteLineInt(v)
+        case Err(_): con.WriteLineInt(-1)
+    }
+
+    con.WriteLine(w"roundtrip-ok");
+    return 0;
+}

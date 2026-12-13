@@ -1,0 +1,22 @@
+// `Ptr<T>` 只在 `Unsafe { … }` 内合法：出块再用就是 PN-P401。
+//
+// 与 `Handle<T>` 的分工：
+//   * `Handle<T>` 是"一个系统资源的所有权"，自动关闭，安全区可用；
+//   * `Ptr<T>` 是"一块内存的地址"，手动读写，只在 Unsafe 里出现。
+// VM 后端把 `Ptr<T>` 实现成一格受管单元格，所以这里不会有真实地址泄露；
+// 原生后端才是真地址（见文档 low-level）。
+namespace demo.ptr_basic;
+
+using System.Console as con;
+
+int32 Main() {
+    Unsafe {
+        let p: Ptr<int32, mut> = Ptr.of(7);
+        con.WriteLineInt(p.read());
+        p.write(9);
+        con.WriteLineInt(p.read());
+        con.WriteLineBool(p.is_null());
+    }
+    con.WriteLine(w"ptr-ok");
+    return 0;
+}

@@ -1,0 +1,67 @@
+// Penumbra 运行时文本层：给 BCL 提供 UTF-8 / UTF-16 / 整数转换，不暴露 Win32。
+abi "penumbra.text" sdk "1.0" {
+
+  raw fn IntToWStr(v: int) -> uintptr cc(stdcall) import "IntToWStr";
+
+  map fn IntToWStr(v: int) -> WStr
+      = raw { }
+      contract "CT-TEXT-0001";
+
+  raw fn UIntToWStr(v: uint) -> uintptr cc(stdcall) import "UIntToWStr";
+
+  map fn UIntToWStr(v: uint) -> WStr
+      = raw { }
+      contract "CT-TEXT-0010";
+
+  raw fn DecodeUtf8(data: ptr<BytesMut>, n: uint32) -> uintptr cc(stdcall) import "DecodeUtf8";
+
+  map fn DecodeUtf8(data: ptr<BytesMut>, n: uint32) -> WStr
+      = raw { }
+      contract "CT-TEXT-0002";
+
+  raw fn EncodeUtf8(s: ptr<WStr>) -> uintptr cc(stdcall) import "EncodeUtf8";
+
+  map fn EncodeUtf8(s: ptr<WStr>) -> BytesMut
+      = raw { }
+      contract "CT-TEXT-0003";
+
+  raw fn WStrToString(s: ptr<WStr>) -> uintptr cc(stdcall) import "WStrToString";
+
+  map fn WStrToString(s: ptr<WStr>) -> String
+      = raw { }
+      contract "CT-TEXT-0004";
+
+  raw fn ParseInt(s: ptr<WStr>) -> int32 cc(stdcall) import "ParseInt";
+
+  map fn ParseInt(s: ptr<WStr>) -> Result<int32, WinError>
+      = raw {
+          status: bool;
+          error: last_error;
+      }
+      contract "CT-TEXT-0005";
+
+  raw fn WStrLen(s: ptr<WStr>) -> uint32 cc(stdcall) import "WStrLen";
+
+  map fn WStrLen(s: ptr<WStr>) -> uint32
+      = raw { }
+      contract "CT-TEXT-0006";
+
+  raw fn Concat(a: ptr<WStr>, b: ptr<WStr>) -> uintptr cc(stdcall) import "Concat";
+
+  map fn Concat(a: ptr<WStr>, b: ptr<WStr>) -> WStr
+      = raw { }
+      contract "CT-TEXT-0007";
+
+  raw fn BufferLen(data: ptr<BytesMut>) -> uint32 cc(stdcall) import "BufferLen";
+
+  map fn BufferLen(data: ptr<BytesMut>) -> uint32
+      = raw { }
+      contract "CT-TEXT-0008";
+
+  raw fn GetTempPath() -> uintptr cc(stdcall) import "GetTempPath";
+
+  map fn GetTempPath() -> WStr
+      = raw { }
+      contract "CT-TEXT-0009";
+}
+

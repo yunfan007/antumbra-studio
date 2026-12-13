@@ -1,0 +1,34 @@
+// Penumbra 运行时数据层：JSON 读取与转义。不暴露解析器内部细节，
+// BCL 的 System.Text.Json 只在这里拿字符串/整数/布尔。
+abi "penumbra.data" sdk "1.0" {
+
+  raw fn JsonGet(json: ptr<WStr>, path: ptr<WStr>) -> uintptr cc(stdcall) import "JsonGet";
+
+  map fn JsonGet(json: ptr<WStr>, path: ptr<WStr>) -> Result<WStr, WinError>
+      = raw {
+          status: bool;
+          error: last_error;
+      }
+      contract "CT-DATA-0001";
+
+  raw fn JsonCount(json: ptr<WStr>, path: ptr<WStr>) -> uint32 cc(stdcall) import "JsonCount";
+
+  map fn JsonCount(json: ptr<WStr>, path: ptr<WStr>) -> Result<uint32, WinError>
+      = raw {
+          status: bool;
+          error: last_error;
+      }
+      contract "CT-DATA-0002";
+
+  raw fn JsonValid(json: ptr<WStr>) -> uint32 cc(stdcall) import "JsonValid";
+
+  map fn JsonValid(json: ptr<WStr>) -> bool
+      = raw { }
+      contract "CT-DATA-0003";
+
+  raw fn JsonEscape(text: ptr<WStr>) -> uintptr cc(stdcall) import "JsonEscape";
+
+  map fn JsonEscape(text: ptr<WStr>) -> WStr
+      = raw { }
+      contract "CT-DATA-0004";
+}

@@ -1,0 +1,92 @@
+// advapi32 投影：注册表键句柄（第三类句柄）。
+//
+// 键句柄与内核对象句柄的差别只有一点，但很致命：它必须用 RegCloseKey 关闭。
+// 于是这里把 `release:` 写成 RegCloseKey——关闭动作由句柄类别决定，调用方
+// 一行都不用写，作用域退出时自动按类分派。
+
+abi "advapi32" sdk "10.0.19041" {
+
+  handle RegistryKey : opaque {
+      release: RegCloseKey;
+      null: 0;
+      idempotent: false;
+  }
+
+  alias HKEYVAL = handle<RegistryKey>;
+  alias HKEY_ROOT = uint32;
+  alias DWORD = uint32;
+  alias BOOL = int32;
+  alias UINT = uint32;
+  alias HANDLE_RAW = uintptr;
+  alias LPCWSTR = WStr;
+
+  // 预定义根键：数值与 Windows SDK 一致（HKEY_CURRENT_USER = 0x80000001）。
+  const HKEY_CURRENT_USER: HKEY_ROOT = 0x80000001;
+  const HKEY_LOCAL_MACHINE: HKEY_ROOT = 0x80000002;
+  const KEY_READ: DWORD = 0x20019;
+  const KEY_WRITE: DWORD = 0x20006;
+
+  // ---- 打开与创建 ----
+  // raw 只保留本后端真正用到的参数：省略 ulOptions 与 SAM 掩码，语义层不暴露。
+  raw fn RegOpenKeyExW(root: HKEY_ROOT, sub: ptr<LPCWSTR>) -> HANDLE_RAW
+      cc(stdcall) import "RegOpenKeyExW";
+
+  map fn RegOpenKeyExW(root: HKEY_ROOT, sub: ptr<LPCWSTR>) -> Result<HKEYVAL, WinError>
+      = raw {
+          invalid: uintptr(0);
+          error: last_error;
+      }
+      contract "CT-REG-0001";
+
+  raw fn RegCreateKeyExW(root: HKEY_ROOT, sub: ptr<LPCWSTR>) -> HANDLE_RAW
+      cc(stdcall) import "RegCreateKeyExW";
+
+  map fn RegCreateKeyExW(root: HKEY_ROOT, sub: ptr<LPCWSTR>) -> Result<HKEYVAL, WinError>
+      = raw {
+          invalid: uintptr(0);
+          error: last_error;
+      }
+      contract "CT-REG-0002";
+
+  // ---- 值读写：只做 REG_SZ，够覆盖“配置项”这一类的绝大多数用法 ----
+  raw fn RegQueryValueExW(h: ptr<HKEYVAL>, name: ptr<LPCWSTR>) -> LPCWSTR
+      cc(stdcall) import "RegQueryValueExW";
+
+  map fn RegQueryValueExW(h: ptr<HKEYVAL>, name: ptr<LPCWSTR>) -> Result<LPCWSTR, WinError>
+      = raw {
+          status: bool;
+          error: last_error;
+      }
+      contract "CT-REG-0003";
+
+  raw fn RegSetValueExW(h: ptr<HKEYVAL>, name: ptr<LPCWSTR>, value: ptr<LPCWSTR>) -> BOOL
+      cc(stdcall) import "RegSetValueExW";
+
+  map fn RegSetValueExW(h: ptr<HKEYVAL>, name: ptr<LPCWSTR>, value: ptr<LPCWSTR>) -> Result<(), WinError>
+      = raw {
+          status: bool;
+          error: last_error;
+      }
+      contract "CT-REG-0004";
+
+  raw fn RegDeleteValueW(h: ptr<HKEYVAL>, name: ptr<LPCWSTR>) -> BOOL
+      cc(stdcall) import "RegDeleteValueW";
+
+  map fn RegDeleteValueW(h: ptr<HKEYVAL>, name: ptr<LPCWSTR>) -> Result<(), WinError>
+      = raw {
+          status: bool;
+          error: last_error;
+      }
+      contract "CT-REG-0005";
+
+  // 显式关闭：一般不必写（句柄出作用域自动关），保留给“提前还回去”的场景。
+  raw fn RegCloseKey(h: move HKEYVAL) -> DWORD
+      cc(stdcall) import "RegCloseKey";
+
+  map fn RegCloseKey(h: move HKEYVAL) -> Result<(), WinError>
+      = raw {
+          status: win32;            // ERROR_SUCCESS(0) 表示成功
+          error: last_error;
+      }
+      contract "CT-REG-0006";
+}

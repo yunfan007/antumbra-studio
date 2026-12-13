@@ -1,0 +1,32 @@
+// 任意 DLL 的投影：user32 里的两个未投影入口。
+//
+// `abi "dll:<模块>"` + `as "<模块名>"` 是全部需要写的东西：
+// 运行时走 LoadLibrary + GetProcAddress + Win64 ABI 编组，
+// Rust 侧没有为这两个函数写任何分支。
+//
+// 选无副作用的查询函数：不弹窗、不改系统状态，无人值守也能跑。
+
+abi "dll:user32.dll" sdk "any" as "win.dyn" {
+
+  alias BOOL = int32;
+  alias DWORD = uint32;
+  alias UINT = DWORD;
+
+  // 屏幕尺寸（SM_CXSCREEN = 0 / SM_CYSCREEN = 1）
+  raw fn GetSystemMetrics(nIndex: int32) -> int32
+      cc(stdcall) import "GetSystemMetrics";
+
+  map fn GetSystemMetrics(nIndex: int32) -> int32
+      = raw {
+      }
+      contract "CT-DYN-0001";
+
+  // 双击间隔，毫秒。默认 500；返回正数就说明这次调用真的落地了。
+  raw fn GetDoubleClickTime() -> UINT
+      cc(stdcall) import "GetDoubleClickTime";
+
+  map fn GetDoubleClickTime() -> UINT
+      = raw {
+      }
+      contract "CT-DYN-0002";
+}

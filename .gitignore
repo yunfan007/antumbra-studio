@@ -1,0 +1,28 @@
+# 构建产物
+target/
+build/
+*.pnbx
+*.pnbo
+*.pnbg
+*.umbx
+*.obj
+*.pdb
+*.lib
+*.exp
+
+# 安装器中间物
+installer/target/
+*.res
+
+# LaTeX 中间物
+docs/*.aux
+docs/*.log
+docs/*.toc
+docs/*.out
+
+# 编辑器
+.vs/
+.vscode/
+.idea/
+*.user
+Thumbs.db

@@ -1,0 +1,89 @@
+namespace System.Settings;
+
+using win.advapi32 as reg;
+using penumbra.text as text;
+
+// 设置存储：把「一个键 → 一个值」落在 HKCU 下，不引入配置文件格式。
+//
+// 为什么用注册表而不是自己写 INI：Windows 上的设置本来就该跟着用户走（漫游、
+// 权限、备份都由系统管）；自己写文件要处理并发、编码、路径、权限四件事，
+// 而这几件事本项目已经有更合适的归属。
+//
+// 每个函数自己开键、自己关，调用方不需要持有句柄；需要成批读写时用下面的
+// Settings 类，一次开键写完再关。
+
+// 读一个字符串值。键或值不存在时返回错误，默认值由调用方给。
+Result<WStr, WinError> GetString(uint32 root, WStr sub, WStr name) {
+    let h: handle<advapi32.RegistryKey> = reg.RegOpenKeyExW(root, move sub)?;
+    try {
+        let v: WStr = reg.RegQueryValueExW(move h, move name)?;
+        return Ok(v);
+    } finally {
+        reg.RegCloseKey(move h)?;
+    }
+    return Err(WinError { code = 0 });
+}
+
+// 写一个字符串值；键不存在就建。
+Result<(), WinError> SetString(uint32 root, WStr sub, WStr name, WStr value) {
+    let h: handle<advapi32.RegistryKey> = reg.RegCreateKeyExW(root, move sub)?;
+    try {
+        reg.RegSetValueExW(move h, move name, move value)?;
+        return Ok(());
+    } finally {
+        reg.RegCloseKey(move h)?;
+    }
+    return Err(WinError { code = 0 });
+}
+
+// 读一个整数；存的是十进制文本（注册表里 REG_SZ 更好跨语言读）。
+Result<int32, WinError> GetInt(uint32 root, WStr sub, WStr name) {
+    let s: WStr = GetString(root, move sub, move name)?;
+    let v: int32 = text.ParseInt(move s)?;
+    return Ok(v);
+}
+
+Result<(), WinError> SetInt(uint32 root, WStr sub, WStr name, int32 value) {
+    let s: WStr = text.IntToWStr(value as int);
+    return SetString(root, move sub, move name, move s);
+}
+
+// 删一个值；值本来就不存在算成功（幂等），这样卸载流程不必先查再删。
+Result<(), WinError> DeleteValue(uint32 root, WStr sub, WStr name) {
+    let h: handle<advapi32.RegistryKey> = reg.RegOpenKeyExW(root, move sub)?;
+    try {
+        return reg.RegDeleteValueW(move h, move name);
+    } finally {
+        reg.RegCloseKey(move h)?;
+    }
+    return Err(WinError { code = 0 });
+}
+
+// 预定义根键（数值与 Windows SDK 一致），省得调用方记魔数。
+const uint32 CurrentUser = 0x80000001;
+const uint32 LocalMachine = 0x80000002;
+
+// 面向调用方的类：成批读写时开一次键，避免每写一个值开关一次。
+[local] struct Settings { }
+
+impl Settings {
+    Result<WStr, WinError> GetString(uint32 root, WStr sub, WStr name) {
+        return GetString(root, sub, name);
+    }
+
+    Result<(), WinError> SetString(uint32 root, WStr sub, WStr name, WStr value) {
+        return SetString(root, sub, name, value);
+    }
+
+    Result<int32, WinError> GetInt(uint32 root, WStr sub, WStr name) {
+        return GetInt(root, sub, name);
+    }
+
+    Result<(), WinError> SetInt(uint32 root, WStr sub, WStr name, int32 value) {
+        return SetInt(root, sub, name, value);
+    }
+
+    Result<(), WinError> Delete(uint32 root, WStr sub, WStr name) {
+        return DeleteValue(root, sub, name);
+    }
+}

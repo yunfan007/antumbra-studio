@@ -1,0 +1,95 @@
+namespace System.Log;
+
+using System.IO as io;
+using System.Time as time;
+using System.Text as txt;
+using penumbra.diag as diag;
+
+// 级别数值越小越详细；阈值以上才输出。
+const int32 LevelTrace = 0;
+const int32 LevelDebug = 1;
+const int32 LevelInfo = 2;
+const int32 LevelWarn = 3;
+const int32 LevelError = 4;
+
+// 进程内日志器。默认输出到控制台；SetFile 之后同时追加到文件。
+// 没有全局单例，多线程场景由调用方持有各自的 Logger。
+[local] struct Logger {
+    threshold: int32;
+    file: WStr;
+}
+
+impl Logger {
+    Logger Create() {
+        return Logger { threshold = LevelInfo, file = w"" };
+    }
+
+    Logger CreateAt(int32 threshold) {
+        return Logger { threshold = threshold, file = w"" };
+    }
+
+    void SetThreshold(Logger self, int32 threshold) {
+        self.threshold = threshold;
+    }
+
+    // 传空字符串表示关闭文件输出。
+    void SetFile(Logger self, WStr path) {
+        self.file = path;
+    }
+
+    void Trace(Logger self, WStr msg) {
+        self.Write(LevelTrace, msg);
+    }
+
+    void Debug(Logger self, WStr msg) {
+        self.Write(LevelDebug, msg);
+    }
+
+    void Info(Logger self, WStr msg) {
+        self.Write(LevelInfo, msg);
+    }
+
+    void Warn(Logger self, WStr msg) {
+        self.Write(LevelWarn, msg);
+    }
+
+    void Error(Logger self, WStr msg) {
+        self.Write(LevelError, msg);
+    }
+
+    void Write(Logger self, int32 level, WStr msg) {
+        if (level < self.threshold) {
+            return;
+        }
+        let line: WStr = txt.Concat(
+            txt.Concat(w"[", LevelName(level)),
+            txt.Concat(w"] ", msg)
+        );
+        diag.trace(move line);
+        if (txt.Length(self.file) > 0) {
+            let r: Result<(), WinError> = io.AppendAllText(self.file, txt.Concat(line, w"\n"));
+            switch r {
+                case Ok(_): { }
+                case Err(e): {
+                    diag.trace(txt.Concat(
+                        w"Logger 文件写入失败，错误码 ",
+                        txt.FromInt(e.code as int32)
+                    ));
+                }
+            }
+        }
+    }
+}
+
+WStr LevelName(int32 level) {
+    switch level {
+        case 0: w"TRACE"
+        case 1: w"DEBUG"
+        case 2: w"INFO"
+        case 3: w"WARN"
+        case 4: w"ERROR"
+        default: w"LOG"
+    }
+}
+
+

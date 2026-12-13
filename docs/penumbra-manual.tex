@@ -1,0 +1,558 @@
+% !TEX program = xelatex
+% 半影（Penumbra）技术手册
+% 用 XeLaTeX 编译两次：xelatex penumbra-manual.tex
+\documentclass[11pt,a4paper]{ctexart}
+
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{pnblue}{HTML}{2F6F8F}
+\definecolor{pnink}{HTML}{1B2430}
+\definecolor{pncode}{HTML}{F4F6F8}
+
+\titleformat{\section}{\Large\bfseries\color{pnblue}}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\large\bfseries\color{pnink}}{\thesubsection}{0.5em}{}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small 半影 · Penumbra 技术手册}
+\fancyhead[R]{\small v1.1.0}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  backgroundcolor=\color{pncode},
+  frame=single,
+  rulecolor=\color{pnblue!40},
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  extendedchars=true,
+  literate={±}{{$\pm$}}1,
+}
+
+\newcommand{\code}[1]{\texttt{#1}}
+
+\title{\vspace{-2cm}\textbf{\Huge 半影}\\[0.4em]\Large Penumbra 技术手册\\[1.2em]
+  \normalsize 语言 · 编译器 · 虚拟机 · 原生后端 · IDE}
+\author{Dfrisc}
+\date{v1.1.0 \quad 2026-12}
+
+\begin{document}
+
+\maketitle
+
+\thispagestyle{empty}
+\begin{center}
+  \includegraphics[width=0.18\textwidth]{../assets/penumbra-512.png}\hspace{1.4em}
+  \includegraphics[width=0.18\textwidth]{../assets/krait-512.png}\hspace{1.4em}
+  \includegraphics[width=0.18\textwidth]{../assets/dfrisc-ide-512.png}\hspace{1.4em}
+  \includegraphics[width=0.18\textwidth]{../assets/facula-512.png}
+\end{center}
+
+\vspace{1.2em}
+\begin{center}
+\begin{minipage}{0.86\textwidth}
+\small
+本手册面向三类读者：想用 Penumbra 写程序的人（第 \ref{sec:quick}–\ref{sec:lang} 节）、
+想接 C/COM 的人（第 \ref{sec:ffi} 节）、想改工具链的人（第 \ref{sec:arch}–\ref{sec:build} 节）。
+每条命令都在 Windows 10/11 x64 + MSVC 19.4x 上跑过；文中出现的输出是实际输出，不是示意。
+\end{minipage}
+\end{center}
+
+\newpage
+\tableofcontents
+\newpage
+
+% =====================================================================
+\section{概览}\label{sec:overview}
+
+Penumbra（半影）是一套面向 Windows 的系统级开发工具链。它不试图成为"又一个通用语言"，
+而是把 Win32 编程里最容易出错的三件事——\textbf{内存归属}、\textbf{跨语言边界}、\textbf{二进制产物}——
+变成编译期可检查、可诊断、可复现的工程问题。
+
+\subsection{四个部件}
+
+\begin{longtable}{@{}p{3.1cm}p{6.2cm}p{4.4cm}@{}}
+\toprule
+部件 & 职责 & 入口 \\
+\midrule
+Penumbra 语言 & 静态类型应用语言；所有权 + \code{VERDICT} + \code{ARC-GC}；异步；两种后端 & \code{pnb} \\
+Krait & 独立语法的编译型语言，产出 UMBX 字节码，适合脚本与系统胶水 & \code{kc} \\
+Antumbra Studio & 原生 Rust 桌面 IDE：编辑器、设计器、调试器、DLL 向导 & \code{antumbra} \\
+Facula & 文件与快照管理器；用同一套 UI 栈写的真实工具 & \code{facula} \\
+\bottomrule
+\end{longtable}
+
+\subsection{设计立场}
+
+\begin{enumerate}[leftmargin=1.6em]
+  \item \textbf{能静态证明的，绝不进运行期。} 独占与借用由 \code{VERDICT} 在编译期判定；
+        共享环交给 \code{ARC-GC}；内核对象交给句柄类型，工具链不假装拥有它。
+  \item \textbf{C ABI 是双向的。} \code{pnb cabi} 把 VM 程序导出成 DLL，\code{pnb dll import}
+        把现有 DLL 读成声明。跨边界只承诺"调用安全"：宽度、生命周期、归属都检查；
+        库内部实现不做越权假设。
+  \item \textbf{诊断是契约。} 每个 \code{PN-*} 码都有解释、有修法、有测试；码表由脚本对账。
+\end{enumerate}
+
+% =====================================================================
+\section{安装与部署}\label{sec:install}
+
+\subsection{安装包}
+
+发行版提供单文件安装器 \code{AntumbraStudio-1.1.0-Setup.exe}，安装后得到：
+
+\begin{itemize}[leftmargin=1.6em]
+  \item \code{pnb.exe}、\code{kc.exe}、\code{antumbra.exe}、\code{facula.exe}
+  \item \code{proj/}（跨语言投影层）、\code{examples/}（示例）、\code{docs/}（本手册）
+  \item 开始菜单与文件关联（\code{.pnb} / \code{.pnbproj} / \code{.krt} / \code{.kproj}）
+\end{itemize}
+
+安装器写入的用户数据位于 \code{\%LOCALAPPDATA\%} 下的 \code{Penumbra} 目录，卸载时按安装清单回收；
+\code{installer/scripts/uninstall.ps1} 可单独执行。
+
+\subsection{从源码构建}
+
+依赖：
+
+\begin{itemize}[leftmargin=1.6em]
+  \item Rust 1.80 或更新（\code{rustup} 安装，默认 \code{x86\_64-pc-windows-msvc} 目标）
+  \item MSVC 生成工具（提供 \code{link.exe}；原生后端还需要 \code{cl.exe} 做 C ABI 校验）
+  \item 可选：MiKTeX/TeX Live（只有编译本手册才需要）
+\end{itemize}
+
+\begin{lstlisting}
+cargo build --release                 # pnb.exe + antumbra.exe
+cd krait;            cargo build --release   # kc.exe
+cd ..\apps\facula;   cargo build --release   # facula.exe
+cd ..\..\installer;  cargo build --release   # 安装器骨架
+\end{lstlisting}
+
+工具链自检：
+
+\begin{lstlisting}
+pnb toolchain --probe
+\end{lstlisting}
+
+\code{--probe} 会真的编译并运行一个最小 C++ 程序，确认 \code{cl.exe} / \code{link.exe}
+可用且位数匹配；只查 PATH 不算通过。
+
+\subsection{目录约定}
+
+\begin{longtable}{@{}p{2.6cm}p{10.4cm}@{}}
+\toprule
+路径 & 用途 \\
+\midrule
+\code{src/} & 编译器、VM、原生后端、IDE 主体 \\
+\code{src/bcl/} & 内置类库，编译期以 \code{include\_str!} 嵌入 \\
+\code{proj/} & 跨语言投影层（kernel32/user32/advapi32/com/net/dyn/diag） \\
+\code{krait/} & Krait 编译器（独立 crate） \\
+\code{apps/facula/} & Facula 文件管理器 \\
+\code{installer/} & 单文件安装包构建器 \\
+\code{assets/} & 图标与位图（构建期编入资源段） \\
+\code{examples/} & 可直接运行的示例 \\
+\code{docs/} & 本手册的 LaTeX 源码 \\
+\bottomrule
+\end{longtable}
+
+% =====================================================================
+\section{快速上手}\label{sec:quick}
+
+\subsection{新建并运行}
+
+\begin{lstlisting}
+pnb new console hello
+pnb run --project hello\hello.pnbproj
+\end{lstlisting}
+
+输出：
+
+\begin{lstlisting}
+你好，Penumbra！
+结果 Ok(())
+\end{lstlisting}
+
+\code{pnb new} 支持 \code{console}、\code{lib}、\code{gui}、\code{sln}、\code{slngui} 五种模板。
+GUI 模板生成"Lib + App"两项目解决方案，引用与入口已经连好。
+
+\subsection{工程文件}
+
+\code{.pnbproj} 是纯文本，可读可 diff：
+
+\begin{lstlisting}
+[project]
+name = hello
+entry = src/hello.pnb
+backend = vm
+optimize = speed
+warnings = default
+
+[paths]
+sources = src
+bcl = bcl
+proj = proj
+output = build
+
+[modules]
+files = src/hello.pnb
+\end{lstlisting}
+
+关键字段：
+
+\begin{itemize}[leftmargin=1.6em]
+  \item \code{backend}: \code{vm}（字节码 \code{.pnbx}）或 \code{native}（x64 汇编 + C ABI）
+  \item \code{optimize}: \code{none} / \code{speed} / \code{size}，只影响生成，不改语义
+  \item \code{warnings}: \code{default} / \code{all} / \code{off}，\code{off} 只压警告不压错误
+  \item \code{dlls}: 登记过的 DLL 声明，供 \code{PN-W801}/\code{PN-W803} 对账
+\end{itemize}
+
+\subsection{常用命令}
+
+\begin{longtable}{@{}p{6.6cm}p{6.8cm}@{}}
+\toprule
+命令 & 用途 \\
+\midrule
+\code{pnb check --project x.pnbproj} & 只诊断；CI 里当门禁用 \\
+\code{pnb build --project x.pnbproj} & 产出 \code{build/x.pnbx} \\
+\code{pnb build --backend native} & 产出 x64 汇编（\code{.asm}）与运行库 \\
+\code{pnb run --image build/x.pnbx} & 直接跑字节码，不重新编译 \\
+\code{pnb debug --image x.pnbx --break 12} & 断点调试 \\
+\code{pnb dis --image x.pnbx --fn Main} & 反汇编单个函数 \\
+\code{pnb pack --image x.pnbx -o app.exe} & 打成自包含 EXE \\
+\code{pnb obfuscate --image x.pnbx --level heavy} & 提高逆向成本 \\
+\code{pnb fmt <文件|目录> --check} & 只报不改；有差异退出码 1 \\
+\code{pnb doc <文件|目录> -o docs/api.md} & 从注释生成 API 文档 \\
+\code{pnb explain PN-S606} & 查诊断码的含义与修法 \\
+\bottomrule
+\end{longtable}
+
+% =====================================================================
+\section{语言参考（摘要）}\label{sec:lang}
+
+完整语法以编译器的诊断为权威：写错时它会告诉你"错在哪、为什么、怎么改"。
+
+\subsection{命名空间与导入}
+
+每个文件以 \code{namespace} 开头；\code{using} 引入命名空间并起别名，别名让调用点短且明确。
+
+\begin{lstlisting}
+namespace demo.app;
+
+using System.Console as con;
+using System.IO as io;
+using System.Text as txt;
+\end{lstlisting}
+
+\subsection{类型与字面量}
+
+\begin{longtable}{@{}p{3.0cm}p{10.0cm}@{}}
+\toprule
+类型 & 说明 \\
+\midrule
+\code{int8/16/32/64}、\code{uint8/16/32/64} & 定宽整数；\code{int} 是 \code{int32} 的别名 \\
+\code{f32}、\code{f64} & IEEE-754 \\
+\code{bool}、\code{char} & 布尔与 UTF-16 码元 \\
+\code{WStr} & UTF-16 字符串（Win32 原生）；\code{w"..."} 是它的字面量 \\
+\code{T[]} & 定长数组；\code{List<T>}、\code{Dict<K,V>} 在 BCL 中 \\
+\code{Handle} & 内核句柄；不参与所有权推导，不自动关闭 \\
+\code{Ptr<T>} & 安全区指针；解引用受 \code{PN-S606} 约束 \\
+\code{Result<T,E>} & 显式错误传播；\code{?} 在返回类型匹配时向上抛 \\
+\bottomrule
+\end{longtable}
+
+字符串插值用反引号，\code{\$\{...\}} 内是表达式：
+
+\begin{lstlisting}
+let who: WStr = w"Penumbra";
+con.WriteLine(`你好，${who}！`);
+\end{lstlisting}
+
+\subsection{函数与入口}
+
+\begin{lstlisting}
+fn Main() -> Result<(), WinError> {
+    return Ok(());
+}
+\end{lstlisting}
+
+入口函数名必须是 \code{Main}；返回值可以是 \code{void}、整数或 \code{Result<(), WinError>}。
+\code{fn} 可带参数、默认值与命名参数；\code{async fn} 返回 \code{Task<T>}。
+
+\subsection{所有权、\code{Clone} 与 \code{move}}
+
+值默认按"独占"推导。需要共享时显式 \code{Clone}；需要转移时 \code{move}。
+\code{move} 用在可复制的纯值上会报 \code{PN-L303}——这是有意收严：多余的 \code{move} 说明作者对归属有误解。
+
+\begin{lstlisting}
+WStr a = Make();
+WStr b = Clone a;    // 深拷贝，a 仍可用
+List<int32> xs = List::New();
+let ys: List<int32> = move xs;   // xs 之后不可再用（PN-L302）
+\end{lstlisting}
+
+\subsection{内存分层}
+
+\begin{longtable}{@{}p{3.4cm}p{9.6cm}@{}}
+\toprule
+机制 & 适用与判定 \\
+\midrule
+\code{VERDICT} & 编译期证明独占/借用；能证明就不进运行期 \\
+\code{ARC-GC} & 运行期引用计数 + 环检测；共享结构用它 \\
+手动 & \code{[Unsafe(CPP)]} 或显式 \code{Ptr}，责任在作者 \\
+句柄 & \code{Handle}；归属内核，工具链只做宽度与生命周期检查 \\
+外部纯 GC & COM 等外部对象，按引用计数规则生成 \code{AddRef}/\code{Release} \\
+\bottomrule
+\end{longtable}
+
+\subsection{异步}
+
+\begin{lstlisting}
+async fn Work(x: int32) -> int32 {
+    return x * 2;
+}
+
+int32 Main() {
+    Task<int32> t = Work(21);
+    let r: Result<int32, WinError> = await t within 500;   // 毫秒
+    con.WriteLineInt(r.IsOk() ? r.Value() : -1);
+    return 0;
+}
+\end{lstlisting}
+
+\code{await ... within} 是协作式超时：任务在循环里 \code{await} 就能被打断；
+纯计算不让出时由步数看门狗兜底并报"超过步数上限"。根任务结束时若仍有
+Ready/Waiting/Running 的任务，会打印泄漏提示。
+
+\subsection{错误处理}
+
+\begin{lstlisting}
+fn ReadIt(path: WStr) -> Result<WStr, WinError> {
+    let s: WStr = io.ReadAllText(path)?;   // 失败直接向上抛
+    return Ok(s);
+}
+\end{lstlisting}
+
+% =====================================================================
+\section{跨语言与 DLL}\label{sec:ffi}
+
+\subsection{声明式导入}
+
+不要写 P/Invoke。先让工具链读 PE 导出表，生成声明文件：
+
+\begin{lstlisting}
+pnb dll import C:\Windows\System32\kernel32.dll --alias K32 --proj demo.pnbproj
+\end{lstlisting}
+
+它在 \code{deps/K32.pnb} 写入导出清单，并在工程里登记。源码中把别名当类型用：
+
+\begin{lstlisting}
+type K32 = dll "deps/K32.pnb";
+
+fn Main() {
+    let h: Handle = K32.CreateFileW(w"a.txt", 0x80000000, 1, Ptr<int32>.Null, 3, 0, Ptr<int32>.Null);
+    if h.IsInvalid() { return; }
+    K32.CloseHandle(h);
+}
+\end{lstlisting}
+
+\subsection{登记与对账}
+
+工程里的 \code{dlls} 会跟磁盘对账：声明指向的库找不到报 \code{PN-W801}；
+不是系统库且 DLL 比声明新报 \code{PN-W803}——导出表可能变了，该重新生成声明。
+系统目录不做新旧判断：Windows 每次更新都会改新它们，否则真信号会被淹掉。
+
+\subsection{把程序导出成 C ABI}
+
+\begin{lstlisting}
+pnb cabi --project demo.pnbproj -o out\
+\end{lstlisting}
+
+产出 \code{demo.dll}、\code{demo.h}、\code{pnb\_runtime.dll}。导出顶层函数，
+签名支持整数/浮点/bool/\code{WStr}/\code{String}；\code{async fn} 会被拒绝（\code{PN-W805}），
+因为跨 C ABI 的异步无法保证语义。
+
+\subsection{二进制边界上"安全"指什么}
+
+一个已编译的 \code{.dll}/\code{.so} 就是机器码，工具链无法证明它内部没有越界。
+所以这里的承诺是分层的：
+
+\begin{enumerate}[leftmargin=1.6em]
+  \item \textbf{调用侧可信}：参数宽度、调用约定、字符串编码与生命周期、返回值检查由生成代码保证。
+  \item \textbf{所有权清晰}：谁分配谁释放写在声明里；\code{Handle} 不参与自动回收。
+  \item \textbf{失败可见}：返回码映射成 \code{WinError}，不吞错。
+  \item \textbf{库内部不承诺}：那是库作者的责任；工具链只保证"你调它这一步不出错"。
+\end{enumerate}
+
+这也是 Penumbra 对"Python C 扩展只给二进制"的答案：调用安全可以保证，
+库内部行为只能靠文档与沙箱。
+
+% =====================================================================
+\section{Krait}\label{sec:krait}
+
+Krait 是独立语法的编译型语言，产出 UMBX 字节码，由 \code{kc} 驱动。
+
+\begin{lstlisting}
+kc check hello.krt
+kc build hello.krt -o hello.umbx
+kc run   hello.krt -- 参数1 参数2
+kc disasm hello.umbx
+\end{lstlisting}
+
+\begin{lstlisting}
+module demo.hello;
+
+space Demo {
+    static def main() returns int {
+        Print("Hello from Krait");
+        return 0;
+    }
+}
+\end{lstlisting}
+
+调试接口：
+
+\begin{itemize}[leftmargin=1.6em]
+  \item \code{--break N}：在第 N 行停下，打印函数、局部、external\_in、对象 id
+  \item \code{--step N}：单步 N 条指令
+  \item \code{--debug}：交互式（\code{c/n/s/f/b/d/p/watch/q}）
+  \item \code{--async-threads N}：spawn 的任务交给 N 个 worker 真并发
+\end{itemize}
+
+工程化子命令：\code{kc index}（建索引）、\code{kc test}（跑 \code{@test}）、
+\code{kc fmt}（2.6 排版）、\code{kc doc}（导出文档注释）、\code{kc pkg lock|verify}。
+
+% =====================================================================
+\section{Antumbra Studio}\label{sec:ide}
+
+\subsection{工作台}
+
+三栏：左侧项目树 / 中间文档画布 / 右侧检查器，底部构建控制台。
+\code{.pnbproj} 与 \code{.kproj} 是唯一工程真相，IDE 不另存配置。
+
+\subsection{编辑器}
+
+\begin{itemize}[leftmargin=1.6em]
+  \item 语义高亮、面包屑、跳转定义、悬停签名
+  \item 多光标（\code{Alt+↑/↓}）、\code{Ctrl+D} 选同词、选中包裹
+  \item 混合缩进与全角空格提示（只提示，不改写）
+  \item 按文件类型记忆字号；\code{Ctrl+滚轮} 调的是"这一类"
+  \item \code{Ctrl+P} 模糊匹配；\code{Ctrl+L} 定位行
+\end{itemize}
+
+\subsection{设计器}
+
+拖控件、改属性、生成代码；撤销/重做走同一条历史；事件表单只有一个来源，
+避免"设计器改了、代码没改"。
+
+\subsection{调试与诊断}
+
+断点、单步、局部变量、对象图；诊断码点击跳 \code{pnb explain}。
+构建输出可折叠，错误行双击定位。
+
+\subsection{无障碍与显示适配}
+
+UIA 树与焦点链、高对比度跟随（未选主题时读系统设置）、DPI 100\%/125\%/150\%/200\% 四档、
+键盘全路径可达。
+
+% =====================================================================
+\section{架构}\label{sec:arch}
+
+\subsection{编译流水线}
+
+\begin{lstlisting}
+源码 .pnb
+  -> 词法（lexer）        记号、字符串插值、BOM/换行归一
+  -> 语法（parser）       AST，错误恢复
+  -> 语义（sema）         类型、所有权（VERDICT）、可空、常量折叠
+  -> 链接（link）         模块合并、强持有边检查
+  -> 代码生成（codegen）  字节码 .pnbx  /  原生 x64 汇编
+  -> 装配（pack）         自包含 EXE 或 C ABI DLL
+\end{lstlisting}
+
+\subsection{虚拟机}
+
+栈式 VM，值以标签联合表示；GC 站点显式标注，便于 \code{ARC-GC} 与调试器对齐。
+字节码图带类型表与调试信息，版本化（v11），旧图可读。
+
+\subsection{原生后端}
+
+直接生成 AT\&T/GAS 风格 x64 汇编，交给 MSVC 汇编与链接；运行库用 C 写，
+导出 \code{pnb\_rt\_*} 符号。异步任务落到 \code{pnb\_rt\_task\_spawn/await}，
+异常走 SEH 区间表。
+
+\subsection{诊断体系}
+
+\begin{itemize}[leftmargin=1.6em]
+  \item 码形如 \code{PN-<层><号>}：\code{L} 词法、\code{P} 语法、\code{S} 语义、\code{E} 求值、\code{W} 警告
+  \item 每条码有：标题、触发条件、修法、示例
+  \item \code{dev/tests/check\_diag\_catalog.ps1} 保证码表与源码一致（当前 61 条）
+\end{itemize}
+
+% =====================================================================
+\section{构建、打包与发布}\label{sec:build}
+
+\subsection{构建矩阵}
+
+\begin{longtable}{@{}p{3.6cm}p{9.4cm}@{}}
+\toprule
+目标 & 命令 \\
+\midrule
+工具链 & \code{cargo build --release} \\
+Krait & \code{cd krait; cargo build --release} \\
+Facula & \code{cd apps\textbackslash facula; cargo build --release} \\
+安装器 & \code{cd installer; cargo build --release} \\
+手册 & \code{cd docs; xelatex penumbra-manual.tex}（跑两次） \\
+\bottomrule
+\end{longtable}
+
+\subsection{安装包}
+
+安装器把二进制、\code{proj/}、\code{examples/}、\code{docs/} 摆进 stage，再压成单文件 EXE；
+安装时按清单展开并写注册表（文件关联、卸载项）。卸载脚本按同一份清单回收，
+不碰用户数据目录外的文件。
+
+\subsection{发布检查单}
+
+\begin{enumerate}[leftmargin=1.6em]
+  \item \code{cargo build --release} 与三个子 crate 全绿
+  \item \code{pnb check} 对 \code{examples/} 全通过
+  \item \code{dev/tools/check-meta.ps1}、\code{dev/tests/check\_diag\_catalog.ps1} 退出码 0
+  \item 手册能编译，页码与目录正确
+  \item 安装包在干净虚拟机上装、跑、卸一遍
+\end{enumerate}
+
+% =====================================================================
+\section{限制与已知问题}\label{sec:limits}
+
+\begin{itemize}[leftmargin=1.6em]
+  \item 平台限定 Windows x64；VM 字节码本身与平台无关，但 BCL 与投影层绑 Win32。
+  \item 原生后端只出 x64 汇编，未做 ARM64。
+  \item 异步超时是协作式的；纯计算任务靠步数看门狗，不靠抢占。
+  \item 反射只回答类型层信息，不提供按实例下标读写字段。
+  \item 混淆没有控制流平坦化：会破坏 GC 站点与异常区间不变量。
+  \item 二进制依赖（第三方 DLL）内部行为不在保证范围内，见第 \ref{sec:ffi} 节。
+\end{itemize}
+
+% =====================================================================
+\section{许可}\label{sec:license}
+
+本项目采用 \textbf{Dfrisc Open Content Agreement 1.0}（DOCA），全文见仓库根目录
+\code{LICENSE.md}。它不是 MIT/Apache/GPL 中的任何一个：使用、分发、修改前请按条款阅读，
+尤其注意署名、衍生作品与商用相关的约定。
+
+\vspace{1.5em}
+\begin{center}
+\small 半影：光被遮住的那一圈。看得见边界，才谈得上安全。
+\end{center}
+
+\end{document}

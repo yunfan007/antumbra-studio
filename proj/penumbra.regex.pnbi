@@ -1,0 +1,25 @@
+// Penumbra 运行时正则层：日志过滤、参数校验用的实现在 Rust 侧，
+// 语言层只拿布尔、替换结果和首个匹配。
+abi "penumbra.regex" sdk "1.0" {
+
+  raw fn IsMatch(pattern: ptr<WStr>, text: ptr<WStr>) -> uint32 cc(stdcall) import "IsMatch";
+
+  map fn IsMatch(pattern: ptr<WStr>, text: ptr<WStr>) -> bool
+      = raw { }
+      contract "CT-REGEX-0001";
+
+  raw fn Replace(pattern: ptr<WStr>, text: ptr<WStr>, with: ptr<WStr>) -> uintptr cc(stdcall) import "Replace";
+
+  map fn Replace(pattern: ptr<WStr>, text: ptr<WStr>, with: ptr<WStr>) -> Result<WStr, WinError>
+      = raw {
+          status: bool;
+          error: last_error;
+      }
+      contract "CT-REGEX-0002";
+
+  raw fn FirstMatch(pattern: ptr<WStr>, text: ptr<WStr>) -> uintptr cc(stdcall) import "FirstMatch";
+
+  map fn FirstMatch(pattern: ptr<WStr>, text: ptr<WStr>) -> Option<WStr>
+      = raw { }
+      contract "CT-REGEX-0003";
+}

@@ -1,0 +1,233 @@
+namespace System.UI;
+
+//! Penumbra 的界面语义层（代号 WinForm）。
+//!
+//! `.viproj` 生成器产出的一切控件构造都只调用本命名空间：生成代码里不出现
+//! 窗口句柄、消息循环、`SendMessage` 之类的底层调用，换掉底层实现时业务代码不变。
+//!
+//! 主题只以名字引用（Office / Slate / Paper），间距与圆角口径集中在 `Theme`，
+//! 视觉风格由 IDE 预览与生成器共用同一份令牌，避免“设计器好看、运行时走样”。
+
+using System.Windows.Forms as wf;
+
+/// 视觉令牌：间距、圆角、配色。数值口径与 IDE 设计器预览保持一致。
+[safe]
+struct Theme {
+    id: int32;
+    spacing: int32;
+    radius: int32;
+    accent: int32;
+    surface: int32;
+    text: int32;
+    hover: int32;
+    selected: int32;
+    disabled: int32;
+    font_size: int32;
+}
+
+impl Theme {
+    Theme Office() {
+        Theme {
+            id = 1,
+            spacing = 8,
+            radius = 6,
+            accent = 0x1B3A5C,
+            surface = 0xF7F8FA,
+            text = 0x1F2328,
+            hover = 0xE8EDF3,
+            selected = 0xD6E2EF,
+            disabled = 0x9AA4AE,
+            font_size = 9
+        }
+    }
+
+    Theme Slate() {
+        Theme {
+            id = 2,
+            spacing = 10,
+            radius = 4,
+            accent = 0x2F5D62,
+            surface = 0xEDEFF2,
+            text = 0x16202B,
+            hover = 0xDDE3E8,
+            selected = 0xC9D6DD,
+            disabled = 0x8B969E,
+            font_size = 9
+        }
+    }
+
+    Theme Paper() {
+        Theme {
+            id = 3,
+            spacing = 12,
+            radius = 2,
+            accent = 0x6B4E2E,
+            surface = 0xFAF7F0,
+            text = 0x2B2620,
+            hover = 0xF0E8DA,
+            selected = 0xE2D4BF,
+            disabled = 0xA69C8C,
+            font_size = 10
+        }
+    }
+
+    WStr Name(Theme self) {
+        switch self.id {
+            case 1: { w"Office" }
+            case 2: { w"Slate" }
+            default: { w"Paper" }
+        }
+    }
+
+    int32 Spacing(Theme self) {
+        self.spacing
+    }
+
+    int32 Radius(Theme self) {
+        self.radius
+    }
+
+    /// 交互状态矩阵：默认 / hover / selected / disabled 四态由同一主题派生，
+    /// 控件实现只读取这四个槽，不在各自代码里硬编码颜色。
+    int32 Surface(Theme self) {
+        self.surface
+    }
+
+    int32 HoverSurface(Theme self) {
+        self.hover
+    }
+
+    int32 SelectedSurface(Theme self) {
+        self.selected
+    }
+
+    int32 DisabledText(Theme self) {
+        self.disabled
+    }
+}
+
+/// 应用外壳：窗体 + 主题。生成代码只与 `App` 打交道。
+[safe]
+struct App {
+    form: wf.Form;
+    theme: Theme;
+}
+
+impl App {
+    App Create(WStr title, int32 width, int32 height, Theme theme) {
+        let form: System.Windows.Forms.Form = wf.Form::New(title, width, height);
+        form.ApplyTheme(theme.surface, theme.text, theme.accent, theme.font_size);
+        App {
+            form = form,
+            theme = theme
+        }
+    }
+
+    /// 默认主题入口：生成器在 `.viproj` 没写 theme 时使用。
+    App CreateDefault(WStr title, int32 width, int32 height) {
+        App::Create(title, width, height, Theme::Office())
+    }
+
+    Theme CurrentTheme(App self) {
+        self.theme
+    }
+
+    void SetTheme(App self, Theme theme) {
+        self.theme = theme;
+        self.form.ApplyTheme(theme.surface, theme.text, theme.accent, theme.font_size);
+    }
+
+    void SetTitle(App self, WStr title) {
+        self.form.SetTitle(title);
+    }
+
+    void SetSize(App self, int32 width, int32 height) {
+        self.form.SetSize(width, height);
+    }
+
+    Result<(), WinError> Run(App self) {
+        return self.form.Run();
+    }
+
+    Result<(), WinError> Build(App self, uintptr wndproc) {
+        return self.form.Build(wndproc);
+    }
+
+    wf.Control AddLabel(App self, WStr name, WStr text, int32 x, int32 y, int32 width, int32 height) {
+        return self.form.AddLabel(name, text, x, y, width, height);
+    }
+
+    wf.Control AddButton(App self, WStr name, WStr text, int32 x, int32 y, int32 width, int32 height) {
+        return self.form.AddButton(name, text, x, y, width, height);
+    }
+
+    wf.Control AddTextBox(App self, WStr name, WStr text, int32 x, int32 y, int32 width, int32 height) {
+        return self.form.AddTextBox(name, text, x, y, width, height);
+    }
+
+    wf.Control AddMultilineTextBox(App self, WStr name, WStr text, int32 x, int32 y, int32 width, int32 height) {
+        return self.form.AddMultilineTextBox(name, text, x, y, width, height);
+    }
+
+    wf.Control AddPasswordBox(App self, WStr name, WStr text, int32 x, int32 y, int32 width, int32 height) {
+        return self.form.AddPasswordBox(name, text, x, y, width, height);
+    }
+
+    wf.Control AddCheckBox(App self, WStr name, WStr text, int32 x, int32 y, int32 width, int32 height) {
+        return self.form.AddCheckBox(name, text, x, y, width, height);
+    }
+
+    wf.Control AddRadioButton(App self, WStr name, WStr text, int32 x, int32 y, int32 width, int32 height) {
+        return self.form.AddRadioButton(name, text, x, y, width, height);
+    }
+
+    wf.Control AddComboBox(App self, WStr name, int32 x, int32 y, int32 width, int32 height) {
+        return self.form.AddComboBox(name, x, y, width, height);
+    }
+
+    wf.Control AddListBox(App self, WStr name, int32 x, int32 y, int32 width, int32 height) {
+        return self.form.AddListBox(name, x, y, width, height);
+    }
+
+    wf.Control AddGroupBox(App self, WStr name, WStr text, int32 x, int32 y, int32 width, int32 height) {
+        return self.form.AddGroupBox(name, text, x, y, width, height);
+    }
+
+    wf.Control AddPanel(App self, WStr name, int32 x, int32 y, int32 width, int32 height) {
+        return self.form.AddPanel(name, x, y, width, height);
+    }
+
+    wf.Control AddLinkLabel(App self, WStr name, WStr text, int32 x, int32 y, int32 width, int32 height) {
+        return self.form.AddLinkLabel(name, text, x, y, width, height);
+    }
+
+    wf.Control AddProgressBar(App self, WStr name, int32 x, int32 y, int32 width, int32 height) {
+        return self.form.AddProgressBar(name, x, y, width, height);
+    }
+
+    wf.Control AddTrackBar(App self, WStr name, int32 x, int32 y, int32 width, int32 height) {
+        return self.form.AddTrackBar(name, x, y, width, height);
+    }
+
+    wf.Control AddDateTimePicker(App self, WStr name, int32 x, int32 y, int32 width, int32 height) {
+        return self.form.AddDateTimePicker(name, x, y, width, height);
+    }
+
+    wf.Control AddSeparator(App self, WStr name, int32 x, int32 y, int32 width, int32 height) {
+        return self.form.AddSeparator(name, x, y, width, height);
+    }
+
+    wf.Control AddNavigationView(App self, WStr name, int32 x, int32 y, int32 width, int32 height) {
+        return self.form.AddNavigationView(name, x, y, width, height);
+    }
+
+    wf.Control AddChart(App self, WStr name, int32 x, int32 y, int32 width, int32 height) {
+        return self.form.AddChart(name, x, y, width, height);
+    }
+
+    /// 按控件名取控件；找不到返回 None，避免生成代码里手写 id。
+    Option<wf.Control> Find(App self, WStr name) {
+        return self.form.Find(name);
+    }
+}
+

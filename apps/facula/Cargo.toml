@@ -1,0 +1,19 @@
+[package]
+name = "facula"
+version = "0.1.0"
+edition = "2021"
+description = "Facula（光斑）：一个比 Git 简单的项目管理工具，CLI 与图形界面同一份核心"
+autobins = false
+
+[[bin]]
+name = "facula"
+path = "src/main.rs"
+
+[dependencies]
+# 与仓库根 crate 同版本同特性，靠共享 target 目录复用编译产物
+eframe = { version = "0.37", default-features = false, features = ["glow", "default_fonts", "clipboard"] }
+rfd = "0.18"
+
+[profile.release]
+opt-level = 2
+debug = 1

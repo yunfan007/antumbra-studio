@@ -1,0 +1,105 @@
+// 运行期反射投影：元数据表在整图里（`Image.types` / `Image.funcs`），
+// 这里只暴露"按序号/按名字查询"的只读接口。
+//
+// 为什么不做"按实例取字段"：那等于给静态类型开后门（任意 object 传进来，
+// 按序号读写字段），类型系统就白做了。反射只回答"有哪些类型、字段叫什么、
+// 是什么类型、有哪些函数"，构造与赋值仍在编译期确定。
+//
+// 版本号独立：元数据版本见 `src/reflect.rs` 的 `META_VERSION`，与字节码
+// 图格式版本（`format.rs` 的 PNBX v11）分开演进，本投影把两者都报出来。
+
+abi "penumbra.reflect" sdk "1" {
+
+  raw fn MetaVersion() -> int32
+      cc(c) import "MetaVersion";
+
+  map fn MetaVersion() -> int32
+      = raw { }
+      contract "CT-REF-0001";
+
+  raw fn ImageVersion() -> int32
+      cc(c) import "ImageVersion";
+
+  map fn ImageVersion() -> int32
+      = raw { }
+      contract "CT-REF-0002";
+
+  raw fn TypeCount() -> int32
+      cc(c) import "TypeCount";
+
+  map fn TypeCount() -> int32
+      = raw { }
+      contract "CT-REF-0003";
+
+  raw fn TypeName(index: int32) -> uintptr
+      cc(c) import "TypeName";
+
+  map fn TypeName(index: int32) -> WStr
+      = raw { }
+      contract "CT-REF-0004";
+
+  raw fn FindType(name: ptr<WStr>) -> int32
+      cc(c) import "FindType";
+
+  map fn FindType(name: ptr<WStr>) -> int32
+      = raw { }
+      contract "CT-REF-0005";
+
+  raw fn FieldCount(index: int32) -> int32
+      cc(c) import "FieldCount";
+
+  map fn FieldCount(index: int32) -> int32
+      = raw { }
+      contract "CT-REF-0006";
+
+  raw fn FieldName(index: int32, field: int32) -> uintptr
+      cc(c) import "FieldName";
+
+  map fn FieldName(index: int32, field: int32) -> WStr
+      = raw { }
+      contract "CT-REF-0007";
+
+  raw fn FieldType(index: int32, field: int32) -> uintptr
+      cc(c) import "FieldType";
+
+  map fn FieldType(index: int32, field: int32) -> WStr
+      = raw { }
+      contract "CT-REF-0008";
+
+  // 去掉命名空间前缀的短名（`demo.app.User` → `User`）。写序列化器时
+  // 判断"这个字段是不是某个类型"用短名更省事，全名留给需要消歧的场合。
+  raw fn FieldTypeShort(index: int32, field: int32) -> uintptr
+      cc(c) import "FieldTypeShort";
+
+  map fn FieldTypeShort(index: int32, field: int32) -> WStr
+      = raw { }
+      contract "CT-REF-0013";
+
+  raw fn FuncCount() -> int32
+      cc(c) import "FuncCount";
+
+  map fn FuncCount() -> int32
+      = raw { }
+      contract "CT-REF-0009";
+
+  raw fn FuncName(index: int32) -> uintptr
+      cc(c) import "FuncName";
+
+  map fn FuncName(index: int32) -> WStr
+      = raw { }
+      contract "CT-REF-0010";
+
+  raw fn FuncSig(index: int32) -> uintptr
+      cc(c) import "FuncSig";
+
+  map fn FuncSig(index: int32) -> WStr
+      = raw { }
+      contract "CT-REF-0011";
+
+  raw fn IsEnum(index: int32) -> bool
+      cc(c) import "IsEnum";
+
+  map fn IsEnum(index: int32) -> bool
+      = raw { }
+      contract "CT-REF-0012";
+}

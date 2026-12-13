@@ -1,0 +1,21 @@
+// 诊断用的投影：native 后端同时调用 OutputDebugStringW 和 stderr，用于观察 ARC 与关闭点。
+// 这不是语言内建，而是投影层的一个 ABI（与 Win32 同级），因此不进入语言语义。
+
+abi "penumbra.diag" sdk "0" {
+
+  raw fn trace(msg: ptr<WStr>) -> int32
+      cc(c) import "trace";
+
+  map fn trace(msg: ptr<WStr>) -> int32
+      = raw {
+      }
+      contract "CT-DIAG-0001";
+
+  raw fn fault(code: uint32) -> uint32
+      cc(c) import "raise_seh";
+
+  map fn fault(code: uint32) -> uint32
+      = raw {
+      }
+      contract "CT-TEST-0002";
+}

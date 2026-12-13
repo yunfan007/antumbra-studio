@@ -1,0 +1,54 @@
+namespace demo.async;
+
+using System.Console as con;
+
+// 协程任务：`async fn` 的调用点只建任务（Task<T>），函数体在调度器里跑。
+// `await` 让出执行权，目标完成时把结果交回等待者。单线程、FIFO、确定性。
+
+async fn Tick(tag: int32) -> int32 {
+    con.WriteLineInt(tag);
+    return tag * 10;
+}
+
+// 嵌套等待：Sum 自己也会 await 两个子任务。
+async fn Sum(a: int32, b: int32) -> int32 {
+    Task<int32> ta = Tick(a);
+    Task<int32> tb = Tick(b);
+    let x: int32 = await ta;
+    let y: int32 = await tb;
+    return x + y;
+}
+
+// 在任务里等待另一个 async fn 的返回值（类型直接是 T）。
+async fn Twice(a: int32) -> int32 {
+    let s: int32 = await Sum(a, a + 1);
+    return s * 2;
+}
+
+int32 Main() {
+    // 1. 顺序调用：spawn 之后不 await 就不会切过去，直到第一次 await。
+    Task<int32> t1 = Tick(1);
+    con.WriteLineInt(0);
+    let v1: int32 = await t1;
+    con.WriteLineInt(v1);
+
+    // 2. 同一个任务重复 await：结果被缓存，不会重跑。
+    let v1again: int32 = await t1;
+    con.WriteLineInt(v1again);
+
+    // 3. 多个任务并发推进：FIFO 调度，先派生先跑。
+    Task<int32> a = Tick(2);
+    Task<int32> b = Tick(3);
+    let sa: int32 = await a;
+    let sb: int32 = await b;
+    con.WriteLineInt(sa + sb);
+
+    // 4. 嵌套：await 一个自己也 await 的任务。
+    let nested: int32 = await Twice(5);
+    con.WriteLineInt(nested);
+
+    // 5. 任务结果落进变量后就是普通值。
+    let total: int32 = await Sum(1, 2);
+    con.WriteLineInt(total);
+    return 0;
+}

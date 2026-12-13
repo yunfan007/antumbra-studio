@@ -1,0 +1,25 @@
+namespace System.Time;
+
+using win.kernel32 as kern;
+using penumbra.os as os;
+
+// 毫秒级单调时钟；隐藏 GetTickCount64。
+uint TickCount64() {
+    return kern.GetTickCount64();
+}
+
+// 挂起当前线程；底层是 std::thread::sleep，不是忙等。
+void Sleep(int32 ms) {
+    os.SleepMs(ms as uint32);
+}
+
+// Unix 毫秒时间戳（UTC）。
+uint NowMs() {
+    return os.NowMs();
+}
+
+// UTC 时间文本，格式 `YYYY-MM-DD HH:MM:SS`。
+WStr NowUtc() {
+    return os.NowText();
+}
+

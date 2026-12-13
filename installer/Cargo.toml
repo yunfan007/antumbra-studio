@@ -1,0 +1,19 @@
+[package]
+name = "penumbra-setup"
+version = "1.0.0"
+edition = "2021"
+description = "Penumbra 单文件安装器（零依赖，载荷贴在 exe 尾部）"
+publish = false
+
+[workspace]
+
+[[bin]]
+name = "penumbra-setup"
+path = "src/main.rs"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

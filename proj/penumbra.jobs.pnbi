@@ -1,0 +1,161 @@
+// Penumbra 运行时作业层：文件加密/解密、ZIP 打包/解包都在这条工作线程上跑。
+//
+// 界面线程只发命令、收消息。进度与结果通过窗口消息回来：
+//   WM_JOB_PROGRESS(0x8001)  wParam = 作业号, lParam = 0..100
+//   WM_JOB_PHASE(0x8002)     wParam = 作业号, lParam = 1 处理 / 2 校验 / 3 收尾
+//   WM_JOB_DONE(0x8003)      wParam = 作业号, lParam = 状态码（0 成功）
+//
+// 作业号是单调递增的整数，`Cancel` 用它置取消标志；`Encrypt`/`Decrypt`/`ZipPack`/
+// `ZipUnpack` 返回 0 表示没能投递。
+
+abi "penumbra.jobs" sdk "1.0" {
+
+  raw fn Encrypt(
+      hwnd: uintptr,
+      header: ptr<BytesMut>,
+      key: ptr<BytesMut>,
+      macKey: ptr<BytesMut>,
+      iv: ptr<BytesMut>,
+      source: ptr<WStr>,
+      temp: ptr<WStr>,
+      final: ptr<WStr>,
+      plainLength: uint
+  ) -> uint cc(stdcall) import "Encrypt";
+
+  map fn Encrypt(
+      hwnd: uintptr,
+      header: ptr<BytesMut>,
+      key: ptr<BytesMut>,
+      macKey: ptr<BytesMut>,
+      iv: ptr<BytesMut>,
+      source: ptr<WStr>,
+      temp: ptr<WStr>,
+      final: ptr<WStr>,
+      plainLength: uint
+  ) -> uint
+      = raw { }
+      contract "CT-JOBS-0001";
+
+  raw fn Decrypt(
+      hwnd: uintptr,
+      header: ptr<BytesMut>,
+      key: ptr<BytesMut>,
+      macKey: ptr<BytesMut>,
+      iv: ptr<BytesMut>,
+      source: ptr<WStr>,
+      temp: ptr<WStr>,
+      final: ptr<WStr>,
+      cipherLength: uint,
+      tag: ptr<BytesMut>,
+      expiryMs: int,
+      hasExpiry: bool
+  ) -> uint cc(stdcall) import "Decrypt";
+
+  map fn Decrypt(
+      hwnd: uintptr,
+      header: ptr<BytesMut>,
+      key: ptr<BytesMut>,
+      macKey: ptr<BytesMut>,
+      iv: ptr<BytesMut>,
+      source: ptr<WStr>,
+      temp: ptr<WStr>,
+      final: ptr<WStr>,
+      cipherLength: uint,
+      tag: ptr<BytesMut>,
+      expiryMs: int,
+      hasExpiry: bool
+  ) -> uint
+      = raw { }
+      contract "CT-JOBS-0002";
+
+  raw fn ZipPack(hwnd: uintptr, sourceDir: ptr<WStr>, zipPath: ptr<WStr>) -> uint cc(stdcall) import "ZipPack";
+
+  map fn ZipPack(hwnd: uintptr, sourceDir: ptr<WStr>, zipPath: ptr<WStr>) -> uint
+      = raw { }
+      contract "CT-JOBS-0003";
+
+  raw fn ZipUnpack(hwnd: uintptr, zipPath: ptr<WStr>, targetDir: ptr<WStr>, overwrite: uint) -> uint cc(stdcall) import "ZipUnpack";
+
+  map fn ZipUnpack(hwnd: uintptr, zipPath: ptr<WStr>, targetDir: ptr<WStr>, overwrite: uint) -> uint
+      = raw { }
+      contract "CT-JOBS-0004";
+
+  raw fn Cancel(job: uint) -> void cc(stdcall) import "Cancel";
+
+  map fn Cancel(job: uint) -> unit
+      = raw { }
+      contract "CT-JOBS-0005";
+
+  raw fn Status(job: uint) -> int32 cc(stdcall) import "Status";
+
+  // 解密时许可时间在「校验完整性之后、落盘之前」判：密码错的人看不出文件是否过期。
+  //
+  // 状态码与 native_jobs.rs 的 S_* 一一对应，界面按它出提示语。
+  const S_OK: int32 = 0;
+  const S_IO: int32 = 1;
+  const S_CRYPTO: int32 = 2;
+  const S_CORRUPT: int32 = 4;
+  const S_CANCELLED: int32 = 5;
+  const S_CONFLICT: int32 = 6;
+  const S_DISK_FULL: int32 = 7;
+  const S_UNSAFE: int32 = 8;
+  const S_EXPIRED: int32 = 9;
+
+  map fn Status(job: uint) -> int32
+      = raw { }
+      contract "CT-JOBS-0015";
+
+  raw fn DiskFree(dir: ptr<WStr>) -> uint cc(stdcall) import "DiskFree";
+
+  map fn DiskFree(dir: ptr<WStr>) -> uint
+      = raw { }
+      contract "CT-JOBS-0006";
+
+  raw fn Replace(from: ptr<WStr>, to: ptr<WStr>) -> uint32 cc(stdcall) import "Replace";
+
+  map fn Replace(from: ptr<WStr>, to: ptr<WStr>) -> uint32
+      = raw { }
+      contract "CT-JOBS-0007";
+
+  raw fn MakeDir(dir: ptr<WStr>) -> uint32 cc(stdcall) import "MakeDir";
+
+  map fn MakeDir(dir: ptr<WStr>) -> uint32
+      = raw { }
+      contract "CT-JOBS-0008";
+
+  raw fn RemoveTree(dir: ptr<WStr>) -> uint32 cc(stdcall) import "RemoveTree";
+
+  map fn RemoveTree(dir: ptr<WStr>) -> uint32
+      = raw { }
+      contract "CT-JOBS-0009";
+
+  raw fn ListFiles(dir: ptr<WStr>) -> uintptr cc(stdcall) import "ListFiles";
+
+  map fn ListFiles(dir: ptr<WStr>) -> WStr
+      = raw { }
+      contract "CT-JOBS-0010";
+
+  raw fn ZipList(zipPath: ptr<WStr>) -> uintptr cc(stdcall) import "ZipList";
+
+  map fn ZipList(zipPath: ptr<WStr>) -> WStr
+      = raw { }
+      contract "CT-JOBS-0011";
+
+  raw fn Stat(path: ptr<WStr>) -> uint32 cc(stdcall) import "Stat";
+
+  map fn Stat(path: ptr<WStr>) -> uint32
+      = raw { }
+      contract "CT-JOBS-0012";
+
+  raw fn Size(path: ptr<WStr>) -> uint cc(stdcall) import "Size";
+
+  map fn Size(path: ptr<WStr>) -> uint
+      = raw { }
+      contract "CT-JOBS-0013";
+
+  raw fn Delete(path: ptr<WStr>) -> uint32 cc(stdcall) import "Delete";
+
+  map fn Delete(path: ptr<WStr>) -> uint32
+      = raw { }
+      contract "CT-JOBS-0014";
+}

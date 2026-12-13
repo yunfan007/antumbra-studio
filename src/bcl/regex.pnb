@@ -1,0 +1,32 @@
+namespace System.Text.RegularExpressions;
+
+using penumbra.regex as re;
+
+// 正则：支持字面量、`.`、`*`、`+`、`?`、字符类 `[abc]`、`\d` `\w` `\s`、`^` `$`。
+// 不支持反向引用和前后瞻；遇到不支持的模式返回错误码 87。
+bool IsMatch(WStr pattern, WStr text) {
+    return re.IsMatch(move pattern, move text);
+}
+
+bool Success(WStr pattern, WStr text) {
+    return re.IsMatch(move pattern, move text);
+}
+
+Result<WStr, WinError> Replace(WStr pattern, WStr text, WStr with) {
+    return re.Replace(move pattern, move text, move with);
+}
+
+Option<WStr> First(WStr pattern, WStr text) {
+    return re.FirstMatch(move pattern, move text);
+}
+
+// 取第一个匹配到的片段；没有匹配返回空串（不抛错）。
+WStr Match(WStr pattern, WStr text) {
+    let r: Option<WStr> = re.FirstMatch(move pattern, move text);
+    switch r {
+        case Some(v): v
+        case None: w""
+    }
+}
+
+

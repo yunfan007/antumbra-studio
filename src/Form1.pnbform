@@ -1,0 +1,3 @@
+form	Form1	640	460
+control	checkbox	1001	checkbox1	复选框	112	168	110	24
+event	1001	CheckedChanged	OnCheckbox1CheckedChanged

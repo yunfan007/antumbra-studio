@@ -1,0 +1,54 @@
+namespace demo.asyncctl;
+
+using System.Console as con;
+
+// 异步的三条控制路径：正常等待、带超时等待（Result）、取消。
+//
+// 调度是协作式的：任务只在 `await` 处让出。超时在看得到挂起点的时候判定，
+// 所以"能被打断"的任务必须在循环里 await（下面 Spin 就是这么做的）；
+// 一段纯计算的死循环不会被打断——那属于看门狗（步数上限）的职责，
+// 两件事分开是有意的：超时不该让"算得慢但会算完"的任务莫名失败。
+
+async fn Quick(int32 v) -> int32 {
+    return v + 1;
+}
+
+// 每次都挂起一次的"慢性子"：一百万轮里有一百万个挂起点。
+async fn Spin(int32 rounds) -> int32 {
+    int32 i = 0;
+    while (i < rounds) {
+        let tick: int32 = await Quick(1);
+        i = i + tick;
+    }
+    return i;
+}
+
+int32 Main() {
+    // 1. 正常等待：类型还是 T，不是 Result。
+    let q: int32 = await Quick(5);
+    con.WriteLineInt(q);
+
+    // 2. 带超时：20ms 内跑不完 1000000 轮 → Err(258)。
+    let r: Result<int32, WinError> = await Spin(1000000) within 20;
+    switch r {
+        case Ok(v): con.WriteLineInt(v)
+        case Err(e): con.WriteLineInt(e.code as int32)
+    }
+
+    // 3. 取消：任务还没轮到就被取消，等它的人拿到 Err(1223)。
+    Task<int32> t = Spin(1000000);
+    cancel t;
+    let c: Result<int32, WinError> = await t within 1000;
+    switch c {
+        case Ok(v): con.WriteLineInt(v)
+        case Err(e): con.WriteLineInt(e.code as int32)
+    }
+
+    // 4. 时间够用的正常路径：Result 里是 Ok。
+    let ok: Result<int32, WinError> = await Quick(9) within 1000;
+    switch ok {
+        case Ok(v): con.WriteLineInt(v)
+        case Err(e): con.WriteLineInt(e.code as int32)
+    }
+    return 0;
+}

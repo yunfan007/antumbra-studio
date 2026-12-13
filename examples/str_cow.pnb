@@ -1,0 +1,66 @@
+namespace demo.strcow;
+
+using System.Console as con;
+
+WStr Echo(WStr v) {
+    return v;
+}
+
+// 字符串 COW：拼接只走模板串（`+` 报 PN-E002），`+=` 原地追加；
+// 赋值与传参是值语义，底层在“独占”时原地追加，只读过后才拷贝一次。
+int32 Main() {
+    // 1. 赋值即拷贝：b 的追加碰不到 a 的缓冲。
+    let a: WStr = w"base";
+    let b: WStr = a;
+    b += w"-b";
+    con.WriteLine(a);
+    con.WriteLine(b);
+    con.WriteLineBool(a == w"base");
+
+    // 2. 模板串拼出新串，不修改任何一侧。
+    let c: WStr = `${a}-a`;
+    con.WriteLine(c);
+    con.WriteLineBool(a == w"base");
+    con.WriteLineBool(c == w"base-a");
+
+    // 3. 一条模板串插两次：结果仍是独占临时，只有一次拷贝。
+    let xs: WStr = w"x";
+    let ys: WStr = w"y";
+    let d: WStr = `${xs}${ys}z`;
+    con.WriteLine(d);
+
+    // 4. 循环追加：独占槽位走原地 extend，摊还 O(1)。
+    let big: WStr = w"";
+    for (let i: int32 = 0; i < 20000; i++) {
+        big += w"x";
+    }
+    con.WriteLineInt(big.Length());
+
+    // 5. String（UTF-8）走同一套规则。
+    let s1: String = "pen";
+    let s2: String = s1;
+    s2 += "umbra";
+    con.WriteLine(s1.ToString());
+    con.WriteLine(s2.ToString());
+
+    // 6. 函数返回的串仍是值：调用方追加不会影响调用点持有的那份。
+    let e: WStr = Echo(b);
+    e += w"!";
+    con.WriteLine(b);
+    con.WriteLine(e);
+
+    // 7. 容器里取出的是别名：改副本不动容器。
+    List<WStr> box = List::New();
+    box.Add(w"a");
+    let elem: WStr = box.Get(0);
+    elem += w"b";
+    con.WriteLine(elem);
+    con.WriteLine(box.Get(0));
+
+    // 8. 插值拼接走同一条路径，且不改被插值的变量。
+    let who: WStr = w"penumbra";
+    let greet: WStr = `hello ${who}!`;
+    con.WriteLine(greet);
+    con.WriteLine(who);
+    return 0;
+}

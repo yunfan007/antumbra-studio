@@ -1,0 +1,22 @@
+[package]
+name = "krait"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+name = "krait"
+path = "src/lib.rs"
+crate-type = ["rlib", "cdylib"]
+
+[[bin]]
+name = "kc"
+path = "src/main.rs"
+
+[[bin]]
+name = "molt"
+path = "src/molt_main.rs"
+
+[workspace]
+
+[profile.release]
+opt-level = 2

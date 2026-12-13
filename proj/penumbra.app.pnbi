@@ -1,0 +1,55 @@
+// Penumbra 运行时应用层：事件队列、文件对话框、网络对时。
+//
+// 事件队列的约定：窗口过程只 `Push(码, 参数)`，主循环 `Take()` 取走。
+// `Take` 返回 int：高 32 位是事件码，低 32 位是参数；队列空时返回 -1。
+
+abi "penumbra.app" sdk "1.0" {
+
+  raw fn Push(code: int32, arg: int32) -> void cc(stdcall) import "Push";
+
+  map fn Push(code: int32, arg: int32) -> unit
+      = raw { }
+      contract "CT-APP-0001";
+
+  raw fn Take() -> uint cc(stdcall) import "Take";
+
+  map fn Take() -> int
+      = raw { }
+      contract "CT-APP-0002";
+
+  raw fn Pending() -> uint cc(stdcall) import "Pending";
+
+  map fn Pending() -> int
+      = raw { }
+      contract "CT-APP-0003";
+
+  raw fn OpenFile(title: ptr<WStr>, filter: ptr<WStr>) -> uintptr cc(stdcall) import "OpenFile";
+
+  map fn OpenFile(title: ptr<WStr>, filter: ptr<WStr>) -> WStr
+      = raw { }
+      contract "CT-APP-0004";
+
+  raw fn OpenFiles(title: ptr<WStr>, filter: ptr<WStr>) -> uintptr cc(stdcall) import "OpenFiles";
+
+  map fn OpenFiles(title: ptr<WStr>, filter: ptr<WStr>) -> WStr
+      = raw { }
+      contract "CT-APP-0005";
+
+  raw fn PickFolder(title: ptr<WStr>) -> uintptr cc(stdcall) import "PickFolder";
+
+  map fn PickFolder(title: ptr<WStr>) -> WStr
+      = raw { }
+      contract "CT-APP-0006";
+
+  raw fn SntpNow(host: ptr<WStr>) -> uint cc(stdcall) import "SntpNow";
+
+  map fn SntpNow(host: ptr<WStr>) -> int
+      = raw { }
+      contract "CT-APP-0007";
+
+  raw fn NowMs() -> uint cc(stdcall) import "NowMs";
+
+  map fn NowMs() -> int
+      = raw { }
+      contract "CT-APP-0008";
+}
