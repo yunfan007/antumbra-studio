@@ -1120,6 +1120,11 @@ impl<'a> Gen<'a> {
                     self.emit(Instr::ConstI(sz as i64));
                     return;
                 }
+                "weak_null" => {
+                    // 空弱引用在运行期就是一个“没有目标”的值；`upgrade()` 对它返回 `None`。
+                    self.emit(Instr::ConstUnit);
+                    return;
+                }
                 "null" | "handle_null" => {
                     self.emit(Instr::Builtin {
                         op: BuiltinOp::NullHandle,
@@ -1140,6 +1145,18 @@ impl<'a> Gen<'a> {
                     }
                     self.emit(Instr::Builtin {
                         op: BuiltinOp::WithCapacity,
+                        aux: 0,
+                    });
+                    return;
+                }
+                "task_delay" => {
+                    // 参数是毫秒数；`builtin TaskDelay` 会造一个睡觉任务并把 `Task<()>`
+                    // 压回栈上。真正的等待发生在调用点的 `await`。
+                    for a in args {
+                        self.gen_expr(a);
+                    }
+                    self.emit(Instr::Builtin {
+                        op: BuiltinOp::TaskDelay,
                         aux: 0,
                     });
                     return;
@@ -1287,6 +1304,13 @@ impl<'a> Gen<'a> {
             }
         }
         if let Some(Resolved::Upgrade) = &callee.res {
+            // `w.upgrade()` 是方法调用：先把接收者压栈，再发 `builtin Upgrade`。
+            // 这里原来漏了压接收者，于是 Upgrade 弹到的是栈上残留的别的值，
+            // 表现为“弱引用还活着却 upgrade 出 None”。语义检查早就把类型对上了，
+            // 错只在指令序列，所以只补这一条 load。
+            if let ExprKind::Field(recv, _) = &callee.kind {
+                self.gen_expr(recv);
+            }
             self.emit(Instr::Builtin {
                 op: BuiltinOp::Upgrade,
                 aux: 0,

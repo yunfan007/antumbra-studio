@@ -111,7 +111,12 @@ pub enum HeapObj {
         target: Val,
         released: bool,
     },
-    Weak(u32),
+    /// 弱引用：记下目标槽位 id 与它的代数。代数不符说明槽位已经换过人，
+    /// 那个值必须当"目标已死"处理，不能拿去当对象用。
+    Weak {
+        id: u32,
+        gen: u32,
+    },
     /// 内建泛型序列。运行器堆不回收内存，但 clear/drop 仍会递归释放元素。
     List {
         items: Vec<Val>,
@@ -266,6 +271,10 @@ pub struct Heap {
     /// 只在“读一位”时置位（load/dup/get.field/list.get/dict.get），分配时为 `false`。
     /// 只有 `false` 且是唯一的槽内值时，`+=` 才走原地追加。
     str_alias: Vec<bool>,
+    /// 每个槽的"代数"。槽被回收后会被下一次分配复用，光看 id 分不清
+    /// "我指的那个对象"和"后来住进同一格子的新对象"——弱引用必须带上代数，
+    /// 复用一次代数 +1，代数对不上就当目标已死（2026-12-13 修）。
+    gens: Vec<u32>,
     /// 统计：字符串拼接时发生的整串拷贝次数。
     pub str_copies: u64,
     /// 统计：字符串拼接时直接复用左侧缓冲（原地 extend）的次数。
@@ -341,6 +350,7 @@ impl Heap {
             lazy_unions: 0,
             type_meta: Vec::new(),
             str_alias: Vec::new(),
+            gens: Vec::new(),
             str_copies: 0,
             str_inplace: 0,
             peak_objs: 0,
@@ -471,6 +481,12 @@ impl Heap {
     }
 
     /// 分配一个对象，返回槽位下标。回收站里有空槽就复用，没有才追加。
+    /// 读某个槽位当前的代数；槽位不存在时回 0（与"从未分配"一致，
+    /// 这样 `u32::MAX` 之类的哨兵值不会误判成"代数相符"）。
+    pub fn gen_of(&self, id: u32) -> u32 {
+        self.gens.get(id as usize).copied().unwrap_or(0)
+    }
+
     pub fn alloc(&mut self, o: HeapObj) -> u32 {
         let is_str = matches!(o, HeapObj::WStr(_) | HeapObj::Str(_));
         if let Some(id) = self.free_slots.pop() {
@@ -490,6 +506,8 @@ impl Heap {
             self.in_count[i] = 0;
             self.escrowed[i] = false;
             self.str_alias[i] = false;
+            // 复用槽位：代数 +1，让所有指向"上一任住户"的弱引用自动作废。
+            self.gens[i] = self.gens[i].wrapping_add(1);
             self.live_objs += 1;
             self.slot_reuses += 1;
             if is_str {
@@ -511,6 +529,7 @@ impl Heap {
         self.in_count.push(0);
         self.escrowed.push(false);
         self.str_alias.push(false);
+        self.gens.push(0);
         self.freed.push(false);
         self.live_objs += 1;
         if is_str {
@@ -1207,7 +1226,7 @@ fn has_directed_cycle(nodes: &[u32], adj: &HashMap<u32, Vec<u32>>) -> bool {
                 }
                 Some(HeapObj::Root { target, .. }) => format!("root({target:?})"),
                 Some(HeapObj::Pinned { target, .. }) => format!("pinned({target:?})"),
-                Some(HeapObj::Weak(t)) => format!("weak({t})"),
+                Some(HeapObj::Weak { id, gen }) => format!("weak(#{id}@{gen})"),
                 Some(HeapObj::List { items, .. }) => format!("list[{}]", items.len()),
                 Some(HeapObj::Dict { entries, .. }) => format!("dict[{}]", entries.len()),
                 Some(HeapObj::PtrBuf { cells, .. }) => format!("ptrbuf[{}]", cells.len()),
@@ -1247,6 +1266,108 @@ fn has_directed_cycle(nodes: &[u32], adj: &HashMap<u32, Vec<u32>>) -> bool {
     }
 }
 
+#[cfg(test)]
+mod verdict_heap_tests {
+    use super::*;
+
+    fn list() -> HeapObj {
+        HeapObj::List {
+            items: Vec::new(),
+            dropped: false,
+        }
+    }
+
+    #[test]
+    fn alias_filter_defers_leaf_inbound_and_promotes_on_out_edge() {
+        let mut h = Heap::new();
+        let parent = h.alloc(list());
+        let leaf = h.alloc(list());
+        h.set_cycle_capable(parent, true);
+        h.set_cycle_capable(leaf, true);
+
+        // 叶子还没有任何出向堆边：入边只挂起，不进并查集。
+        h.cluster_link(parent, leaf);
+        assert_eq!(h.link_skips, 1);
+        assert_eq!(h.cluster_size(parent), 1);
+
+        // 叶子获得出向边后补交入边；两端边合成回边。
+        h.cluster_link(leaf, parent);
+        assert!(h.cluster_is_cyclic(parent));
+        assert_eq!(h.cluster_size(parent), 2);
+    }
+
+    #[test]
+    fn lazy_union_batches_edges_until_safe_point() {
+        let mut h = Heap::new();
+        let a = h.alloc(list());
+        let b = h.alloc(list());
+        let c = h.alloc(list());
+        for id in [a, b, c] {
+            h.set_cycle_capable(id, true);
+        }
+        h.cluster_link(a, b);
+        h.cluster_link(b, c);
+        h.cluster_link(c, a);
+        assert_eq!(h.lazy_unions, 0);
+        assert_eq!(h.cluster_size(a), 3);
+        assert_eq!(h.lazy_unions, 3);
+    }
+
+    #[test]
+    fn removed_deferred_edge_is_not_replayed_on_promotion() {
+        let mut h = Heap::new();
+        let a = h.alloc(list());
+        let b = h.alloc(list());
+        for id in [a, b] {
+            h.set_cycle_capable(id, true);
+        }
+        h.cluster_link(a, b); // a 的出边，b 尚未提升 -> 挂起
+        h.note_edge_removed(a, b);
+        if let Some(HeapObj::List { items, .. }) = h.get_mut(b) {
+            *items = vec![Val::O(a)];
+        }
+        h.cluster_link(b, a); // 只留下 b->a
+        assert_eq!(h.cluster_size(a), 2);
+        assert!(!h.cluster_is_cyclic(a));
+    }
+
+    #[test]
+    fn removed_edges_split_cluster_incrementally() {
+        let mut h = Heap::new();
+        let a = h.alloc(list());
+        let b = h.alloc(list());
+        let c = h.alloc(list());
+        for id in [a, b, c] {
+            h.set_cycle_capable(id, true);
+        }
+        if let Some(HeapObj::List { items, .. }) = h.get_mut(a) {
+            *items = vec![Val::O(b), Val::O(c)];
+        }
+        if let Some(HeapObj::List { items, .. }) = h.get_mut(b) {
+            *items = vec![Val::O(a)];
+        }
+        h.cluster_link(a, b);
+        h.cluster_link(a, c);
+        h.cluster_link(b, a);
+        h.cluster_link(c, a);
+        assert_eq!(h.cluster_size(a), 3);
+        assert!(h.cluster_is_cyclic(a));
+
+        // 删除 a->b 与 b->a，实际图裂成 {a,c} 和 {b}。
+        if let Some(HeapObj::List { items, .. }) = h.get_mut(a) {
+            items.retain(|v| *v != Val::O(b));
+        }
+        if let Some(HeapObj::List { items, .. }) = h.get_mut(b) {
+            items.clear();
+        }
+        h.note_edge_removed(a, b);
+        h.note_edge_removed(b, a);
+        assert_eq!(h.cluster_size(a), 2);
+        assert_eq!(h.cluster_size(b), 1);
+        assert!(!h.cluster_is_cyclic(a));
+        assert!(!h.cluster_is_cyclic(b));
+    }
+}
 
 #[derive(Clone)]
 /// 一个可执行镜像：模块名表 + 类型表 + 函数体 + 投影表 + 常量池 + 入口。
@@ -1446,6 +1567,15 @@ pub struct Vm<'a> {
     /// 只在"没有任何就绪任务"时才可能触发超时——有活可干就先干活，
     /// 免得把 CPU 密集的任务误判成超时。
     deadlines: Vec<(u32, u32, std::time::Instant)>,
+    /// `Task.Delay(ms)` 的睡眠表：`(任务, 醒来时刻)`。
+    ///
+    /// 和 `deadlines` 是同一根时间轴的两种用法：
+    /// - `deadlines` 记的是“*等待者* 等 *别人* 的截止时刻”，到点给等待者 `Err(258)`；
+    /// - `sleepers` 记的是“*这个任务自己* 到点才醒”，到点把它的结果置为 `()`。
+    ///
+    /// 两表都只在“没有任何就绪任务”时才被真正消费，有活可干就先干活——
+    /// 否则一个睡 50 ms 的任务会把 CPU 空转成忙等。
+    sleepers: Vec<(u32, std::time::Instant)>,
     /// 当前占用解释器（帧栈/求值栈/处理器）的任务。
     current: u32,
     /// 根任务：它完成时整个程序结束。
@@ -1577,6 +1707,7 @@ impl<'a> Vm<'a> {
             debugger: None,
             tasks: Vec::new(),
             deadlines: Vec::new(),
+            sleepers: Vec::new(),
             current: 0,
             root: 0,
             ready: VecDeque::new(),
@@ -1742,6 +1873,53 @@ impl<'a> Vm<'a> {
         self.tasks[id].frames = std::mem::take(&mut self.frames);
         self.tasks[id].stack = std::mem::take(&mut self.stack);
         self.tasks[id].handlers = std::mem::take(&mut self.handlers);
+    }
+
+    /// 到了点的 `Task.Delay` 任务在这里"醒过来"：结果置 `()`，然后按普通完成
+    /// 路径唤醒它的等待者。返回是否真叫醒了一个。
+    ///
+    /// 只处理**已经到点**的；没到点的由调度器在"没有就绪任务"时睡到最近的那一刻。
+    fn fire_due_sleeper(&mut self) -> bool {
+        let now = std::time::Instant::now();
+        let pos = self.sleepers.iter().position(|(_, d)| *d <= now);
+        let Some(pos) = pos else {
+            return false;
+        };
+        let (id, _) = self.sleepers.remove(pos);
+        self.complete_task(id, Val::Unit);
+        true
+    }
+
+    /// 把一个任务置为 `Done` 并把结果分发给所有等待者。
+    ///
+    /// 两条路径共用：真跑完（`Ret` 回到根帧）和到点醒来（`Task.Delay`）。
+    /// 分发时要区分“这个等待者是不是带 `within` 来的”——带超时的等待者要的是
+    /// `Result<T, WinError>`，得包一层 `Ok`，否则它会在 `switch` 上类型不匹配。
+    fn complete_task(&mut self, id: u32, v: Val) {
+        if id as usize >= self.tasks.len() {
+            return;
+        }
+        {
+            let t = &mut self.tasks[id as usize];
+            t.state = TaskState::Done;
+            t.result = v;
+        }
+        let waiters = std::mem::take(&mut self.tasks[id as usize].waiters);
+        for w in waiters {
+            if self.tasks[w as usize].state != TaskState::Waiting {
+                continue;
+            }
+            let timed = self.deadlines.iter().any(|(ww, t, _)| *ww == w && *t == id);
+            let payload = if timed {
+                self.deadlines.retain(|(ww, t, _)| !(*ww == w && *t == id));
+                self.wrap_ret(1, v)
+            } else {
+                v
+            };
+            self.tasks[w as usize].stack.push(payload);
+            self.tasks[w as usize].state = TaskState::Ready;
+            self.ready.push_back(w);
+        }
     }
 
     /// 到点的超时等待者立刻收到 `Err(WinError{258})`（WAIT_TIMEOUT）。
@@ -1938,6 +2116,9 @@ impl<'a> Vm<'a> {
         self.tasks[idx].handlers.clear();
         self.ready.retain(|x| *x != id);
         self.deadlines.retain(|(w, t, _)| *w != id && *t != id);
+        // 被取消的也可能是个还在 `Task.Delay` 里睡着的任务：闹钟必须一起撤掉，
+        // 否则到点会去“完成”一个已经取消的任务，把 Cancelled 覆写成 Done。
+        self.sleepers.retain(|(t, _)| *t != id);
         let waiters = std::mem::take(&mut self.tasks[idx].waiters);
         for w in waiters {
             let wi = w as usize;
@@ -2003,67 +2184,74 @@ impl<'a> Vm<'a> {
                 }
                 Err(e) => return Err(e),
             }
-            let mut next = None;
-            while let Some(id) = self.ready.pop_front() {
-                if self.tasks[id as usize].state == TaskState::Ready {
-                    next = Some(id);
-                    break;
+            // 选下一个任务。这一层必须是循环：定时器/超时到点会把某个任务
+            // 变成 Ready，那时要重新扫一遍就绪队列再决定跑谁；只 `continue`
+            // 外层循环会带着"已被 save_active 取空的帧栈"又去 run_until_depth，
+            // 报一句很难懂的“帧栈意外为空”。
+            #[allow(unused_assignments)]
+            let mut chosen: Option<u32> = None;
+            loop {
+                let mut next = None;
+                while let Some(id) = self.ready.pop_front() {
+                    if self.tasks[id as usize].state == TaskState::Ready {
+                        next = Some(id);
+                        break;
+                    }
                 }
-            }
-            match next {
-                Some(id) => {
-                    self.task_switches += 1;
-                    // 任务重新开始跑，它的超时计时作废。
-                    self.deadlines.retain(|(w, _, _)| *w != id);
-                    self.current = id;
-                    self.tasks[id as usize].state = TaskState::Running;
-                    self.activate(id);
-                }
-                None => {
-                    // 没有就绪任务但有超时等待者：睡到最早的那个截止时刻，
-                    // 然后把它唤醒并交一份 Err(258)。这是唯一会真睡的地方。
-                    if !self.deadlines.is_empty() {
-                        let mut best = 0usize;
-                        for i in 1..self.deadlines.len() {
-                            if self.deadlines[i].2 < self.deadlines[best].2 {
-                                best = i;
+                match next {
+                    Some(id) => {
+                        chosen = Some(id);
+                        break;
+                    }
+                    None => {
+                        // 时间轴：超时表与睡眠表共用一根时间轴。没有就绪任务时，
+                        // 先睡到“两表里最近的那个到点时刻”，再按先后处理。
+                        // 只在真的无事可做时才睡，所以忙任务不会因为别人设了闹钟而变慢。
+                        let next_time = [
+                            self.deadlines.iter().map(|(_, _, d)| *d).min(),
+                            self.sleepers.iter().map(|(_, d)| *d).min(),
+                        ]
+                        .into_iter()
+                        .flatten()
+                        .min();
+                        if let Some(t) = next_time {
+                            let now = std::time::Instant::now();
+                            if t > now {
+                                std::thread::sleep(t - now);
                             }
                         }
-                        let (waiter, _target, deadline) = self.deadlines.remove(best);
-                        let now = std::time::Instant::now();
-                        if deadline > now {
-                            std::thread::sleep(deadline - now);
+                        if self.fire_expired_deadline() {
+                            continue;
                         }
-                        if self
+                        if self.fire_due_sleeper() {
+                            continue;
+                        }
+                        let waiting: Vec<(u32, u32)> = self
                             .tasks
-                            .get(waiter as usize)
-                            .map(|t| t.state == TaskState::Waiting)
-                            .unwrap_or(false)
-                        {
-                            let e = self.make_err(258);
-                            self.tasks[waiter as usize].stack.push(e);
-                            self.tasks[waiter as usize].state = TaskState::Ready;
-                            self.ready.push_back(waiter);
-                        }
-                        continue;
+                            .iter()
+                            .enumerate()
+                            .filter(|(_, t)| t.state == TaskState::Waiting)
+                            .map(|(i, t)| (i as u32, t.func))
+                            .collect();
+                        let detail = waiting
+                            .iter()
+                            .map(|(id, func)| format!("#{id}(func {func})"))
+                            .collect::<Vec<_>>()
+                            .join("、");
+                        return Err(format!(
+                            "调度死锁：{} 个任务互相等待（{detail}），且没有就绪任务可运行",
+                            waiting.len()
+                        ));
                     }
-                    let waiting: Vec<(u32, u32)> = self
-                        .tasks
-                        .iter()
-                        .enumerate()
-                        .filter(|(_, t)| t.state == TaskState::Waiting)
-                        .map(|(i, t)| (i as u32, t.func))
-                        .collect();
-                    let detail = waiting
-                        .iter()
-                        .map(|(id, func)| format!("#{id}(func {func})"))
-                        .collect::<Vec<_>>()
-                        .join("、");
-                    return Err(format!(
-                        "调度死锁：{} 个任务互相等待（{detail}），且没有就绪任务可运行",
-                        waiting.len()
-                    ));
                 }
+            }
+            if let Some(id) = chosen {
+                self.task_switches += 1;
+                // 任务重新开始跑，它的超时计时作废。
+                self.deadlines.retain(|(w, _, _)| *w != id);
+                self.current = id;
+                self.tasks[id as usize].state = TaskState::Running;
+                self.activate(id);
             }
         }
     }
@@ -2744,13 +2932,24 @@ impl<'a> Vm<'a> {
                     }
                     BuiltinOp::Upgrade => {
                         let v = self.stack.pop().unwrap_or(Val::Unit);
-                        let target = match v {
+                        // 先只取目标 id：下面的“还活着吗”要走可达性遍历，
+                        // 不能在借用 `self.heap` 的 match 里调用。
+                        let target_id = match v {
                             Val::O(id) => match self.heap.get(id) {
-                                Some(HeapObj::Weak(t)) if *t != u32::MAX && self.is_alive(*t) => {
-                                    Some(*t)
+                                Some(HeapObj::Weak { id: t, gen }) if *t != u32::MAX => {
+                                    // 代数不符：那格已经住进别的对象了，视同目标已死。
+                                    if self.heap.gen_of(*t) == *gen {
+                                        Some(*t)
+                                    } else {
+                                        None
+                                    }
                                 }
                                 _ => None,
                             },
+                            _ => None,
+                        };
+                        let target = match target_id {
+                            Some(t) if self.weak_upgrade_alive(t) => Some(t),
                             _ => None,
                         };
                         // upgrade 必须重新增加强计数；否则 Option<Retained<T>> 在出口
@@ -2779,13 +2978,42 @@ impl<'a> Vm<'a> {
                         };
                         self.stack.push(Val::O(o));
                     }
+                    // `Task.Delay(ms)`：造一个“只在时间轴上存在”的任务。
+                    // 它没有帧、没有函数体，永远不进就绪队列；调度器在 sleepers 表里
+                    // 给它记一个到点时刻，到点直接 complete_task 成 `()`。
+                    // 这样 `await Task.Delay(50)` 的写法就和普通 await 完全一致，
+                    // 不需要为“睡觉”再造一条语句。
+                    BuiltinOp::TaskDelay => {
+                        let ms = match self.stack.pop() {
+                            Some(v) => val_i64(v).max(0) as u64,
+                            _ => 0,
+                        };
+                        let id = self.tasks.len() as u32;
+                        self.tasks.push(TaskRec {
+                            frames: Vec::new(),
+                            stack: Vec::new(),
+                            handlers: Vec::new(),
+                            state: TaskState::Waiting,
+                            result: Val::Unit,
+                            waiters: Vec::new(),
+                            // 定时器任务没有对应函数；诊断里用 u32::MAX 表示“不在函数里”。
+                            func: u32::MAX,
+                        });
+                        let wake = std::time::Instant::now()
+                            + std::time::Duration::from_millis(ms.min(86_400_000));
+                        self.sleepers.push((id, wake));
+                        self.tasks_spawned += 1;
+                        self.stack.push(Val::Task(id));
+                    }
                     BuiltinOp::RetainedDowngrade => {
                         let v = self.stack.pop().unwrap_or(Val::Unit);
                         let target = match v {
                             Val::O(id) => id,
                             _ => u32::MAX,
                         };
-                        let o = self.alloc_obj(HeapObj::Weak(target));
+                        // 记下目标此刻的代数：槽位以后被复用时，这个弱引用就自动失效。
+                        let gen = self.heap.gen_of(target);
+                        let o = self.alloc_obj(HeapObj::Weak { id: target, gen });
                         self.stack.push(Val::O(o));
                     }
                     BuiltinOp::ValueToWStr => {
@@ -4301,6 +4529,32 @@ impl<'a> Vm<'a> {
         live
     }
 
+    /// 弱引用升级前的复核：这个目标“现在还算活着”吗。
+    ///
+    /// 普通对象看 `is_alive` 就够。环里的对象不行——环的强计数由环自己维持，
+    /// 永远不会归零，所以计数只能证明“内存还在”，证明不了“还有人能用”。
+    /// 2026-12-13 实测到的问题正是这一档：函数返回后整个环已经不可达了，
+    /// 下一拍才被 VERDICT 拆掉，而在这个窗口里 `w.upgrade()` 仍然拿到 `Some`，
+    /// 等于从垃圾里复活出一个对象。这里用一次从根出发的可达性遍历把它堵掉：
+    /// 环内目标必须仍然落在活集合里，才允许升级。
+    ///
+    /// 代价是 O(堆) 的一次遍历，但只对“目标在环里”这一种情况做，
+    /// 普通对象的升级路径没有变化。
+    fn weak_upgrade_alive(&mut self, t: u32) -> bool {
+        if !self.is_alive(t) {
+            return false;
+        }
+        let root = self.heap.cluster_root(t);
+        if !self.heap.cluster_is_cyclic(root) {
+            return true;
+        }
+        if self.rooted_count(t) > 0 {
+            // `Root::pin` 是显式的锚，锚在就算活。
+            return true;
+        }
+        self.has_live_ref_any(&[t])
+    }
+
     fn has_live_ref_any(&self, targets: &[u32]) -> bool {
         if targets.is_empty() {
             return false;
@@ -5426,5 +5680,236 @@ pub fn run_image_with_debug(
     vm.attach_debugger(debugger);
     vm.run(entry)
 }
+
+#[cfg(test)]
+mod str_cow_tests {
+    use super::*;
+    use crate::codegen::FuncCode;
+    use crate::ty::Ty;
+
+    fn run(code: Vec<Instr>, wstrs: &[&str]) -> (String, u64, u64) {
+        run_full(code, wstrs, &[])
+    }
+
+    fn run_full(code: Vec<Instr>, wstrs: &[&str], strs: &[&str]) -> (String, u64, u64) {
+        let img = Image {
+            modules: vec!["t".into()],
+            types: Vec::new(),
+            funcs: vec![FuncCode {
+                index: 0,
+                name: "Main".into(),
+                module: "t".into(),
+                locals: 4,
+                ret: Ty::Unit,
+                code,
+            }],
+            projs: Vec::new(),
+            wstrs: wstrs.iter().map(|s| s.encode_utf16().collect()).collect(),
+            strs: strs.iter().map(|s| s.to_string()).collect(),
+            entry: 0,
+        };
+        let r = run_image(&img, 0).expect("运行失败");
+        (r.result_text, r.str_copies, r.str_inplace)
+    }
+
+    #[test]
+    fn unsigned_binops_interpret_bits_as_u64() {
+        // 0xFFFF…FF（Val::I(-1)）按 uint 解释是最大值，不是 -1。
+        let (q, _, _) = run(
+            vec![
+                Instr::ConstI(-1),
+                Instr::ConstI(2),
+                Instr::Bin(BinOp::DivU),
+                Instr::Ret,
+            ],
+            &[],
+        );
+        assert_eq!(q, "9223372036854775807");
+
+        let (r, _, _) = run(
+            vec![
+                Instr::ConstI(-1),
+                Instr::ConstI(10),
+                Instr::Bin(BinOp::RemU),
+                Instr::Ret,
+            ],
+            &[],
+        );
+        assert_eq!(r, "5");
+
+        let (lt, _, _) = run(
+            vec![
+                Instr::ConstI(-1),
+                Instr::ConstI(1),
+                Instr::Bin(BinOp::LtU),
+                Instr::Ret,
+            ],
+            &[],
+        );
+        assert_eq!(lt, "0");
+    }
+
+    #[test]
+    fn literal_concat_reuses_left_buffer() {
+        // 左侧是本次新分配的独占串 → 原地 extend，零拷贝。
+        let (text, copies, inplace) = run(
+            vec![
+                Instr::ConstWStr(0),
+                Instr::ConstWStr(1),
+                Instr::Bin(BinOp::Add),
+                Instr::Ret,
+            ],
+            &["ab", "cd"],
+        );
+        assert_eq!(text, "abcd");
+        assert_eq!((copies, inplace), (0, 1));
+    }
+
+    #[test]
+    fn concat_after_read_copies_once() {
+        // 槽位读过一位 → 对象有别名 → 必须拷贝，不能原地改写。
+        let (text, copies, inplace) = run(
+            vec![
+                Instr::ConstWStr(0),
+                Instr::Store(0),
+                Instr::Load(0),
+                Instr::ConstWStr(1),
+                Instr::Bin(BinOp::Add),
+                Instr::Store(1),
+                Instr::Pop,
+                Instr::Load(1),
+                Instr::Ret,
+            ],
+            &["ab", "cd"],
+        );
+        assert_eq!(text, "abcd");
+        assert_eq!((copies, inplace), (1, 0));
+    }
+
+    #[test]
+    fn slot_append_is_in_place_when_sole_owner() {
+        let (text, copies, inplace) = run(
+            vec![
+                Instr::ConstWStr(0),
+                Instr::Store(0),
+                Instr::ConstWStr(1),
+                Instr::Builtin {
+                    op: BuiltinOp::StrAppend,
+                    aux: 0,
+                },
+                Instr::Store(0),
+                Instr::Pop,
+                Instr::Load(0),
+                Instr::Ret,
+            ],
+            &["ab", "cd"],
+        );
+        assert_eq!(text, "abcd");
+        assert_eq!((copies, inplace), (0, 1));
+    }
+
+    #[test]
+    fn slot_append_copies_when_aliased() {
+        let (text, copies, inplace) = run(
+            vec![
+                Instr::ConstWStr(0),
+                Instr::Store(0),
+                Instr::Load(0),
+                Instr::Pop,
+                Instr::ConstWStr(1),
+                Instr::Builtin {
+                    op: BuiltinOp::StrAppend,
+                    aux: 0,
+                },
+                Instr::Store(0),
+                Instr::Pop,
+                Instr::Load(0),
+                Instr::Ret,
+            ],
+            &["ab", "cd"],
+        );
+        assert_eq!(text, "abcd");
+        assert_eq!((copies, inplace), (1, 0));
+    }
+
+    #[test]
+    fn utf8_string_append_is_also_in_place() {
+        // `String`(UTF-8) 与 `WStr` 共用同一条 COW 路径，只是缓冲换成了 String。
+        let (text, copies, inplace) = run_full(
+            vec![
+                Instr::ConstStr(0),
+                Instr::Store(0),
+                Instr::ConstStr(1),
+                Instr::Builtin {
+                    op: BuiltinOp::StrAppend,
+                    aux: 0,
+                },
+                Instr::Store(0),
+                Instr::Pop,
+                Instr::Load(0),
+                Instr::Ret,
+            ],
+            &[],
+            &["pen", "umbra"],
+        );
+        assert_eq!(text, "penumbra");
+        assert_eq!((copies, inplace), (0, 1));
+    }
+}
+
+#[cfg(test)]
+mod deep_drop_tests {
+    use super::*;
+    use crate::codegen::FuncCode;
+
+    fn empty_image() -> Image {
+        Image {
+            modules: vec!["t".into()],
+            types: Vec::new(),
+            funcs: vec![FuncCode {
+                index: 0,
+                name: "Main".into(),
+                module: "t".into(),
+                locals: 1,
+                ret: crate::ty::Ty::Unit,
+                code: vec![Instr::Ret],
+            }],
+            projs: Vec::new(),
+            wstrs: Vec::new(),
+            strs: Vec::new(),
+            entry: 0,
+        }
+    }
+
+    /// 深链 >64 层必须靠 deferred_drops 队列放完。
+    /// 旧实现在 depth>64 时直接返回，链尾整段留在堆里。
+    #[test]
+    fn chain_deeper_than_recursion_limit_is_fully_released() {
+        let img = empty_image();
+        let mut vm = Vm::new(&img);
+        let n = 200u32;
+        let mut next = Val::Unit;
+        for _ in 0..n {
+            let id = vm.heap.alloc(HeapObj::Struct {
+                ty: 0,
+                fields: vec![next],
+                dropped: false,
+                rooted: 0,
+                deferred: false,
+            });
+            next = Val::O(id);
+        }
+        assert_eq!(vm.heap.live_objs, n as usize);
+        vm.release_value(next, 0).expect("release failed");
+        assert_eq!(
+            vm.heap.live_objs, 0,
+            "深链释放后仍留下 {} 个对象",
+            vm.heap.live_objs
+        );
+        assert!(vm.deferred_drops.is_empty(), "deferred 队列没排空");
+    }
+}
+
+
 
 

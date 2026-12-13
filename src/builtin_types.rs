@@ -39,4 +39,4 @@ pub const PRIMITIVE_TYPES: &[&str] = &[
 /// 不是 `Prim`，但语法层可用的类型名。`Retained` / `Pinned` / `Root` 不在其中：
 /// 源码里写它们直接报 PN-H001（生命周期角色由编译器推断，统一写 `handle<T>`）。
 #[allow(dead_code)]
-pub const SPECIAL_TYPES: &[&str] = &["void", "handle", "View", "ptr", "__func"];
+pub const SPECIAL_TYPES: &[&str] = &["void", "handle", "View", "ptr", "Ptr", "weak", "__func"];

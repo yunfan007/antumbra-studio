@@ -199,6 +199,11 @@ pub enum BuiltinOp {
     /// `Ptr.new(n)`：开 n 格连续缓冲，得到指向首格的 `Ptr<T>`。
     /// 这是 `at`/`add` 真正有意义的来源——`Ptr.of(v)` 只有一格。
     PtrNew = 60,
+    /// `Task.Delay(ms)`：造一个"到点才完成"的任务，结果恒为 `()`。
+    ///
+    /// 它和 `await … within` 共用调度器的时间轴，但方向相反：`within` 是"我等别人，
+    /// 超时就认输"，`TaskDelay` 是"我自己到点再醒"。调度器里对应 `sleepers` 表。
+    TaskDelay = 61,
 }
 
 #[derive(Clone, Debug)]
@@ -397,6 +402,7 @@ impl Instr {
     BuiltinOp::PtrIsNull => "builtin ptr.is_null".into(),
     BuiltinOp::PtrAddr => "builtin ptr.addr".into(),
             BuiltinOp::PtrNew => "builtin ptr.new".into(),
+                    BuiltinOp::TaskDelay => "builtin task.delay".into(),
                 _ => format!("builtin {:?}/{aux}", op),
             },
             Instr::GuardBegin(t) => format!("guard.begin {t:04}"),
@@ -711,6 +717,7 @@ pub fn decode(b: &[u8]) -> Result<Vec<Instr>, DecodeErr> {
         58 => BuiltinOp::PtrIsNull,
         59 => BuiltinOp::PtrAddr,
         60 => BuiltinOp::PtrNew,
+                    61 => BuiltinOp::TaskDelay,
                     _ => return Err(DecodeErr(format!("未知 builtin 子操作码 {k}"))),
                 };
                 let aux = r_u32(b, &mut p)?;

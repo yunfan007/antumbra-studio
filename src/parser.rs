@@ -1036,6 +1036,33 @@ impl Parser {
             return Ok(Ty::Unit);
         }
         let mut name = self.ident()?;
+        // `weak<T>`：弱引用。语义在 `sema`/`link` 里早就有了（`Ty::Weak`、不产生强边、
+        // 用前必须 `upgrade()`），但类型名字面量一直没在这里映射过去——于是写成
+        // `weak<Node>` 会掉进普通泛型分支，最后报“无法解析类型 weak”。这里补上：
+        // 唯一拼写是 `weak<T>`；旧的大写 `Weak<T>` 给一句定向提示，而不是让它
+        // 悄悄解析成一个不存在的类型名。
+        if name == "weak" {
+            if !self.eat_sym("<") {
+                return Err(tagged_err(
+                    self.line(),
+                    "PN-T101".into(),
+                    "`weak` 必须写出目标类型：`weak<T>`（弱引用不计数，用前 `upgrade()`）".into(),
+                ));
+            }
+            let inner = self.type_()?;
+            self.expect_sym(">")?;
+            return Ok(Ty::Weak(Box::new(inner)));
+        }
+        if name == "Weak" || name == "Cycle" || name == "Safe" {
+            return Err(tagged_err(
+                self.line(),
+                "PN-T101".into(),
+                format!(
+                    "`{name}<T>` 已退出语法；弱引用写 `weak<T>`，环用 `[cycle(accepted, \"理由\")]` 标注，\
+                     独占归属写 `[exclusive]`"
+                ),
+            ));
+        }
         // `Ptr<T>` / `Ptr<T, mut>`（旧写法 `ptr<T>` 等价）。这是唯一的不安全指针类型：
         // 只在 `Unsafe { … }` 里能读写，出了这块报 PN-P401。
         if name == "ptr" || name == "Ptr" {
@@ -2504,5 +2531,67 @@ impl Parser {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn rejects_deep_nesting_without_stack_overflow() {
+        let src = format!(
+            "namespace t;\nResult<(), WinError> Main() {{\n    let x: int32 = {}1{};\n    return Ok(());\n}}\n",
+            "(".repeat(2000),
+            ")".repeat(2000)
+        );
+        let err = parse_program("deep.pnb", &src).unwrap_err();
+        assert!(err[0].msg.contains("嵌套超过"));
+    }
+
+    #[test]
+    fn rejects_deep_type_and_pattern_nesting() {
+        let ty = format!("List<{}int{}>", "List<".repeat(1000), ">".repeat(1000));
+        let src = format!(
+            "namespace t;\nResult<(), WinError> Main() {{\n    let y: {ty} = List::New();\n    return Ok(());\n}}\n"
+        );
+        let err = parse_program("ty.pnb", &src).unwrap_err();
+        assert!(err[0].msg.contains("类型嵌套"));
+
+        let pat = format!("{}_ {}", "Some(".repeat(1000), ")".repeat(1000));
+        let src = format!(
+            "namespace t;\nResult<(), WinError> Main() {{\n    let r: Result<(), WinError> = Ok(());\n    switch r {{\n        case {pat}: {{ return Ok(()); }}\n    }}\n    return Ok(());\n}}\n"
+        );
+        let err = parse_program("pat.pnb", &src).unwrap_err();
+        assert!(err[0].msg.contains("模式嵌套"));
+    }
+
+    #[test]
+    fn source_bom_is_ignored() {
+        let src = "\u{feff}namespace t;\nResult<(), WinError> Main() { return Ok(()); }\n";
+        assert!(parse_program("bom.pnb", src).is_ok());
+    }
+
+    #[test]
+    fn switch_arm_trailing_try_is_not_a_ternary() {
+        let src = r#"namespace t;
+using System.Diagnostics as diag;
+Result<(), WinError> Main() {
+    let r: Result<(), WinError> = Ok(());
+    switch r {
+        case Ok(_): diag.Fail(w"x")?
+        case Err(_): { return Ok(()); }
+    }
+}
+"#;
+        assert!(parse_program("arm.pnb", src).is_ok());
+    }
+}
+
+
+
+
+
+
+
+
 
 

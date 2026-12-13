@@ -51,7 +51,7 @@
 \title{\vspace{-2.5cm}\textbf{\Huge Antumbra Studio}\\[0.45em]\Large 技术手册\\[1.1em]
   \normalsize Penumbra 语言 · Krait 编译器 · 虚拟机与原生后端 · IDE · Facula}
 \author{Dfrisc}
-\date{v1.1.0 \quad 2026-12}
+\date{v1.1.1 \quad 2026-12}
 
 \let\cleardoublepage\clearpage
 \begin{document}
@@ -68,7 +68,7 @@
 \vspace{1.2em}
 {\large Dfrisc\par}
 \vspace{0.4em}
-{\normalsize v1.1.0 \quad 2026-12\par}
+{\normalsize v1.1.1 \quad 2026-12\par}
 \vspace{1.8em}
 \includegraphics[width=0.15\textwidth]{../assets/penumbra-512.png}\hspace{2.2em}%
 \includegraphics[width=0.15\textwidth]{../assets/krait-512.png}\hspace{2.2em}%
@@ -134,7 +134,7 @@ Facula & 文件与快照管理器，验证这套栈能写真实工具 & \code{fa
 
 \section{安装包}
 
-发行版提供单文件安装器 \code{AntumbraStudio-1.1.0-Setup.exe}（约 27.5 MB，287 个文件载荷），安装后得到：
+发行版提供单文件安装器 \code{AntumbraStudio-1.1.1-Setup.exe}（约 27.5 MB，287 个文件载荷），安装后得到：
 
 \begin{itemize}[leftmargin=1.6em]
   \item \code{pnb.exe}、\code{kc.exe}、\code{antumbra.exe}、\code{facula.exe}
@@ -343,6 +343,18 @@ let ys: List<int32> = move xs;   // xs 之后不可再用（PN-L302）
 原则一句话：\textbf{宁可漏收，不可错删}。证据不足就托管，允许暂时泄漏；显式 \code{cycle(external, ...)}
 登记的对象永不自动回收，这是规范允许的声明式泄漏。
 
+\subsection*{弱引用：\code{weak<T>}}
+
+环里总得有一条边不计数。写法是 \code{let w: weak<Node> = n.downgrade();}，取值用
+\code{w.upgrade()}，返回 \code{Option<T>}；空弱引用写 \code{null}。两条与实现有关的保证：
+
+\begin{itemize}[leftmargin=1.6em]
+  \item \textbf{不复活垃圾}：环内对象强计数永不归零，所以升级不看计数，而是从帧/栈做一次可达性复核；
+        已经不可达的环直接得到 \code{None}。
+  \item \textbf{不串对象}：堆回收的槽会被下一次分配复用，弱引用因此同时记槽位与代数，
+        复用一次代数加一，代数不符一律当目标已死。
+\end{itemize}
+
 \section{异步}
 
 \begin{lstlisting}
@@ -368,6 +380,9 @@ int32 Main() {
 
 超时是协作式的：只在调度点判定。循环里有 \code{await} 的任务能被超时打断；纯计算由步数看门狗兜底。
 这是刻意的——让超时去撕碎“算得慢但一定会算完”的任务，比死循环更难查。
+
+定时器 \code{await Task.Delay(ms)} 是“我自己到点再醒”：它造一个没有函数体、没有帧的任务，
+只登记醒来时刻。没有就绪任务时调度器直接睡到最近一个到点时刻，不空转占核。
 
 死锁检测：没有就绪任务、没有截止时刻、却仍有 \code{Waiting} 任务时，直接报“调度死锁”并列出每个任务等的函数帧。
 泄漏检测：根任务结束时仍有活任务，打印“程序结束时仍有 N 个任务未结束（疑似泄漏）”，不改变退出码。
@@ -862,7 +877,7 @@ Facula & \code{cd apps\textbackslash facula; cargo build --release} \\
 
 \begin{lstlisting}
 cd installer
-pwsh -File build.ps1 -SkipCargoBuild -Version 1.1.0 ^
+pwsh -File build.ps1 -SkipCargoBuild -Version 1.1.1 ^
      -Tree <源码目录> -BinDir <target\release>
 \end{lstlisting}
 

@@ -16,7 +16,7 @@ use std::collections::HashSet;
 use std::sync::OnceLock;
 
 /// `docs/语法参考.md` 第 18 节当前有效关键字的编译器侧副本。
-/// 已废弃的 `mut` / `match` / `weak` 等不在此表，补全和高亮都不再提示。
+/// 已废弃的 `mut` / `match` / `auto` 等不在此表，补全和高亮都不再提示；`weak`（弱引用\n/// 类型前缀）与 `Unsafe`（唯一允许碰 `Ptr<T>` 的块）在 2026-12-13 补进来 —— 此前这张表\n/// 把 `weak` 当成已废弃词，用户写对了反而没有补全。
 /// 注意 `var` 仍是有效关键字（局部类型推导），它出现在下面的表里是对的 ——
 /// 这行注释曾把 `var` 一并写成废弃，与实现相反，2026-12-12 已更正。
 pub const KEYWORDS: &[&str] = &[
@@ -70,6 +70,8 @@ pub const KEYWORDS: &[&str] = &[
     "null",
     "new",
     "self",
+    "weak",
+    "Unsafe",
 ];
 
 /// 一条补全候选。`rank` 越小越靠前：当前文件符号 < 库符号 < 关键字。

@@ -194,6 +194,11 @@ impl Ty {
         Ty::Named(name.to_string(), args)
     }
     /// `Retained<T>`：强引用持有，参与引用计数与 VERDICT 环检测。
+    ///
+    /// 源码里已经不能写这个类型（`Retained` 三个字会报 `PN-H001`，角色由编译器推断），
+    /// 所以语义检查不再构造它；保留这个构造函数是给内部诊断文本与 `weak<T>.upgrade()`
+    /// 的说明性输出用的，避免别处再手写 `Ty::generic("Retained", …)` 时拼错名字。
+    #[allow(dead_code)]
     pub fn retained(inner: Ty) -> Ty {
         Ty::generic("Retained", vec![inner])
     }

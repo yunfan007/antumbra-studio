@@ -1565,6 +1565,25 @@ impl<'a> Checker<'a> {
             callee.res = Some(Resolved::Builtin("ptr_of", None));
             return Ty::Ptr(Box::new(t), true);
         }
+        // `Task.Delay(ms)`：协作式定时器。返回一个`Task<()>`，`await` 它就会让出
+        // 当前任务直到 ms 毫秒之后。它不是一个"睡死整个线程"的 Sleep：其它任务照常
+        // 被调度，只有这一个任务在等时间。这正是调度器里 sleepers 表的用途。
+        if segs.len() == 2 && segs[0] == "Task" && segs[1] == "Delay" {
+            if args.len() != 1 {
+                self.error("PN-E010", line, "`Task.Delay` 只接受一个毫秒数");
+                return Ty::Unit;
+            }
+            let t = self.infer(&mut args[0], Some(&Ty::Prim(Prim::I32)));
+            if !matches!(t, Ty::Prim(p) if p.is_int()) {
+                self.error(
+                    "PN-E002",
+                    line,
+                    format!("`Task.Delay` 的毫秒数必须是整数，得到 {}", t.display()),
+                );
+            }
+            callee.res = Some(Resolved::Builtin("task_delay", None));
+            return Ty::generic("Task", vec![Ty::Unit]);
+        }
         // 内建泛型容器构造：`List<int> xs = List::New();`
         // 元素/键值类型从左侧声明（expected）取得，因为当前语法没有
         // `new List<int>()` 这种表达式级类型实参。
@@ -1766,6 +1785,13 @@ impl<'a> Checker<'a> {
                     }
                     match expected {
                         Some(t @ Ty::Named(n, _)) if n == "handle" => Some(t.clone()),
+                        // `weak<T>` 的空值也写 `null`：它在运行期就是“没有目标”，
+                        // `upgrade()` 得到 `None`。不额外发明一个 WeakNull 字面量，
+                        // 保持“空值只有一种写法”的口径。
+                        Some(t @ Ty::Weak(_)) => {
+                            callee.res = Some(Resolved::Builtin("weak_null", None));
+                            Some(t.clone())
+                        }
                         _ => {
                             self.error(
                                 "PN-E002",
@@ -2505,6 +2531,25 @@ impl<'a> Checker<'a> {
         if matches!(&base, Ty::Named(n, _) if n == "String" || n == "WStr") {
             return self.check_string_method(callee, name.as_str(), args, line);
         }
+        // `Task.Delay(ms)`：`Task` 在这里只是一个"命名空间式"的类型名，没有实例，
+        // 所以它走的是方法分派这条路（`Task.Delay`）。返回 `Task<()>`，
+        // 用户拿 `await` 去等；真正的计时在调度器 sleepers 表里。
+        if name == "Delay" && matches!(&base, Ty::Named(n, a) if n == "Task" && a.is_empty()) {
+            if args.len() != 1 {
+                self.error("PN-E010", line, "`Task.Delay` 只接受一个毫秒数");
+                return Ty::Unit;
+            }
+            let t = self.infer(&mut args[0], Some(&Ty::Prim(Prim::I32)));
+            if !matches!(t, Ty::Prim(p) if p.is_int()) {
+                self.error(
+                    "PN-E002",
+                    line,
+                    format!("`Task.Delay` 的毫秒数必须是整数，得到 {}", t.display()),
+                );
+            }
+            callee.res = Some(Resolved::Builtin("task_delay", None));
+            return Ty::generic("Task", vec![Ty::Unit]);
+        }
         match self.w.class(&base) {
             Class::Weak => {
                 if name == "upgrade" {
@@ -2513,7 +2558,12 @@ impl<'a> Checker<'a> {
                         _ => Ty::Unit,
                     };
                     callee.res = Some(Resolved::Upgrade);
-                    return Ty::option(Ty::retained(inner));
+                    // `upgrade()` 的静态类型是 `Option<T>` 而不是 `Option<Retained<T>>`：
+                    // `Retained` 已经退出源码（规范 5.2 说角色由编译器推断），再让返回值
+                    // 顶着一个写不出来的类型，用户就没法 `let o: Option<T>` 接住它。
+                    // 运行期行为不变：upgrade 先补一次强计数（见 vm 的 BuiltinOp::Upgrade），
+                    // 结果按普通值在作用域出口释放，进出平衡。
+                    return Ty::option(inner);
                 }
                 self.error(
                     "PN-E002",
@@ -2592,6 +2642,18 @@ impl<'a> Checker<'a> {
                         self.check_args_against_fn(f, args, line, takes_self);
                         return ret;
                     }
+                }
+                // 普通对象自带一个方法：`downgrade()` → `weak<T>`。
+                // 没有它，`weak<T>` 在源码里就没有任何合法来源（唯一的工厂
+                // 原本是 `Retained::downgrade`，而 `Retained` 已经不许写进源码），
+                // 类型系统支持弱引用就等于白支持。运行期等价于 RetainedDowngrade：
+                // 只把对象 id 包进一个 Weak 单元，不加计数、不延长生命周期。
+                if name == "downgrade" {
+                    if !args.is_empty() {
+                        self.error("PN-E010", line, "downgrade 不接受参数");
+                    }
+                    callee.res = Some(Resolved::Builtin("retained_downgrade", None));
+                    return Ty::Weak(Box::new(rt.clone()));
                 }
                 self.error(
                     "PN-E002",
